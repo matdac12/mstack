@@ -97,12 +97,14 @@ Use the Bash tool (Git Bash) for the commands below, and load tool schemas with 
 
 After a compaction or a resumed summary, re-read this file, workers.md, merge.md and unslop before the next launch or merge, and keep thread ids with their `mcp:` prefix.
 
+Started from a tracer-handoff note (`~/.t3/handoffs/<repo name>/tracer-handoff-*.md`): after preflight, follow `~/.claude/skills/tracer-handoff/pickup.md` instead of the opening move below.
+
 ## Opening move and roll call
 
 After preflight, read `~/.t3/handoffs/<repo name>/close-of-day.md` if it exists: the note the close-the-day skill left where the last session stopped. Then run `git fetch origin`, and read the open and in-progress issues, `t3_thread_list`, `git status`, `git worktree list` (and on any reachable linked machine over SSH: `git -C <root> worktree list`), unmerged branches and unpushed commits (`git log --oneline origin/<defaultBranch>..<defaultBranch>`). Show Mattia a short picture plus what looks next, and ask what he wants (or start the loop with the goal he gave). Never invent work.
 - Git beats tracker status and the close-of-day note: check tags and `git branch --merged` before calling anything ready or done.
 - List unpushed commits in every status until pushed; on some projects, pushing deploys to production.
-- Another orchestrator's threads on the same repo: name them, leave them alone, keep your merges off their branches. The session a close-of-day note marks finished is not one: its work is yours now.
+- Another orchestrator's threads on the same repo: name them, leave them alone, keep your merges off their branches. The session a close-of-day or tracer-handoff note marks finished is not one: its work is yours now.
 - An issue key from another project: confirm in one line before acting on it.
 
 On Mattia’s return or status request, give the **work map**: one line per task with issue, purpose in plain words, kind, blockers, owned files, thread, state (running / idle / waiting on a request / reported), and current activity. Use `t3_thread_list`, `t3_thread_read` and `t3_pending_request {"action":"list"}`; a worker awaiting an answer can look idle. Identify received reports. Give each sub-tracer one line (epic, state), reading its thread rather than asking it.

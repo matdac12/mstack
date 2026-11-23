@@ -34,6 +34,7 @@ Agent skills for [Claude Code](https://claude.com/claude-code) and other agents 
 | --- | --- |
 | [**tracer**](skills/tracer/SKILL.md) | Turns a [T3 Code](https://github.com/pingdotgg/t3code) session into an orchestrator: plans with you, spawns worker threads in their own worktrees, reviews and merges their branches, and keeps Traccia up to date. |
 | [**tracer-herdr**](skills/tracer-herdr/SKILL.md) | The same orchestrator on [Herdr](https://herdr.dev): workers are agents in Herdr terminals you see in the sidebar, started and reached with `hc`, on Windows or WSL. Shares tracer's merge, review and tracker rules. |
+| [**tracer-handoff**](skills/tracer-handoff/SKILL.md) | Moves a context-heavy tracer session to a fresh one instead of compacting it: records its state in Traccia, writes a handoff note and gives you a prompt to paste. The new session points the running workers and sub-tracers at itself and settles the old thread. You invoke it yourself. |
 | [**close-the-day**](skills/close-the-day/SKILL.md) | Wraps up the day on a project: tidies the tracker (statuses checked against the code, descriptions, sub-issues, milestones), brings CLAUDE.md, AGENTS.md, docs and agent memories up to date, cleans up threads and dev servers, and writes the note and paste-in prompt the next session starts from. You invoke it yourself. |
 
 More are on the way.
