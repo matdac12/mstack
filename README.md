@@ -50,6 +50,8 @@ cd mstack
 
 `setup.ps1` only clones what is missing and never overwrites anything. Build and install steps live in each tool's README. To take a single skill, copy its folder from [`skills/`](skills) into `~\.claude\skills`.
 
+Google Antigravity (`agy`) skips linked skill folders, so it does not see them. `node scripts/antigravity-skills.mjs` writes an Antigravity `skills.json` that lists every skill linked into `~/.agents/skills` and `~/.claude/skills` by its real folder, for the `agy` CLI and for T3 Code's Antigravity profiles. It replaces that generated file (keeping the old one as `skills.json.bak`), so it stays out of `setup.ps1`. Rerun it after linking a new skill. Skills marked `disable-model-invocation` stay hidden from the model but still start when you type `/name`.
+
 ```text
 mstack/
 ├── skills/        agent skills, tracked here
