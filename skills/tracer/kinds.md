@@ -28,7 +28,7 @@ A task = one issue = one branch = **one worktree**. Its threads (design, then ex
 
 ## 3. Kinds
 
-Say the kind to Mattia in a word. Skills named below are assumed installed for every worker model (Mattia keeps Claude, OpenCode and Codex stocked; Grok reads `~/.claude/skills`); if a worker reports one missing, tell him.
+Say the kind to Mattia in a word. Skills named below are assumed installed for every worker model (Mattia keeps Claude, OpenCode and Codex stocked; Grok reads `~/.claude/skills`; Gemini Neon reads none, so its brief gives the skill's path); if a worker reports one missing, tell him.
 
 **User-only skills** (`disable-model-invocation: true`: `implement`, `grill-with-docs`, `grill-me`, `to-spec`, `to-tickets`, `wayfinder`) are hidden from `<available_skills>` and reject the `Skill` tool. Never conclude one is missing because it is not in your skill list. Put the slash command as the first line of the launch message (`/implement TRC-42`, `/grill-with-docs`), then the brief or the handoff pointer. When an existing thread needs one later (such as `/to-spec` or `/to-tickets` after a design or prototype), or if the slash command did not load it, the worker must not approximate it by hand: it stops and asks Mattia in its thread to type `/<skill>` in the message box (a worker with no Mattia in its thread reports blocked so you or Mattia can invoke it).
 
