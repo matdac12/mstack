@@ -24,7 +24,7 @@ Done when someone reading only the tracker would miss no decision taken in this 
 
 ## 2. Read the live state
 
-Read it now instead of trusting the conversation: `git status`, `git worktree list` (and on each reachable linked machine over SSH), unmerged branches, unpushed commits (`git log --oneline origin/<defaultBranch>..<defaultBranch>`), `t3_thread_list {"settled":false}` (per linked machine with its `environmentId`), `t3_pending_request {"action":"list"}`, `list_scheduled_tasks`.
+Read live state via one snapshot instead of trusting memory: `bash ~/.claude/skills/tracer/scripts/preflight-snapshot.sh` (pass `--ssh <ssh> <remote-root>` when a linked machine is active), plus `t3_thread_list {"settled":false}` (filtered per active project/linked machine), `t3_pending_request {"action":"list"}`, and `list_scheduled_tasks`.
 
 Done when every thread you launched is one of: running, idle and waiting on something named, reported and recorded, or settled.
 
@@ -54,7 +54,7 @@ Read ~/.claude/skills/tracer-handoff/pickup.md and follow it before anything els
 - Grant: <restated in one line, as recorded on <issue>> | none
 - Away mode: <on, with its finish line | off> · `/goal`: <text | none>
 - Models: <Mattia's picks per kind of task, as recorded>
-- Linked machine: <label, environmentId, approved for the session> | none
+- Linked machine: <label, environmentId, remote projectId, remote root, approved for the session> | none
 - Machine lock: <held by which thread, for what | free>
 - Heartbeat: <deleted, interval was N ms | none existed>
 

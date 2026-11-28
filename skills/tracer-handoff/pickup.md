@@ -1,15 +1,19 @@
-# Tracer pickup
+# Tracer pickup (fast-path resume)
 
-You are the new main tracer, taking over from the old tracer thread the handoff note names. Its workers, sub-tracers and guide threads are yours now: you message, merge and settle them as if you had launched them.
+You are the new main tracer taking over from the old tracer thread named in the handoff note. Its workers, sub-tracers and guide threads are yours now: you message, merge and settle them as if you had launched them.
 
-1. **Preflight** as tracer SKILL.md says (it renames this thread `TRACER`); your new thread id is `parentThreadId`. Then run the opening move's roll call, but skip the close-of-day note and the "ask what he wants": this note sets the next step. Git and live thread state win over the note; say what disagrees.
-2. **Re-point every thread that reports to the old tracer**: each unsettled thread in the work map, plus any unsettled thread whose brief names the old id. One `t3_thread_send` each, with the thread's `environmentId` on a linked machine and a `clientRequestId` of `handoff-<thread id>`. Mode: `steer` when it is running, `auto` when it is idle (a steer fails on an idle thread).
-   - Worker, guide or design thread: "The tracer moved to a new thread. Send your REPORT, and anything else for the orchestrator, to thread <NEW_ID> instead of <OLD_ID>. Nothing else changes: carry on, and if you are idle, reply with nothing."
-   - Sub-tracer: "Your parent tracer moved: your parent thread is now <NEW_ID> (was <OLD_ID>). Report there. Your own workers are unaffected: they still report to you."
+Keep Turn 1 lean: trust the fresh handoff note for standing state and work map, verify only the live delta, and do **not** read `workers.md`, `kinds.md`, `remote.md`, `merge.md`, `machines.md`, or `unslop/SKILL.md` during pickup — load each only when your next action enters its branch (`SKILL.md`, Reference map).
 
-   Done when every such thread got its message; list them in your first reply.
-3. **Collect what reached the old thread** after the note was written: `t3_thread_read` it (`view:"messages"`, small limit) and `t3_queue {"action":"list","threadId":"<OLD_ID>"}`. Record each report as in tracer SKILL.md, The loop, step 4, and cancel the queued ones on the old thread.
-4. **Settle the old thread**: `t3_thread_organize {"action":"settle","threadId":"<OLD_ID>"}`. Only that thread and its own subagents; the workers it launched stay open. A settle fails while its turn runs: `t3_thread_wait` it, repeat step 3 for anything new, then settle.
-5. **Heartbeat:** if any worker needs watching, create it with the note's interval (tracer workers.md, Heartbeat).
-6. **Standing state:** a grant, away mode or `/goal` in the note carries on; restate the grant to Mattia in one line. Use the model picks and linked machine as recorded, without re-asking.
-7. **Report to Mattia**, first line: "Took over from the old tracer: <N> threads re-pointed, old thread settled." Then what waits on him, then the next step from the note; start it unless it is his call.
+1. **Lean preflight (no full roll call):**
+   - Rename this thread `TRACER` (`t3_thread_update {"action":"rename","title":"TRACER"}`).
+   - Call `orchestrator_capabilities` **once** (confirm `runtimeMode: full-access`, keep `parentThreadId` as `<NEW_ID>`).
+   - Run `bash ~/.claude/skills/tracer/scripts/preflight-snapshot.sh` once (skip `close-of-day.md` and skip `t3_project_list` — use the project ids in the note or `cached-ids`). Report only what disagrees with the note; git and live thread state win.
+   - Load Traccia `whoami`.
+2. **Re-point every thread that reports to the old tracer:** each unsettled thread in the note's work map, plus any unsettled thread from a quick filtered `t3_thread_list {"settled":false}` whose brief names `<OLD_ID>`. Send one `t3_thread_send` each (with `environmentId` on a linked machine, `clientRequestId: "handoff-<thread id>"`; mode `steer` if running, `auto` if idle):
+   - Worker, guide, release, or design thread: `"The tracer moved to a new thread. Send your REPORT, and anything else for the orchestrator, to thread <NEW_ID> instead of <OLD_ID>. Nothing else changes: carry on, and if you are idle, reply with nothing."`
+   - Sub-tracer: `"Your parent tracer moved: your parent thread is now <NEW_ID> (was <OLD_ID>). Report there. Your own workers are unaffected: they still report to you."`
+3. **Collect late messages from `<OLD_ID>`:** call `t3_thread_read` (`view:"messages"`, `limit: 4`, `maxCharsPerItem: 1500`) and `t3_queue {"action":"list","threadId":"<OLD_ID>"}`. Record any report that landed after the note was written (`SKILL.md`, Tracker discipline) and cancel handled queued items on `<OLD_ID>`.
+4. **Settle `<OLD_ID>`:** `t3_thread_organize {"action":"settle","threadId":"<OLD_ID>"}` (only that thread and its own subagents; workers stay open). If running, `t3_thread_wait` first, repeat step 3, then settle.
+5. **Heartbeat:** if any worker needs watching, create one with the note's interval (`heartbeat.md`).
+6. **Standing state:** carry forward grants (restate in one line), away mode, `/goal`, model picks, and linked-machine approval without re-asking.
+7. **Report to Mattia (concise):** line 1 = `"Took over from the old tracer: <N> threads re-pointed, old thread settled."` Then what waits on him (or nothing), any delta found in step 1, and start the note's next step unless it waits on his call.

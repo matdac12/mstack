@@ -96,5 +96,35 @@ git -C "$repo" worktree add -q "$tmp/success" -b seed-success feature
 check bash "$scripts/seed-worktree.sh" "$tmp/success"
 note=$(git -C "$tmp/success" rev-parse --path-format=absolute --git-dir)/tracer-seed
 check grep -q '^seed done' "$note"
+# preflight-snapshot.sh: repo info, config, cached ids, worktrees
+mkdir -p "$HOME/.t3/private/repo"
+printf '{"projectId":"proj-123"}\n' > "$HOME/.t3/private/repo/ids.json"
+snap=$(bash "$scripts/preflight-snapshot.sh" "$repo")
+check grep -q 'repo: .* (main, client, umbrella=no)' <<< "$snap"
+check grep -q 'config: projectKeys=TEST' <<< "$snap"
+check grep -q 'cached-ids(' <<< "$snap"
+check grep -q 'proj-123' <<< "$snap"
+check grep -q 'worktrees(' <<< "$snap"
+# land.sh prep-remote: clean path, guard detection, dirty remote rejection
+git init -q -b main "$tmp/remote-repo"
+git -C "$tmp/remote-repo" config core.hooksPath /dev/null
+git -C "$tmp/remote-repo" commit -q --allow-empty -m initial
+git init -q -b main "$tmp/mstack-origin"
+git -C "$tmp/mstack-origin" config core.hooksPath /dev/null
+git -C "$tmp/mstack-origin" commit -q --allow-empty -m mstack-init
+git clone -q "$tmp/mstack-origin" "$tmp/remote-mstack"
+mkdir -p "$HOME/.claude"
+printf '{"hooks":["guard-destructive.js"]}\n' > "$HOME/.claude/settings.json"
+prep_ok=$(bash "$scripts/land.sh" prep-remote "$repo" test "$tmp/remote-repo" "$tmp/remote-mstack" main)
+check grep -q 'remote-clean=yes' <<< "$prep_ok"
+check grep -q 'guard=ok' <<< "$prep_ok"
+printf '{}\n' > "$HOME/.claude/settings.json"
+prep_noguard=$(bash "$scripts/land.sh" prep-remote "$repo" test "$tmp/remote-repo" "$tmp/remote-mstack" main)
+check grep -q 'guard=MISSING' <<< "$prep_noguard"
+printf 'x\n' > "$tmp/remote-repo/tracked.txt"
+git -C "$tmp/remote-repo" add tracked.txt
+git -C "$tmp/remote-repo" commit -q -m add-tracked
+printf 'dirty\n' > "$tmp/remote-repo/tracked.txt"
+check reject bash "$scripts/land.sh" prep-remote "$repo" test "$tmp/remote-repo" "$tmp/remote-mstack" main
 echo "$failures failures; fixtures: $tmp"
 test "$failures" -eq 0

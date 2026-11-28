@@ -10,6 +10,10 @@
 #   land.sh sync <repo-root> <ssh> <remote-root> [<branch>]
 #     Pushes <branch> (default: the default branch) to local/<branch> there
 #     (never forced).
+#   land.sh prep-remote <repo-root> <ssh> <remote-root> <remote-mstack-root> [<branch>]
+#     Bundles remote pre-launch checks in one step: syncs <branch> to local/<branch>,
+#     verifies the remote main checkout is clean (tracked), pulls <remote-mstack-root>
+#     (--ff-only), and checks guard-destructive presence in remote ~/.claude/settings.json.
 #   land.sh drop-remote-ref <repo-root> <ssh> <remote-root> <branch> <merged-into>
 #     Deletes refs/heads/<branch> (such as local/<epic>) on <ssh>:<remote-root>
 #     once it is merged into <merged-into> there.
@@ -68,6 +72,49 @@ sync)
   git -C "$repo" push -q "$ssh:$root" "$b:refs/heads/local/$b" \
     || stop "sync rejected: local/$b there moved; ask Mattia, never force it"
   echo "synced $b ($(git -C "$repo" rev-parse --short=12 "$b")) to local/$b on $ssh"
+  ;;
+prep-remote)
+  [ $# -eq 5 ] || [ $# -eq 6 ] || usage
+  ssh=$3; root=$4; mstack_root=$5; b=${6:-$default}
+  case "$root$mstack_root$b" in *"'"*) stop "unsupported quote in remote arguments" ;; esac
+  git -C "$repo" push -q "$ssh:$root" "$b:refs/heads/local/$b" \
+    || stop "sync rejected: local/$b there moved; ask Mattia, never force it"
+  tip_short=$(git -C "$repo" rev-parse --short=12 "$b")
+  out=$(ssh "$ssh" "bash -s -- '$root' '$mstack_root' '$b'" <<'REMOTE'
+set -u
+root=$1; mstack_root=$2; b=$3
+dirty=$(git -C "$root" status --porcelain --untracked-files=no 2>/dev/null)
+if [ -n "$dirty" ]; then
+  echo "dirty: remote main checkout has tracked changes"
+  exit 11
+fi
+if [ -d "$mstack_root/.git" ]; then
+  if ! git -C "$mstack_root" pull -q --ff-only 2>/dev/null; then
+    echo "mstack-pull-failed: $mstack_root"
+    exit 12
+  fi
+  mstack_sha=$(git -C "$mstack_root" rev-parse --short=7 HEAD 2>/dev/null || echo "?")
+else
+  echo "mstack-missing: $mstack_root"
+  exit 12
+fi
+guard="MISSING"
+if [ -f "$HOME/.claude/settings.json" ] && grep -q 'guard-destructive' "$HOME/.claude/settings.json" 2>/dev/null; then
+  guard="ok"
+fi
+lock_state="same"
+if git -C "$root" rev-parse -q --verify "refs/heads/local/$b" >/dev/null 2>&1; then
+  if ! git -C "$root" diff --quiet HEAD "refs/heads/local/$b" -- '*lock*' 'package-lock.json' 'pnpm-lock.yaml' 'uv.lock' 'poetry.lock' 'Cargo.lock' 2>/dev/null; then
+    lock_state="changed"
+  fi
+fi
+echo "remote-clean=yes mstack=$mstack_sha guard=$guard lockfile=$lock_state"
+REMOTE
+  ) || {
+    rc=$?
+    stop "prep-remote failed on $ssh (exit $rc): $out"
+  }
+  echo "prep-remote $ssh: synced $b ($tip_short) -> local/$b | $out"
   ;;
 drop-remote-ref)
   [ $# -eq 6 ] || usage
