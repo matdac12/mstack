@@ -1,16 +1,16 @@
 ---
 name: tracer-handoff
-description: "Move a context-heavy main tracer session to a fresh one: flush its state to Traccia, write a handoff note, and give Mattia a /tracer prompt to paste into a new session, which re-points the running workers and sub-tracers to itself and settles this thread. Invoke explicitly with /tracer-handoff."
+description: "Move a context-heavy main tracer session to a fresh one: flush its state to Traccia, write a handoff note, and launch the successor TRACER thread automatically (or print a paste prompt on `manual`), which re-points running workers and sub-tracers to itself and settles this thread. Invoke explicitly with /tracer-handoff."
 user-invocable: true
 disable-model-invocation: true
-argument-hint: "[what the next session should focus on]"
+argument-hint: "[what the next session should focus on | manual]"
 ---
 
 # Tracer handoff
 
-You are the main tracer, and Mattia is moving this session to a fresh one instead of compacting it, because compaction loses context. Leave a note the new tracer resumes from with nothing lost, give Mattia the paste prompt, then retire. The new session does the switch-over (`pickup.md`); you launch nothing.
+You are the main tracer, and Mattia is moving this session to a fresh one instead of compacting it, because compaction loses context. Leave a note the new tracer resumes from with nothing lost, launch the successor TRACER thread automatically (unless Mattia passed `manual`), then retire. The new session does the switch-over (`pickup.md`); you launch nothing else.
 
-Arguments, if any, name what the next session should focus on: put them in the note's Focus line and order Next around them.
+Arguments, if any, name what the next session should focus on: put them in the note's Focus line and order Next around them. If the arguments include `manual`, skip auto-launching and print the paste-in prompt instead.
 
 ## 0. Main tracer only
 
@@ -75,13 +75,23 @@ One row per unsettled thread you launched: workers, sub-tracers (Kind: sub-trace
 - <facts from this session the next hours depend on and no tracker or memory holds: a preview PID, a flaky check named as baseline, a worker that needs nudging>
 ```
 
-## 5. Hand back and retire
+## 5. Launch successor, hand back, and retire
 
-Reply to Mattia: the first line says what waits on him, or that nothing does. Then the note's path, then the prompt in a code block:
+Unless Mattia passed `manual`, launch the new top-level `TRACER` thread directly with `t3_thread_launch`:
+- `title`: `"TRACER"`
+- `workspaceStrategy`: `{"type":"root"}`
+- `clientRequestId`: `"tracer-handoff-<YYYY-MM-DD>-<HHMM>"`
+- **Omit** `projectId`, `modelSelection`, `runtimeMode`, and `interactionMode` so the successor inherits this exact project, model, effort, and `full-access` mode (pass `modelSelection` only if Mattia explicitly asked to switch models for the next session).
+- `message`:
 
 ```
 /tracer
-Resume <repo> from a tracer handoff. Read ~/.t3/handoffs/<repo name>/tracer-handoff-<...>.md first and follow its Pickup section.
+Resume <repo> from a tracer handoff. If `/tracer` did not load automatically, read ~/.claude/skills/tracer/SKILL.md first. Then read ~/.t3/handoffs/<repo name>/tracer-handoff-<...>.md and follow its Pickup section.
 ```
 
-This thread is now retired; end your turn. Any later message here (a worker report, a nudge) gets a one-line reply, "Handed off: the new tracer picks this up from <note path>", and no action: the new tracer collects it from this thread and settles it. Only Mattia saying to continue here brings this thread back.
+Reply to Mattia:
+- Line 1 says what waits on him, or that nothing does.
+- Give the note's path and the clickable `link` of the new TRACER thread returned by `t3_thread_launch` (verbatim).
+- If Mattia passed `manual`, or if `t3_thread_launch` failed (quote the error), print the paste-in prompt above in a code block instead.
+
+This thread is now retired; end your turn immediately so the successor can settle it cleanly. Any later message here (a worker report, a nudge) gets a one-line reply, "Handed off: the new tracer picks this up from <note path>", and no action: the new tracer collects it from this thread and settles it. Only Mattia saying to continue here brings this thread back.

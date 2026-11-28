@@ -65,7 +65,7 @@ The guide verifies the serving version first, gives Mattia the exact page link, 
 - **Matt Pocock:** `/grill-with-docs` or `/grill-me` (line 1), then `/to-spec` (and `/to-tickets` if he wants tickets); `/wayfinder` for multi-session scope. Tell the worker which tracker to target.
 - **Visual design:** recommend `/prototype` (line 1: throwaway prototypes) over superpowers brainstorming with visual feedback. Prototype issue closes when its decision note merges; building is a separate issue.
 
-Design brief: goal, issue, skill family, spec/plan paths (project convention, else `docs/superpowers/specs/` and `plans/`), owned files, `worker-rules.md` line, commit docs only (unless gitignored by project), implement nothing, report only after Mattia approves the plan. Route execution by output:
+Design brief: goal, issue, skill family, spec/plan paths (project convention, else `docs/superpowers/specs/` and `plans/`), owned files, `worker-rules.md` line, commit docs only (unless gitignored by project), implement nothing, report only after Mattia approves the plan, and include: *"Before asking Mattia any question, inspect the relevant code, docs, and data first so you never ask what the codebase already answers."* Route execution by output:
 - **Superpowers plan, no tickets:** one execution thread; always ask native vs subagent-driven (never pick for him).
 - **3+ tracker tickets (`to-tickets`):** propose a sub-tracer in the same message (`subtracer.md`).
 - **Away mode:** never start a design thread; park it.

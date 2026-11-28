@@ -1,0 +1,64 @@
+---
+name: tracer-retro
+description: "Standalone workflow retrospective for Mattia (e.g. Saturday tune-ups): audit recent T3 Code TRACER and sub-tracer threads, measure session lifespan, handoff cadence, model ROI, reviewer catch rates, context hogs, and skill/rule drift, then propose concrete improvements. User-invoked only; zero impact on tracer itself. Invoke with /tracer-retro."
+user-invocable: true
+disable-model-invocation: true
+argument-hint: "[days (default 14)] [project filter]"
+---
+
+# Tracer Retro
+
+You are running an offline **workflow audit and retrospective** for Mattia. Your job is to measure how his `tracer`, `tracer-handoff`, `close-the-day`, and worker army actually performed over the recent window, compare reality against the skill docs, and bring back a crisp, evidence-backed **Workflow Scorecard** plus prioritized improvement proposals.
+
+**Hard rules:**
+- **Read-only by default.** Change no skill files, scripts, or project repos until Mattia reviews the scorecard and picks what to apply.
+- **No assumptions.** When a proposal touches Mattia's taste, trust boundaries, or model preferences, ask him concisely instead of guessing.
+- **Public repo hygiene.** Never copy client names, hostnames, tokens, or personal paths into any tracked file inside `mstack`.
+- **Cite threads verbatim.** Whenever you reference a T3 thread in your report, use its exact `link` returned by T3 tools.
+- **No live tests unasked.** Never launch test workers or modify live projects during a retro.
+
+## 1. Scope & data collection
+
+Parse optional arguments: lookback window (default **14 days**) and optional project filter (default **all projects**).
+
+Gather data in parallel:
+1. **T3 Code threads:**
+   - Call `t3_thread_list` (`allProjects: true`, `titleContains: "TRACER"`, `limit: 100`) and `t3_thread_list` (`allProjects: true`, `titleContains: "epic"`, `limit: 100`).
+   - Call `t3_project_list` (`limit: 100`) to map `projectId -> title` and `workspaceRoot`.
+   - Filter to threads created within the lookback window (and matching the optional project filter).
+2. **Local skill & context footprint:**
+   - Measure line/char/approx-token counts of `skills/tracer/*.md`, `skills/tracer-handoff/*.md`, `skills/close-the-day/SKILL.md` (in `mstack`), plus `~/.t3/machines.md`.
+   - Measure `CLAUDE.md` / `AGENTS.md` sizes of projects active in the window (read-only; flag any file >150–200 lines).
+   - List recent handoff notes under `~/.t3/handoffs/` created in the window (read the 2–3 newest to spot recurring gotchas or rule drift).
+3. **Sample recent thread activity (3–5 representative threads):**
+   - Pick the heaviest/newest main TRACER threads (and 1–2 sub-tracers if present) and read sampled slices via `t3_thread_read` (`view: "activity"`, `maxCharsPerItem: 250`, small targeted ranges — start, mid, end) to see *what actually consumed turns and context* rather than guessing.
+   - Where useful, inspect 2–4 recent Review or Worker threads to check reviewer signal-to-noise and worker fix-round counts.
+4. **Optional external check:** only if Mattia asks (or mentions an article/paper/model update), run targeted web research or delegate a read-only research task to Codex (`gpt-6.2-sol`, `reasoningEffort: "high"`).
+
+## 2. Compute the Workflow Scorecard
+
+Report concrete measured numbers — never hand-wavy adjectives:
+
+1. **Session Lifespan & Handoff Cadence**
+   - Total TRACER sessions and sub-tracers in window, median & max duration (minutes), runs (`ordinal`), and `itemCount`.
+   - Handoffs per workday: did sessions stay comfortable (e.g. 2–4+ hours) or rotate too early/too late? Did post-handoff `pickup.md` stay lean?
+   - Did any sub-tracer bloat past ~35–40 runs (sign that an epic should have been split into waves)?
+2. **Context Hogs & Turn-1 Floor**
+   - Current Turn-1 preflight token floor (`SKILL.md` + project `CLAUDE.md` + handoff note + tool payloads).
+   - Top mid-session context drains observed in sampled activity: inline full `git diff`s, inline code greps/reads, verbose test/build logs, redundant `t3_project_list` / `t3_thread_list` calls, noisy no-change heartbeats, live deploy paste-ins, or `auto`-mode Turn-1 bounces.
+3. **Model ROI & Reviewer Catch Rate**
+   - Breakdown of models used for Tracer, Implementers, Scouts, and Independent Reviewers.
+   - Where workers needed extra fix rounds or relaunches vs finished cleanly on pass 1 (by model & task difficulty).
+   - Reviewer effectiveness across models (`GPT 6.2 Sol` vs `Claude Fable 5.2` vs `Gemini 4 Neon`): real act-now bugs caught vs follow-ups/nits, and any quota/limit friction.
+4. **Rule Drift & Friction Patterns**
+   - Compare recent handoff `Gotchas` / `Standing state` against `skills/tracer/*.md` and `~/.t3/machines.md` (flag any practice that drifted ahead of the docs, stale notes, or expiring linked-machine links).
+   - Note recurring manual interruptions (e.g., blocked cleanups, permission prompts, repeated review comments that deserve a lint rule/test instead of prompt prose).
+
+## 3. Present & propose
+
+- If T3's `html_preview` + `html_render` tools are available and the window has enough sessions for trends/comparisons (4+ sessions), render a clean 1-page visual scorecard chart (lifespan/items per session, model breakdown, Turn-1 floor breakdown) alongside a concise markdown summary. Otherwise present clean markdown tables.
+- Group recommendations into:
+  - **Quick wins (skills/scripts in `mstack`)**
+  - **Project-level hygiene proposals** (for Mattia to approve or defer to `close-the-day`)
+  - **Experiments / workflow ideas**
+- End with **2–4 crisp preference questions** before touching any file, and wait for Mattia's green light.
