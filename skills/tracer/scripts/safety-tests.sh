@@ -126,5 +126,19 @@ git -C "$tmp/remote-repo" add tracked.txt
 git -C "$tmp/remote-repo" commit -q -m add-tracked
 printf 'dirty\n' > "$tmp/remote-repo/tracked.txt"
 check reject bash "$scripts/land.sh" prep-remote "$repo" test "$tmp/remote-repo" "$tmp/remote-mstack" main
+# run-quiet.sh: trims verbose green output while surfacing alerts & preserving non-zero exit codes
+rq_green=$(bash "$scripts/run-quiet.sh" bash -c 'for i in $(seq 1 50); do [ "$i" -eq 5 ] && echo "SKIPPED [postgresql] test_pg" || echo "ok line $i"; done')
+check grep -q '^exit=0 (50 lines, log: ' <<< "$rq_green"
+check grep -q 'SKIPPED \[postgresql\] test_pg' <<< "$rq_green"
+check grep -q 'ok line 50' <<< "$rq_green"
+check reject grep -q 'ok line 10' <<< "$rq_green"
+set +e
+rq_red=$(bash "$scripts/run-quiet.sh" bash -c 'for i in $(seq 1 150); do echo "step $i"; done; echo "AssertionError: boom"; exit 7')
+rq_rc=$?
+set -e
+check test "$rq_rc" -eq 7
+check grep -q '^exit=7 (151 lines, log: ' <<< "$rq_red"
+check grep -q 'AssertionError: boom' <<< "$rq_red"
+check reject grep -q '^step 1$' <<< "$rq_red"
 echo "$failures failures; fixtures: $tmp"
 test "$failures" -eq 0
