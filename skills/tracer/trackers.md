@@ -2,22 +2,23 @@
 
 Traccia is the only tracker.
 
-- File new issues one at a time, then add the `blockedBy` links once they all exist. Never predict an issue id: another thread may take it first.
+- File a set of related issues in one `batch_create_issues` call (up to 25, all or none). Give each item a `ref` and point `parentId`, `blockedBy`, `blocks` or `related` at the refs. Never predict an issue id: another thread may take it first.
 - A tracker error (a 502, a timeout): retry once after about 45 seconds. Still failing: tell Mattia, and keep the report in this chat until it can be written.
 
 ## Traccia
 
-Tools: the `traccia` MCP. Run `whoami` first (expect actor `agent`). Default project key `TRC` (check `list_projects` for others).
+Tools: the `traccia` MCP. Default project key `TRC` (check `list_projects` for others). `whoami` (expect actor `agent`) is only a smoke test for a connection that looks wrong. The MCP URL takes `?profile=worker` (no deletes, no project, milestone or label writes) or `?profile=readonly` (the 14 read tools); Codex uses `readonly`.
 
-- Search with `list_issues` / `query` before creating.
-- Labels must exist (`list_issue_labels`). `labels` on `save_issue` replaces the whole set.
+- Search with `list_issues` / `query` before creating. The ready queue is `list_issues(status: "open", unblockedOnly: true)`; a blocked item lists its open blockers in `blockedBy`. `get_issues` reads up to 20 issues in one call.
+- A status change and its reason go in one `save_issue` with `status` and `comment`; both save or neither does.
+- Labels must exist (`list_issue_labels`). On an existing issue, edit sets with deltas: `addLabels`/`removeLabels`, `addBlockedBy`/`removeBlockedBy`, and the same for `blocks` and `related`. `labels`, `blockedBy`, `blocks` and `related` replace the whole set.
 - No "blocked" status: use the `needs-info` label if the project has it, plus a comment saying what blocks it.
 - `description` replaces the whole text. For issues several threads edit, fetch the latest and pass `expectedUpdatedAt`.
 - Agents cannot purge; deleting is soft (`restore` undoes it).
-- Knowledge layer: **memories** (titled markdown notes with tags) and **documents** (files). Read the relevant ones before briefing a worker (`list_memories`/`get_memory`; `list_documents`/`get_document`), and record durable facts with `save_memory` and files with `create_document`. Agents may purge memories and documents, unlike other types.
+- Knowledge layer: **memories** (titled markdown notes with tags) and **documents** (files). Read the relevant ones before briefing a worker (`get_memory`, `get_document`; search older ones with `list_memories`/`list_documents`), and record durable facts with `save_memory` and files with `create_document`. When a new memory replaces an old one, set the old one's `supersededBy` to the new id. `update_document` replaces a text document's content in place (same id and URL); `get_document` returns long text in chunks, so follow `nextOffset`. Agents may purge memories and documents, unlike other types.
 - Triage with Mattia: for each `needs-triage` issue give a recommendation (do, backlog with what would promote it, drop), apply his answer with a short decision comment, remove `needs-triage`.
 - Old Linear identifiers (`MAT-nnn`) from the archive are findable by searching Traccia for that text. Look one up before telling anyone its TRC number; never assume a mapping.
-- A milestone's description (its "Rules for agents") comes from `get_project` on the project, which returns every milestone with its full text. `list_milestones` does not return it. Read it before briefing a worker on that milestone, and point the brief at it (workers do the same through `get_project`).
+- `get_project` is the one-call briefing: the project description, every milestone with its full description (its "Rules for agents"), and an index of the 50 newest active memories and documents. `list_milestones` returns descriptions too. Read a milestone's rules before briefing a worker on that milestone, and point the brief at them (workers do the same through `get_project`).
 - Branch naming: `trc-NNN-slug` in personal repos. Commit messages mention `TRC-NNN` (personal repos only). Client repos name the branch by the change (`euro-format`), with no key, and the issue records the branch (SKILL.md, Hard rules).
 - Project description: `save_project` with the project's `id` (from `get_project`). Without `id` it creates a new project, even when you pass the key.
 
