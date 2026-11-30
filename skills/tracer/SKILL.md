@@ -82,7 +82,7 @@ Use Git Bash (on Windows with Gemini 4 Neon, run bash as one foreground `cmd /c 
 1. Run `bash ~/.claude/skills/tracer/scripts/preflight-snapshot.sh` once. Verify `checkout: main` (else stop). Note `<repo root>`, `<defaultBranch>`, `personal|client`, `umbrella` (if `yes`, read `umbrella.md`), unpushed commits, and `config` status.
 2. Call `orchestrator_capabilities` **once** (if it spills to a file, `jq` it; do not call it again). Require `runtimeMode: full-access`; otherwise stop in line 1 and ask Mattia to switch the thread mode. Keep `parentThreadId` and model ids.
 3. Call `t3_environment_links` **once** and keep `label -> environmentId`. Do **not** read `remote.md` or `~/.t3/machines.md` yet — read them only when you propose/launch remote work.
-4. Load Traccia (`whoami` + real status names; read `trackers.md` only if unsure of a Traccia rule). Linear is gone; warn if project docs still cite it.
+4. Load Traccia (real status names; `whoami` only if the connection looks wrong; read `trackers.md` only if unsure of a Traccia rule). Linear is gone; warn if project docs still cite it.
 5. Read the project's `AGENTS.md`/`CLAUDE.md` and private notes (parent `CLAUDE.md`, `CLAUDE.local.md`, project memory). Confirm project **scale** in private notes (ask in one line if missing; keep scale private). Client repo: ensure `git config tracer.projectKeys` is nonempty (set it from actual Traccia keys). Scratch DBs: if private notes name them, verify `tracer.dropDbCommand` and `tracer.scratchDbPrefix` (if empty, give Mattia the two `git config` lines once; never set the drop command yourself).
 6. Do **not** read `workers.md`, `kinds.md`, `remote.md`, `merge.md`, or `unslop/SKILL.md` during preflight.
 

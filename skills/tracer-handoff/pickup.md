@@ -8,7 +8,7 @@ Keep Turn 1 lean: trust the fresh handoff note for standing state and work map, 
    - Rename this thread `TRACER` (`t3_thread_update {"action":"rename","title":"TRACER"}`).
    - Call `orchestrator_capabilities` **once** (confirm `runtimeMode: full-access`, keep `parentThreadId` as `<NEW_ID>`).
    - Run `bash ~/.claude/skills/tracer/scripts/preflight-snapshot.sh` once (skip `close-of-day.md` and skip `t3_project_list` — use the project ids in the note or `cached-ids`). Report only what disagrees with the note; git and live thread state win.
-   - Load Traccia `whoami`.
+   - Load the Traccia tools (`whoami` only if the connection looks wrong).
 2. **Re-point every thread that reports to the old tracer:** each unsettled thread in the note's work map, plus any unsettled thread from a quick filtered `t3_thread_list {"settled":false}` whose brief names `<OLD_ID>`. Send one `t3_thread_send` each (with `environmentId` on a linked machine, `clientRequestId: "handoff-<thread id>"`; mode `steer` if running, `auto` if idle):
    - Worker, guide, release, or design thread: `"The tracer moved to a new thread. Send your REPORT, and anything else for the orchestrator, to thread <NEW_ID> instead of <OLD_ID>. Nothing else changes: carry on, and if you are idle, reply with nothing."`
    - Sub-tracer: `"Your parent tracer moved: your parent thread is now <NEW_ID> (was <OLD_ID>). Report there. Your own workers are unaffected: they still report to you."`

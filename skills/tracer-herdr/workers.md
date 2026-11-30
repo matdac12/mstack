@@ -40,7 +40,7 @@ A launch error: `hc ls` before retrying, a half-started terminal may exist.
 ## Brief
 
 The brief file holds tracer's Brief template (tracer workers.md, Brief) with two changes:
-- **First step line:** "load your tracker's tools (Traccia: then `whoami`); missing means say so in your report. Then read ~/.claude/skills/tracer/worker-rules.md and ~/.claude/skills/tracer-herdr/worker-rules.md (the second wins where they differ) and follow them."
+- **First step line:** "load your tracker's tools (Traccia); missing means say so in your report. Then read ~/.claude/skills/tracer/worker-rules.md and ~/.claude/skills/tracer-herdr/worker-rules.md (the second wins where they differ) and follow them."
 - **Report line**, word for word, with your address filled in:
 
 ```
