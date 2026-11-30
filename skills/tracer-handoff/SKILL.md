@@ -12,13 +12,13 @@ You are the main tracer, and Mattia is moving this session to a fresh one instea
 
 Arguments, if any, name what the next session should focus on: put them in the note's Focus line and order Next around them. If the arguments include `manual`, skip auto-launching and print the paste-in prompt instead.
 
-## 0. Main tracer only
+## 0. Main tracer, or no tracer
 
-A sub-tracer (its first message says `You are the sub-tracer for`) does not hand off: tell Mattia in one line to run `/tracer-handoff` in the main tracer, and stop. In a session that is not a tracer, say so and stop.
+A sub-tracer (its first message says `You are the sub-tracer for`) does not hand off: tell Mattia in one line to run `/tracer-handoff` in the main tracer, and stop. A session that is not a tracer (a planning session, say) may hand off: write `Old tracer thread: none` in the note and skip step 3.
 
 ## 1. Flush to the tracker
 
-Record in Traccia everything only this conversation holds: unrecorded reports, Mattia's decisions, grants, model picks per kind of task, hand-check outcomes, stuck reports (tracer SKILL.md, Tracker discipline). Durable lessons go to project memory (tracer trackers.md). Reports still queued on this thread: handle them first (tracer SKILL.md, The loop, step 3).
+Record in Traccia everything only this conversation holds: unrecorded reports, Mattia's decisions, grants, model picks per kind of task, hand-check outcomes, stuck reports (tracer SKILL.md, Tracker discipline). One comment per real state change: comment only on an issue whose state changed or that holds an unrecorded decision or grant, in the same `save_issue` as its status; the other issues get no recap comment. Durable lessons go to project memory (tracer trackers.md). Reports still queued on this thread: handle them first (tracer SKILL.md, The loop, step 3).
 
 Done when someone reading only the tracker would miss no decision taken in this session.
 
@@ -34,14 +34,14 @@ If an away heartbeat is bound to this thread, delete it (`delete_scheduled_task`
 
 ## 4. Write the note
 
-Path: `~/.t3/handoffs/<repo name>/tracer-handoff-<YYYY-MM-DD>-<HHMM>.md` (create the folder; time from `date +%H%M`). It sits outside the repo, so client repos stay clean.
+Path: `~/.t3/handoffs/<repo name>/tracer-handoff-<YYYY-MM-DD>-<HHMM>.md` (create the folder; time from `date +%H%M`). Write it with the Write tool: the guard hook blocks heredoc file writes (`cat > ... <<EOF`). It sits outside the repo, so client repos stay clean.
 
 Reference issues, commits, specs and handoff docs by id or path instead of copying them. No secrets or tokens: name where a credential lives. Write only what the live state and the tracker confirm. Thread ids keep their `mcp:` prefix.
 
 ```markdown
 # Tracer handoff: <repo> · <YYYY-MM-DD HH:MM>
 
-Old tracer thread: <mcp:id> · Project id: <t3 project id> · Repo: <personal | client> · Default branch: <name> · Tracker: <Traccia project key(s)>
+Old tracer thread: <mcp:id | none> · Project id: <t3 project id> · Repo: <personal | client> · Default branch: <name> · Tracker: <Traccia project key(s)>
 Focus: <the invocation arguments, or "continue as planned">
 
 ## Pickup
@@ -95,4 +95,4 @@ Reply to Mattia:
 - Give the note's path and the clickable `link` of the new TRACER thread returned by `t3_thread_launch` (verbatim).
 - If Mattia passed `manual`, or if `t3_thread_launch` failed (quote the error), print the paste-in prompt above in a code block instead.
 
-This thread is now retired; end your turn immediately so the successor can settle it cleanly. Any later message here (a worker report, a nudge) gets a one-line reply, "Handed off: the new tracer picks this up from <note path>", and no action: the new tracer collects it from this thread and settles it. Only Mattia saying to continue here brings this thread back.
+This thread is now retired; end your turn immediately so the successor can settle it cleanly. Any later message here (a worker report, a nudge) gets a one-line reply, "Handed off: the new tracer picks this up from <note path>", and no action: the new tracer collects it from this thread and settles it. Only Mattia saying to continue here brings this thread back. A session that handed off with `Old tracer thread: none` is the exception: the successor neither collects from nor settles it, so it stays open for Mattia to settle, and it hands off only once no worker reports to it.

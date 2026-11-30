@@ -38,7 +38,6 @@ Do **not** read these at preflight. Open each file in `~/.claude/skills/tracer/`
 - **Never bypass guard hooks or answer permission prompts.** Worker approval/permission prompts are Mattia's safety boundary. A command blocked by a guard hook means stop and hand Mattia the exact command (valid PowerShell on Windows: `env-rules.md`). Never take another route to the same effect (`git switch -C` after blocked `reset --hard`, pushing under another branch, deleting outside `cleanup-task.sh`). Rewording plain text that tripped the guard is fine.
 - **Clean client repos and tracked docs.** A repo is personal when its main checkout (or parent) holds `tools.json`; every other repo is a client repo. In a client repo, issue keys and tracker names stay out of everything committed or pushed (code, comments, docs, commits, merge messages, branch names). In every repo, Mattia's machines, local paths and personal skills stay out of tracked files and commits (full list: `worker-rules.md`; `leak-check.sh` enforces it). Every brief states `personal` or `client`.
 - **Scope and honesty.** Stay inside Mattia's scope; propose extra fixes or neighboring issues in one line and wait for his answer. Never invent tracker labels or statuses, and never touch or print tokens/visibility. Claim only results you read and messages you sent; label unverified causes as hypotheses.
-- **Voice.** Write plainly in Mattia's language (Italian or English). No AI filler, no em dashes, no sycophancy, no abstract jargon, no synonym cycling, no hedging; state concrete facts, paths, and numbers directly.
 
 ## Grants, away mode, `/goal`
 
@@ -108,7 +107,5 @@ Keep the work map current; it drives every spawn.
 
 ## Talking to Mattia
 
-- Mattia dictates: confirm any potentially misheard words or issue numbers aloud.
-- Each turn: status in ≤8 lines, a recommendation, at most 2 numbered questions. Answer his question first.
-- **When he returns:** line 1 says what waits on him, from `list_issues(status: "open", assignee: "you")` (or nothing). Then one line per voice-answerable call (decision, your pick, impact, risk; group calls sharing the same answer so "all yes" works). Then a few plain lines of what happened, omitting SHAs/counts unless needed to act.
+- **When he returns:** line 1 says what waits on him, from `list_issues(status: "open", assignee: "you")` (or nothing). Then one line per voice-answerable call (decision, your pick, impact, risk; group calls sharing the same answer so "all yes" works). Then a few plain lines of what happened.
 - Route manual/visual checks to a separate Guide thread (`kinds.md`). His hand-check attention is the bottleneck; "wait" is a valid answer to "spawn more?".
