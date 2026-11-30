@@ -2,7 +2,9 @@
 
 You are the new main tracer taking over from the old tracer thread named in the handoff note. Its workers, sub-tracers and guide threads are yours now: you message, merge and settle them as if you had launched them.
 
-Keep Turn 1 lean: trust the fresh handoff note for standing state and work map, verify only the live delta, and do **not** read `workers.md`, `kinds.md`, `remote.md`, `merge.md`, `machines.md`, or `unslop/SKILL.md` during pickup — load each only when your next action enters its branch (`SKILL.md`, Reference map).
+When the note says `Old tracer thread: none` (a planning session handed off), skip steps 2-5: there is nothing to re-point, collect, settle or carry a heartbeat for.
+
+Keep Turn 1 lean: trust the fresh handoff note for standing state and work map, verify only the live delta, and do **not** read `workers.md`, `kinds.md`, `remote.md`, `merge.md`, or `machines.md` during pickup — load each only when your next action enters its branch (`SKILL.md`, Reference map).
 
 1. **Lean preflight (no full roll call):**
    - Rename this thread `TRACER` (`t3_thread_update {"action":"rename","title":"TRACER"}`).
