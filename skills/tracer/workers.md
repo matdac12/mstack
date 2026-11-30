@@ -72,7 +72,7 @@ Owns: <files you may change; in a parallel wave, your section of each shared doc
 Hand check data: <when Mattia checks by hand: which test data must be real>
 Skill: <implementing skill from kinds.md, plus any domain skill; required for code work>
 Repo: <personal | client>. Tracker: <Traccia | none>. Away mode: <on | off>.
-Linux machine: <`<ssh>` `<remote root>` for remote-run.sh | none>
+Linux machine: <`<ssh>` `<remote root>` for remote-run.sh, Windows workers only | none (also for a worker that already runs on it)>
 Private project notes: <paths, if any; read first>
 Scale: <project scale from private notes; keep out of every committed file>
 Preview: <when running: URL and login (never commit)>

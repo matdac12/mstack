@@ -9,7 +9,7 @@ For a brief longer than a screenful. The substance lives in a file; the worker's
 
 ```markdown
 # Task: <title>
-**Date** · **Repo** · **Issue** · **Branch** (based on <defaultBranch>) · **Kind** (kinds.md; name the skill)
+**Date** · **Repo** (personal | client) · **Issue** · **Branch** (based on <defaultBranch>) · **Kind** (kinds.md; name the skill) · **Away mode** (on | off) · **Linux machine** (`<ssh>` `<remote root>` for remote-run.sh | none)
 
 ## What to do
 First step: load your tracker's tools, or say in the report they are missing. Then 2-5 plain sentences.

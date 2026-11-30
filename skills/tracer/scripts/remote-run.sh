@@ -48,7 +48,7 @@ run)
     # ship gigabytes, so stop on more than a worker's worth of them.
     n=$(git -C "$top" ls-files -o --exclude-standard | wc -l)
     if [ "$n" -gt "${REMOTE_RUN_MAX_UNTRACKED:-300}" ]; then
-      git -C "$top" ls-files -o --exclude-standard | cut -d/ -f1 | sort | uniq -c | sort -rn | head -5 >&2
+      { git -C "$top" ls-files -o --exclude-standard | cut -d/ -f1 | sort | uniq -c | sort -rn | head -5 >&2; } || true
       fail "$n untracked files would be sent; ignore or remove them first (REMOTE_RUN_MAX_UNTRACKED overrides)"
     fi
     # Snapshot through a copy of the index so the real one stays as it is.
@@ -62,6 +62,9 @@ run)
   git -C "$top" push -q "$ssh:$root" "+$snap:refs/tracer-run/$name" || fail "push to $ssh:$root failed"
   cmd=$(printf '%q ' "$@")
   ssh "$ssh" "bash -s -- $(printf '%q ' "$root" "$base" "$name" "$snap" "$cmd")" <<'REMOTE'
+# One brace group: bash reads the whole script before running any of it, so
+# a child that reads stdin cannot swallow the commands after it.
+{
 set -u
 root=$1; base=$2; name=$3; snap=$4; cmd=$5
 case $root in "~/"*) root="$HOME/${root#"~/"}" ;; esac
@@ -72,30 +75,31 @@ for p in "$HOME/.local/bin" "$HOME/.local/share/mise/shims"; do [ -d "$p" ] && P
 export PATH
 wt="$HOME/.t3/worktrees/$base/$name"
 mkdir -p "$(dirname "$wt")"
-# One run (or clean) at a time per scratch worktree.
+# One run (or clean) at a time per scratch worktree. Children get no fd 9
+# (9>&-), so a daemon they leave behind cannot keep holding the lock.
 if command -v flock >/dev/null; then
   exec 9>"$wt.lock"
   flock -w 1800 9 || fail "another run holds $wt for 30 minutes"
 fi
 if [ -e "$wt/.git" ]; then
   old=$(git -C "$wt" rev-parse HEAD) || fail "cannot read $wt"
-  git -C "$wt" checkout -q -f --detach "$snap" || fail "checkout in $wt"
+  git -C "$wt" checkout -q -f --detach "$snap" </dev/null || fail "checkout in $wt"
   # Untracked leftovers of the previous snapshot go; ignored files (deps, .env) stay.
   git -C "$wt" clean -fdq || fail "git clean in $wt"
   if ! git -C "$wt" diff --quiet "$old" "$snap" -- '*package-lock.json' '*pnpm-lock.yaml' '*yarn.lock' '*bun.lock' '*bun.lockb' '*uv.lock' '*composer.lock'; then
     # Only ignored dependency folders, never a tracked vendor/.
     while IFS= read -r d; do
       rel=${d#"$wt"/}
-      git -C "$wt" check-ignore -q "$rel" && rm -rf -- "$d"
+      if git -C "$wt" check-ignore -q "$rel"; then rm -rf -- "$d" || fail "could not reset $rel"; fi
     done < <(find "$wt" -maxdepth 2 -type d \( -name node_modules -o -name .venv -o -name vendor \) -prune)
     echo "lockfile changed: dependencies reset"
   fi
 else
-  git -C "$root" worktree add -q --detach "$wt" "$snap" || fail "worktree add $wt"
+  git -C "$root" worktree add -q --detach "$wt" "$snap" </dev/null || fail "worktree add $wt"
 fi
-bash "$HOME/.claude/skills/tracer/scripts/seed-worktree.sh" "$wt" >/dev/null 2>&1 \
-  || fail "seed (see $(git -C "$wt" rev-parse --path-format=absolute --git-dir)/tracer-seed)"
-note="$(git -C "$wt" rev-parse --path-format=absolute --git-dir)/tracer-seed"
+note="$(git -C "$wt" rev-parse --path-format=absolute --git-dir)/tracer-seed" || fail "cannot read $wt"
+bash "$HOME/.claude/skills/tracer/scripts/seed-worktree.sh" "$wt" </dev/null >/dev/null 2>&1 9>&- \
+  || fail "seed (see $note)"
 grep -v -e '^seed done$' -e 'kept the existing one' -e ': left to the worker' "$note" || true
 # What the seed leaves to "the worker" is this script's job here.
 while IFS= read -r line; do
@@ -105,6 +109,7 @@ while IFS= read -r line; do
       if [ -f "$d/package-lock.json" ]; then c="npm ci --prefer-offline --no-audit --no-fund"
       elif [ -f "$d/pnpm-lock.yaml" ]; then c="pnpm install --frozen-lockfile --prefer-offline"
       elif [ -f "$d/bun.lock" ] || [ -f "$d/bun.lockb" ]; then c="bun install --frozen-lockfile"
+      elif [ -f "$d/yarn.lock" ] && [ -f "$d/.yarnrc.yml" ]; then c="yarn install --immutable"
       elif [ -f "$d/yarn.lock" ]; then c="yarn install --frozen-lockfile"
       fi ;;
     vendor) [ -f "$d/composer.lock" ] && c="composer install --no-interaction" ;;
@@ -112,11 +117,18 @@ while IFS= read -r line; do
   esac
   [ -n "$c" ] || continue
   command -v "${c%% *}" >/dev/null || { echo "$dep: not installed (${c%% *} not found here)"; continue; }
-  (cd "$d" && echo "== $dep: $c" && sh -c "$c") </dev/null >>"$note.log" 2>&1 || fail "'$c' for $dep (log: $note.log)"
+  if ! (cd "$d" && echo "== $dep: $c" && sh -c "$c") </dev/null >>"$note.log" 2>&1 9>&-; then
+    # A half-installed folder would be kept by the next seed: remove it.
+    rm -rf -- "${wt:?}/$dep"
+    fail "'$c' for $dep (log: $note.log)"
+  fi
   echo "$dep: installed ($c)"
 done < <(grep ': left to the worker' "$note")
 echo "running on $(hostname) in $wt @ ${snap:0:12}"
-cd "$wt" && eval "bash \"\$HOME/.claude/skills/tracer/scripts/run-quiet.sh\" $cmd"
+cd "$wt" || fail "cannot enter $wt"
+eval "bash \"\$HOME/.claude/skills/tracer/scripts/run-quiet.sh\" $cmd" </dev/null 9>&-
+exit $?
+}
 REMOTE
   ;;
 clean)
@@ -142,7 +154,7 @@ fi
 if [ -e "$wt" ]; then
   if ! rm -rf -- "$wt" 2>/dev/null && command -v docker >/dev/null; then
     # Docker tests can leave root-owned files: hand them back, then delete.
-    docker run --rm -v "$wt:/w" busybox chown -R "$(id -u):$(id -g)" /w >/dev/null 2>&1
+    docker run --rm -v "$wt:/w" busybox sh -c "chown -R $(id -u):$(id -g) /w && chmod -R u+w /w" >/dev/null 2>&1
     rm -rf -- "$wt"
   fi
   [ ! -e "$wt" ] || fail "could not delete $wt"

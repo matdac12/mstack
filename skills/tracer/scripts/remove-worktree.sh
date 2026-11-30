@@ -77,7 +77,7 @@ if [ -e "$wt" ]; then
   else
     if ! rm -r --interactive=never -- "$wt" 2>/dev/null && command -v docker >/dev/null; then
       # Docker tests can leave root-owned files: hand them back, then delete.
-      docker run --rm -v "$wt:/w" busybox chown -R "$(id -u):$(id -g)" /w >/dev/null 2>&1
+      docker run --rm -v "$(realpath "$wt"):/w" busybox sh -c "chown -R $(id -u):$(id -g) /w && chmod -R u+w /w" </dev/null >/dev/null 2>&1
       rm -r --interactive=never -- "$wt"
     fi
   fi

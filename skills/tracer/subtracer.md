@@ -38,7 +38,7 @@ You are the sub-tracer for <EPIC-ID>, epic branch `<epic>`. Parent thread: <PARE
 ## Parent's job afterwards
 
 - Never `t3_thread_wait` on a sub-tracer: its report wakes your turn. If only a pointer arrives, `t3_thread_read` (`view:"messages"`) before reviewing.
-- Review the epic (`merge.md`, Review, effort `medium` or higher) focused on shared hot paths + `git merge-tree --write-tree <defaultBranch> <epic>` (on the Linux machine, fetch `+<epic>:refs/remotes/<label>/<epic>` first or let `land.sh merge` fetch it).
+- Review the epic (`merge.md`, Review) focused on shared hot paths + `git merge-tree --write-tree <defaultBranch> <epic>` (on the Linux machine, fetch `+<epic>:refs/remotes/<label>/<epic>` first or let `land.sh merge` fetch it).
 - Verify any claims about Mattia's machine or environment yourself.
 - Report to Mattia, merge on yes/grant, push on a separate yes/grant, close the epic, settle the sub-tracer, and clean up its worktree and any `local/<epic>` ref (`land.sh drop-remote-ref`).
 

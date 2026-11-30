@@ -57,7 +57,7 @@ Read ~/.claude/skills/tracer-handoff/pickup.md and follow it before anything els
 - Linux machine: <label, environmentId, remote projectId, remote root, ssh> | unreachable
 - Reviewer: <GPT 6.2 Sol | fallback in use since <when>, and why>.
 - Machine lock: <held by which thread, for what | free>
-- Heartbeat: <deleted, interval was N ms | none existed>
+- Away heartbeat: <deleted | none existed>
 
 ## Work map
 | Issue | Purpose | Kind | Thread (id, environment) | Worktree · branch | Owns | State | Report expected |
