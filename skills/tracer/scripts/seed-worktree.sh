@@ -1,23 +1,27 @@
 #!/usr/bin/env bash
-# Seed a task's new worktree with what git does not bring (workers.md, Worktree seeding).
+# Seed a worktree with what git does not bring (worker-rules.md, Code work).
 # Usage: seed-worktree.sh <worktree-path>
-#   Run right after the launch that creates the worktree: waits up to
-#   SEED_WAIT seconds (default 120) for it. Then, from the main checkout:
+#   The worker runs it on its own worktree before any install; running it
+#   again is safe. Waits up to SEED_WAIT seconds (default 120) for the
+#   worktree. Then, from the main checkout (at the repo root and in 1-level
+#   subfolders such as frontend/):
 #   - .claude/settings.local.json when the project has a .mcp.json;
 #   - untracked .env* files and mise.local.toml at the same relative paths,
 #     each made ignored there (and mise.local.toml trusted when mise exists);
-#   - the installed dependency directory (at the repo root and in 1-level
-#     subfolders such as frontend/) when the lockfile is byte-identical,
-#     then the project's verify (`git config tracer.depsVerify`, else the
-#     ecosystem's own); a failed verify removes the copy.
+#   - dependencies. Link-based or location-bound ones (pnpm, bun, yarn berry,
+#     uv) are installed with the tool's frozen install from its global cache,
+#     never copied. Copyable ones (npm, yarn classic, composer) are copied
+#     from the main checkout when the lockfile is byte-identical, then the
+#     project's verify (`git config tracer.depsVerify`, else the ecosystem's
+#     own); a failed verify removes the copy. Install output goes to
+#     <git-dir>/tracer-seed.log.
 #   Existing files in the worktree are kept. Env contents are never printed.
-#   The outcome goes to <git-dir>/tracer-seed, which the worker reads. The
-#   file appears only when seeding is done (written elsewhere, then renamed
-#   into place), so its absence means "outcome unknown: do not install; check the seed process".
+#   The outcome goes to <git-dir>/tracer-seed. The file appears only when
+#   seeding is done (written elsewhere, then renamed into place).
 # Exit 0 seeded, 1 failed, 2 usage.
 set -euo pipefail
 
-[ $# -eq 1 ] || { sed -n '2,17p' "$0"; exit 2; }
+[ $# -eq 1 ] || { sed -n '2,21p' "$0"; exit 2; }
 wt=$1
 note=""; note_tmp=""
 finish() {
@@ -98,33 +102,55 @@ if [ -f "$wt/mise.local.toml" ] && command -v mise >/dev/null 2>&1; then
   mise trust -q "$wt/mise.local.toml" >/dev/null 2>&1 || true
 fi
 
-# Dependencies: lockfile, installed directory, default verify (root and 1-level subfolders).
+# Dependencies: lockfile -> mode|directory|command (root and 1-level subfolders).
+#   install: link-based or location-bound (pnpm junctions, .venv paths): the
+#            tool's frozen install from its global cache, never a copy.
+#   copy:    location-independent: copy from the main checkout, then verify.
+log="$note.log"
 deps() {
-  case $1 in
+  case $2 in
     package-lock.json)
-      if [ "$win" = 1 ]; then echo "node_modules|npm install --prefer-offline --no-audit --no-fund"
-      else echo "node_modules|npm ls"; fi ;;
-    pnpm-lock.yaml) echo "node_modules|pnpm install --offline --frozen-lockfile" ;;
-    yarn.lock)      echo "node_modules|yarn install --offline --frozen-lockfile" ;;
-    composer.lock)  echo "vendor|composer validate --no-check-publish" ;;
+      if [ "$win" = 1 ]; then echo "copy|node_modules|npm install --prefer-offline --no-audit --no-fund"
+      else echo "copy|node_modules|npm ls"; fi ;;
+    pnpm-lock.yaml)   echo "install|node_modules|pnpm install --frozen-lockfile --prefer-offline" ;;
+    bun.lock|bun.lockb) echo "install|node_modules|bun install --frozen-lockfile" ;;
+    yarn.lock)
+      if [ -f "$1/.yarnrc.yml" ]; then echo "install|node_modules|yarn install --immutable"
+      else echo "copy|node_modules|yarn install --offline --frozen-lockfile"; fi ;;
+    uv.lock)          echo "install|.venv|uv sync --frozen" ;;
+    composer.lock)    echo "copy|vendor|composer validate --no-check-publish" ;;
   esac
 }
 seed_dir() {
-  local sub=$1 mdir="$main" wdir="$wt" pfx="" lock spec dir verify tmp rc
+  local sub=$1 mdir="$main" wdir="$wt" pfx="" lock spec mode dir cmd verify tmp rc done_dirs=" "
   if [ "$sub" != "." ]; then
     mdir="$main/$sub"; wdir="$wt/$sub"; pfx="$sub/"
   fi
-  [ -d "$mdir" ] && [ -d "$wdir" ] || return 0
-  for lock in package-lock.json pnpm-lock.yaml yarn.lock composer.lock; do
-    [ -f "$mdir/$lock" ] || continue
-    spec=$(deps "$lock"); dir=${spec%%|*}
-    verify=$(git -C "$main" config --get tracer.depsVerify || echo "${spec#*|}")
+  [ -d "$wdir" ] || return 0
+  for lock in package-lock.json pnpm-lock.yaml bun.lock bun.lockb yarn.lock uv.lock composer.lock; do
+    [ -f "$wdir/$lock" ] || continue
+    spec=$(deps "$wdir" "$lock"); mode=${spec%%|*}; spec=${spec#*|}; dir=${spec%%|*}; cmd=${spec#*|}
+    case $done_dirs in *" $dir "*) continue ;; esac
+    done_dirs="$done_dirs$dir "
+    if [ -e "$wdir/$dir" ]; then
+      say "${pfx}${dir}: kept the existing one"
+    elif [ "$mode" = install ]; then
+      if ! command -v "${cmd%% *}" >/dev/null 2>&1; then
+        say "${pfx}${dir}: left to the worker (${cmd%% *} not found)"
+      elif (cd "$wdir" && echo "== $pfx: $cmd" && sh -c "$cmd") >>"$log" 2>&1; then
+        say "${pfx}${dir}: installed ($cmd)"
+      else
+        say "${pfx}${dir}: left to the worker ('$cmd' failed; output in $log)"
+      fi
+      git -C "$wt" diff --quiet -- "${pfx}${lock}" || { git -C "$wt" checkout -q -- "${pfx}${lock}"; say "${pfx}${lock}: restored after the install rewrote it"; }
+      continue
+    fi
+    [ "$mode" = copy ] || continue
+    verify=$(git -C "$main" config --get tracer.depsVerify || echo "$cmd")
     if ! cmp -s "$mdir/$lock" "$wdir/$lock"; then
       say "${pfx}${dir}: left to the worker (${pfx}${lock} differs from the main checkout's)"
     elif [ ! -d "$mdir/$dir" ]; then
       say "${pfx}${dir}: left to the worker (the main checkout has no ${pfx}${dir})"
-    elif [ -e "$wdir/$dir" ]; then
-      say "${pfx}${dir}: kept the existing one"
     else
       tmp="$wdir/.$dir.seeding"
       rm -rf -- "$tmp"
@@ -146,11 +172,10 @@ seed_dir() {
       # A verify that only rewrote lockfile metadata is not a change.
       git -C "$wt" diff --quiet -- "${pfx}${lock}" || { git -C "$wt" checkout -q -- "${pfx}${lock}"; say "${pfx}${lock}: restored after the verify rewrote it"; }
     fi
-    break
   done
 }
 seed_dir "."
-for sub in $(cd "$main" && for d in */; do [ -d "$d" ] && echo "${d%/}"; done); do
+for sub in $(cd "$wt" && for d in */; do [ -d "$d" ] && echo "${d%/}"; done); do
   case $sub in .*|node_modules|vendor|venv|.venv|target|dist|build) continue ;; esac
   seed_dir "$sub"
 done

@@ -47,18 +47,9 @@ Worker turns often run 10–20 minutes; a `queue` message waits until the turn e
 
 A call interruption or "user doesn't want to take this action" arriving with a worker message is not Mattia's answer: re-read state, retry once, and re-ask any interrupted question.
 
-## Worktree seeding (first thread of a task)
+## Fresh worktrees
 
-Treat launch and seed as one operation for every fresh code worktree:
-1. Get the actual path from `t3_worktree_list` on the worker's environment (forward slashes in Git Bash; preserve casing/spaces).
-2. Run as one command (for a linked machine, see `remote.md`):
-   ```bash
-   bash ~/.claude/skills/tracer/scripts/seed-worktree.sh "$path" &&
-     git_dir=$(git -C "$path" rev-parse --path-format=absolute --git-dir) &&
-     grep -q '^seed done$' "$git_dir/tracer-seed"
-   ```
-3. In a parallel wave, seed concurrently, save PIDs, and `if wait "$pid"; then ...; else rc=$?; ...; fi` for each. Keep out of output-filter pipelines.
-4. Shortly after launch, check `t3_pending_request {"action":"list"}` (and `activity` if silent) to catch trust/MCP prompts for Mattia.
+The worker seeds its own worktree as its first step (`worker-rules.md`, Code work: env files and dependencies), on any machine. You run nothing after the launch and never install in a worker's worktree. Shortly after launch, check `t3_pending_request {"action":"list"}` (and `activity` if silent) to catch trust/MCP prompts for Mattia.
 
 ## Brief
 

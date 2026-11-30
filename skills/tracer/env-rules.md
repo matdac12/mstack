@@ -4,9 +4,10 @@ Read this file when handling dependency installs, Windows/Git Bash commands, or 
 
 ## Dependencies (first thread of a task)
 
-Reuse the main checkout's install whenever it is provably identical (`seed-worktree.sh` handles this; the worker installs only what `tracer-seed` leaves to it):
-- **Same lockfile** (byte-identical to main checkout, and main has the installed directory): bulk-copy location-independent directories (`node_modules`, `vendor`) with `robocopy /E /MT:16` on Windows or `cp -a` elsewhere (never a junction or symlink, which lets one worker corrupt main/peers), then run offline verify. Failed verify removes the copy. Default verify is the ecosystem's own (`npm ls`; on Windows `npm install --prefer-offline --no-audit --no-fund` to relink workspace junctions copied by robocopy), overridden by `git config tracer.depsVerify` from private notes.
-- **Location-bound directory** (Python `.venv`, Rust `target`, anything with baked absolute paths), different lockfile, no install in main, or unfamiliar ecosystem: worker runs normal install once with cache/offline flags (`--prefer-offline`, `uv sync`, ...).
+The worker runs `seed-worktree.sh` first (`worker-rules.md`) and installs only what its `tracer-seed` note leaves to it:
+- **Link-based or location-bound, known tool** (pnpm, bun, yarn berry, uv): never copied. The seed runs the tool's frozen install from its global cache (`pnpm install --frozen-lockfile --prefer-offline`, `bun install --frozen-lockfile`, `yarn install --immutable`, `uv sync --frozen`). pnpm's `node_modules` is junctions into the checkout that installed it, so a copy is slow and points back at main.
+- **Copyable, same lockfile** (npm, yarn classic, composer; byte-identical to main checkout, and main has the installed directory): bulk-copy (`node_modules`, `vendor`) with `robocopy /E /MT:16` on Windows or `cp -a` elsewhere (never a junction or symlink, which lets one worker corrupt main/peers), then run offline verify. Failed verify removes the copy. Default verify is the ecosystem's own (`npm ls`; on Windows `npm install --prefer-offline --no-audit --no-fund` to relink workspace junctions copied by robocopy), overridden by `git config tracer.depsVerify` from private notes.
+- **Anything else** (Rust `target`, other baked-path directories, different lockfile, no install in main, unfamiliar ecosystem, a seed install that failed): worker runs the normal install once with cache/offline flags (`--prefer-offline`, ...).
 - An install that only rewrites lockfile metadata (`libc` fields, peer flags across npm versions) is not a change: restore the lockfile. Keep Node/npm aligned across machines (`~/.t3/machines.md`).
 - Later threads in the same worktree install nothing unless the lockfile changed.
 

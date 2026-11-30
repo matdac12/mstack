@@ -38,7 +38,7 @@ Code and files move over SSH (`<ssh>` and `<root>` from `~/.t3/machines.md`), ne
 ## Remote workers & Linux-hosted sub-tracers
 
 - **Remote workers:** same brief (`workers.md`) + machine label + your thread id + **this (Windows) machine's `environmentId`** (top level of `t3_environment_links`) so reports route back + `~/.t3/private/<repo>/` for private notes. Workspace strategy: `{"type":"worktree","baseRef":"local/<defaultBranch>","branch":"<branch>","startFromOrigin":false}`.
-- **Seeding a remote worktree:** get actual path from `t3_worktree_list({ environmentId })`, run `ssh <ssh> "bash -s -- $(printf '%q' "$path")" < ~/.claude/skills/tracer/scripts/seed-worktree.sh` as its own command, check exit status, and verify `tracer-seed` over SSH.
+- **Seeding a remote worktree:** the worker seeds it itself on that machine (`workers.md`, Fresh worktrees); nothing to run over SSH.
 - **Linux-hosted Sub-Tracers (recommended for pure-code epics):** when an epic needs no Windows VPN or Windows-only client data and the Linux machine is approved for the session, propose launching the sub-tracer itself **on the Linux machine** (`environmentId` + `projectId`, `baseRef: "local/<defaultBranch>"`). Its workers, merges, and fast test suites stay local on Linux with zero per-ticket SSH chatter; it reports once at the end, and Windows main Tracer fetches the finished epic branch once (`subtracer.md`).
 - **Tracker:** use Traccia if configured on that machine (`~/.t3/machines.md`); otherwise state no tracker calls in the brief and record for it.
 - **Rebase / conflicts / heartbeat:** sync `local/<defaultBranch>` first; worker rebases onto it (or resolve in its worktree over SSH); heartbeat checks git over SSH (`heartbeat.md`).

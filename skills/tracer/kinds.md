@@ -27,7 +27,7 @@ A task = one issue = one branch = **one worktree**. Its threads (design -> execu
 - Later threads: `{"type":"existing_worktree","worktreePath":"<path>","branch":"<branch>"}` (path from `t3_worktree_list`, never guessed).
 - **One active thread per worktree.** Confirm the previous thread is idle and committed before starting the next.
 - **Resuming existing work:** `git fetch origin` and compare local vs remote branch before briefing. Branch exists without a worktree: attach a worktree to it; never silently pick a new branch name.
-- Seed once right after the first thread's launch (`workers.md`, Worktree seeding).
+- The first thread seeds the worktree itself (`workers.md`, Fresh worktrees).
 - Every writing thread gets a worktree. `{"type":"root"}` is only for read-only threads (Investigate, Review of another branch, Q&A, read-only Guide).
 
 ## 3. Kinds

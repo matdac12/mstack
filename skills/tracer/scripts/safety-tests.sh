@@ -96,6 +96,22 @@ git -C "$repo" worktree add -q "$tmp/success" -b seed-success feature
 check bash "$scripts/seed-worktree.sh" "$tmp/success"
 note=$(git -C "$tmp/success" rev-parse --path-format=absolute --git-dir)/tracer-seed
 check grep -q '^seed done' "$note"
+# seed-worktree.sh: pnpm installs (stub tool), never copies; a second run keeps it
+printf 'lockfileVersion: 9\n' > "$repo/pnpm-lock.yaml"
+git -C "$repo" add pnpm-lock.yaml
+git -C "$repo" commit -q -m pnpm
+mkdir -p "$repo/node_modules/from-main"
+printf '#!/bin/sh\nmkdir -p node_modules/from-store\n' > "$tmp/bin/pnpm"
+chmod +x "$tmp/bin/pnpm"
+git -C "$repo" worktree add -q "$tmp/pnpm" -b seed-pnpm main
+check bash "$scripts/seed-worktree.sh" "$tmp/pnpm"
+note=$(git -C "$tmp/pnpm" rev-parse --path-format=absolute --git-dir)/tracer-seed
+check grep -q '^node_modules: installed (pnpm install' "$note"
+check test -d "$tmp/pnpm/node_modules/from-store"
+check test ! -e "$tmp/pnpm/node_modules/from-main"
+check bash "$scripts/seed-worktree.sh" "$tmp/pnpm"
+check grep -q '^node_modules: kept the existing one' "$note"
+rm -f "$tmp/bin/pnpm"
 # preflight-snapshot.sh: repo info, config, cached ids, worktrees
 mkdir -p "$HOME/.t3/private/repo"
 printf '{"projectId":"proj-123"}\n' > "$HOME/.t3/private/repo/ids.json"
