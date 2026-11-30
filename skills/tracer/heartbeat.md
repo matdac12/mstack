@@ -4,15 +4,15 @@ Read this file when entering or leaving away mode with workers running, on a hea
 
 ## Away heartbeat
 
-Workers always report, and at his desk Mattia sees the threads himself, so a heartbeat runs **only in away mode while a worker or sub-tracer is still unreported**. It catches the rare worker that stops without reporting while nobody is watching.
+Workers always report, and at his desk Mattia sees the threads himself, so a heartbeat runs **only in away mode while a worker or sub-tracer needs watching**: until its report, or its wait for Mattia, is recorded in the work map. It catches the rare worker that stops without reporting while nobody is watching.
 - **Start** when away mode begins (or at the first launch during it): call `list_scheduled_tasks` first and reuse a heartbeat bound to this thread (after a compaction you may not remember its id). None: one `schedule_task` bound to this thread, `schedule {"type":"interval","everyMs":1800000}` (30 min), prompt `"Tracer heartbeat: check unreported workers (heartbeat.md)"`. Keep its id.
-- **Delete** (`delete_scheduled_task`) when away mode ends or no worker is left unreported. Never touch heartbeats bound to another orchestrator's thread; never use `sleep` timers.
+- **Delete** (`delete_scheduled_task`) when away mode ends or no worker needs watching. Never touch heartbeats bound to another orchestrator's thread; never use `sleep` timers.
 
 At each launch, note an expected report time in the work map.
 
 ### Each heartbeat run (silent)
 
-1. For each unreported worker:
+1. For each watched worker:
    - **Running, within 2× its estimate:** nothing.
    - **Running, past 2× its estimate:** read its last messages (`limit: 5`). Quiet since the last run: check `git -C <worktree> log -1 --format=%cr` and `git -C <worktree> status --porcelain` (over SSH on the Linux machine). Moving: nothing. Still quiet: apply `SKILL.md`'s stuck rule.
    - **Idle, last message has the report fields:** treat it as its report and record it.

@@ -69,13 +69,13 @@ Design brief: goal, issue, method, spec/plan paths (project convention, else `do
 | Bug | `superpowers:systematic-debugging` |
 | Visual tweak, CSS only | `frontend-design` alone (verified by screenshot or hand check) |
 
-Domain skills (`frontend-design`) stack on top of the table skill, never replace it. Never use `implement-spec`. A plan runs in a fresh thread in the design worktree, unsplit unless Mattia asks; an Implement that turns out bigger or ambiguous goes back to Design; a Fix brief gives symptom + repro and gets back the root cause + a `Red first` test. Investigate is read-only; its actionable findings become issues.
+Domain skills (`frontend-design`) stack on top of the table skill, never replace it. Never use `implement-spec`. A plan runs in a fresh thread in the design worktree, unsplit unless Mattia asks; an Implement that turns out bigger or ambiguous goes back to Design; a Fix brief gives symptom + repro and gets back the root cause + a `Red first` regression test committed before the fix. Investigate is read-only; its actionable findings become issues.
 
 ### Hand-check guide
 
 A separate read-only Guide thread for manual/visual checks; give Mattia its link. Brief: exact preview URL, verified serving version, issues + acceptance criteria, prior results, `"Mattia works with you in this thread."`, the verbatim `Report:` line. In away mode, prepare it and park it until he returns.
 
-The guide confirms the serving version, then one step at a time: page link, one action, expected result, his answer, recorded with the version. Small fixes he asks for (shorter text, spacing) go to a worker on the branch and get rechecked after the preview updates; on an update, tell the guide which behaviors are affected so other passes carry forward. It reports passed, failed and unverified checks and the resume point.
+The guide confirms the serving version, then one step at a time: page link, one action, expected result, his answer, recorded with the version. Small fixes he asks for (shorter text, spacing) go to a worker on the branch and get rechecked after the preview updates; on an update, tell the guide which behaviors are affected so other passes carry forward. A changed preview or an uncertain version: the guide pauses and confirms before resuming. It reports passed, failed and unverified checks and the resume point.
 
 ### Operational / Release worker
 

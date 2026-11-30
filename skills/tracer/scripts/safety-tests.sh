@@ -125,10 +125,21 @@ check grep -q 'worktrees(' <<< "$snap"
 mkdir -p "$HOME/.claude/skills/tracer"
 cp -r "$scripts" "$HOME/.claude/skills/tracer/scripts"
 git clone -q "$repo" "$tmp/linked"
+printf '#!/bin/sh\nmkdir -p node_modules\n' > "$tmp/bin/pnpm"
+chmod +x "$tmp/bin/pnpm"
 git -C "$repo" worktree add -q "$tmp/rr" -b rr-task main
+printf 'committed\n' > "$tmp/rr/tracked.txt"
+git -C "$tmp/rr" add tracked.txt
+git -C "$tmp/rr" -c core.hooksPath=/dev/null commit -q -m tracked
 printf 'from-windows\n' > "$tmp/rr/new-file.txt"
-rr_out=$(cd "$tmp/rr" && bash "$scripts/remote-run.sh" run test "$tmp/linked" cat new-file.txt)
+printf 'edited\n' > "$tmp/rr/tracked.txt"
+rr_out=$(cd "$tmp/rr" && bash "$scripts/remote-run.sh" run test "$tmp/linked" cat new-file.txt tracked.txt)
 check grep -q 'from-windows' <<< "$rr_out"
+check grep -q 'edited' <<< "$rr_out"
+# From a main checkout only the committed tree travels.
+main_out=$(cd "$repo" && printf 'x\n' > uncommitted.txt && bash "$scripts/remote-run.sh" run test "$tmp/linked" ls)
+check reject grep -q 'uncommitted.txt' <<< "$main_out"
+rm -f "$repo/uncommitted.txt"
 check test -z "$(git -C "$tmp/rr" diff --cached --name-only)"
 set +e
 (cd "$tmp/rr" && bash "$scripts/remote-run.sh" run test "$tmp/linked" bash -c 'exit 5') >/dev/null 2>&1
@@ -136,7 +147,7 @@ rr_rc=$?
 set -e
 check test "$rr_rc" -eq 5
 check bash "$scripts/remote-run.sh" clean test "$tmp/linked" rr-task
-check test ! -e "$HOME/.t3/worktrees/linked/run-rr-task"
+check test -z "$(ls -d "$HOME"/.t3/worktrees/run-linked-*/rr-task-* 2>/dev/null)"
 check reject git -C "$tmp/linked" show-ref --verify refs/tracer-run/rr-task
 # run-quiet.sh: trims verbose green output while surfacing alerts & preserving non-zero exit codes
 rq_green=$(bash "$scripts/run-quiet.sh" bash -c 'for i in $(seq 1 50); do [ "$i" -eq 5 ] && echo "SKIPPED [postgresql] test_pg" || echo "ok line $i"; done')

@@ -10,8 +10,8 @@ Traccia is the only tracker.
 Tools: the `traccia` MCP. Default project key `TRC` (check `list_projects` for others). Its startup instructions say which actor your writes are attributed to. The MCP URL takes `?profile=worker` (no deletes, no project, milestone or label writes) or `?profile=readonly` (the 11 read tools); Codex uses `readonly`.
 
 - Search with `list_issues` / `query` before creating. The ready queue is `list_issues(status: "open", unblockedOnly: true)`; a blocked item lists its open blockers in `blockedBy`.
-- `get_issue` reads one issue (`id`) or up to 20 (`ids`). It returns the 3 newest comments plus `commentCount`; read older ones only when you need them, by passing `commentsNextCursor` as `commentsCursor` (`commentsLimit` up to 50).
-- A status change and its reason go in one `save_issue` with `status` and `comment`; both save or neither does. Write tools answer with ids and `updatedAt` only. How many comments to write: `SKILL.md`, Tracker discipline.
+- `get_issue` reads one issue (`id`) or up to 20 (`ids`; add `include: ["comments"]` to get their comments). A single read returns the 3 newest comments plus `commentCount`; read older ones only when you need them, by passing `commentsNextCursor` as `commentsCursor` (`commentsLimit` up to 50).
+- A status change and its reason go in one `save_issue` with `status` and `comment`; both save or neither does. Write tools answer with a short ack (ids, status, `updatedAt`), not the text you sent. How many comments to write: `SKILL.md`, Tracker discipline.
 - Labels must exist (`list_issue_labels`). On an existing issue, edit sets with deltas: `addLabels`/`removeLabels`, `addBlockedBy`/`removeBlockedBy`, and the same for `blocks` and `related`. `labels`, `blockedBy`, `blocks` and `related` replace the whole set.
 - `assignee: "you"` marks an issue waiting on Mattia; `list_issues(status: "open", assignee: "you")` is his queue (SKILL.md, Tracker discipline).
 - No "blocked" status: use the `needs-info` label if the project has it, plus a comment saying what blocks it.

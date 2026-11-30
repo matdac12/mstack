@@ -54,7 +54,8 @@ Read ~/.claude/skills/tracer-handoff/pickup.md and follow it before anything els
 - Grant: <restated in one line, as recorded on <issue>> | none
 - Away mode: <on, with its finish line | off> · `/goal`: <text | none>
 - Models: <Mattia's picks per kind of task, as recorded>
-- Linked machine: <label, environmentId, remote projectId, remote root, approved for the session> | none
+- Linux machine: <label, environmentId, remote projectId, remote root, ssh> | unreachable
+- Reviewer: <GPT 6.2 Sol | fallback in use since <when>, and why>.
 - Machine lock: <held by which thread, for what | free>
 - Heartbeat: <deleted, interval was N ms | none existed>
 

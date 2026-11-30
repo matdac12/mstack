@@ -21,7 +21,7 @@ Why, and background not obvious from the code.
 Owns: <files; in a parallel wave, its own section of each shared doc>. Do NOT touch: <files, and who owns them>.
 ## Constraints
 ## Definition of done
-Checklist with the commands to verify, ending with one in-thread review pass (kinds.md, Review layers). A hand check: which test data must be real (files that must open, a real account).
+Checklist with the commands to verify, ending with the in-thread review pass (worker-rules.md, Code work). A hand check: which test data must be real (files that must open, a real account).
 ## Out of scope
 ## Reporting
 <the line: read ~/.claude/skills/tracer/worker-rules.md first and follow it; then the report line from workers.md (Brief), word for word, with thread <ORCHESTRATOR_THREAD_ID> (and its environmentId on a linked machine)>

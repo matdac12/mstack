@@ -42,7 +42,7 @@ trap 'exit 143' TERM
 fail() {
   echo "seed failed: $*" >&2
   if [ -n "$note_tmp" ]; then
-    echo "seed failed: $*; install per workers.md, Dependencies" >> "$note_tmp"
+    echo "seed failed: $*; install per env-rules.md, Dependencies" >> "$note_tmp"
     mv -f "$note_tmp" "$note" 2>/dev/null || true
   fi
   exit 1

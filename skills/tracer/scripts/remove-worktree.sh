@@ -40,7 +40,8 @@ while IFS= read -r line; do
 done < <(git -C "$repo" worktree list --porcelain | grep '^worktree ')
 
 if [ "$registered" = 1 ]; then
-  [ -z "$(git -C "$wt" status --porcelain)" ] || refuse "$wt has uncommitted changes"
+  st=$(git -C "$wt" status --porcelain) || refuse "git status failed in $wt"
+  [ -z "$st" ] || refuse "$wt has uncommitted changes"
   [ "$force" = 1 ] || git -C "$repo" merge-base --is-ancestor "$branch" "$base" 2>/dev/null \
     || refuse "$branch is not merged into $base"
   # Env files a worker created live only here: bring new ones back to the
@@ -49,7 +50,9 @@ if [ "$registered" = 1 ]; then
   while IFS= read -r f; do
     [ -f "$wt/$f" ] || continue
     if [ ! -e "$repo/$f" ]; then
-      mkdir -p "$(dirname "$repo/$f")" && cp -p "$wt/$f" "$repo/$f" && echo "copied new $f into the main checkout"
+      { mkdir -p "$(dirname "$repo/$f")" && cp -p "$wt/$f" "$repo/$f"; } \
+        || refuse "could not copy $f into the main checkout; worktree kept"
+      echo "copied new $f into the main checkout"
     elif ! cmp -s "$wt/$f" "$repo/$f"; then
       [ "$(env_keys "$wt/$f")" = "$(env_keys "$repo/$f")" ] \
         || refuse "$f has other keys than the main checkout's copy: compare them, then rerun"

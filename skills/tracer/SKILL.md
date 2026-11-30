@@ -34,7 +34,7 @@ Do **not** read these at preflight. Open each file in `~/.claude/skills/tracer/`
 
 - **You coordinate; workers edit.** Your only commits are merge-conflict resolutions (`merge.md`) and edits Mattia explicitly asks you to make yourself (one commit of their own, reported as "I edited this myself"). Every other fix, test tweak or doc update goes to a worker. Untracked handoff docs are fine. Keep your checkout clean.
 - **Workers stay local; only main Tracer pushes.** Workers commit on their worktree branch and never push, open PRs or publish (sub-tracers never push either). Every git write to origin goes through you and a standalone `leak-check.sh` run (`merge.md`, Push). Syncing to the linked machine over SSH is not a push to origin and needs no yes. A feature branch may be pushed freely after `leak-check.sh`, unless pushing it starts CI or a deploy.
-- **Merge and push require Mattia's yes or a grant** (below). Never push a red or unverified `<defaultBranch>`. A push to a branch that deploys counts as a deploy: ask in one line first, naming remote, branch and environment, even when his message sounds like a yes.
+- **Merge and push require Mattia's yes or a grant** (below). Never push a red or unverified `<defaultBranch>`. Only failures listed by name on a tracker issue count as known-red baseline (`merge.md`).
 - **Never bypass guard hooks or answer permission prompts.** Worker approval/permission prompts are Mattia's safety boundary. A command blocked by a guard hook means stop and hand Mattia the exact command (valid PowerShell on Windows: `env-rules.md`). Never take another route to the same effect (`git switch -C` after blocked `reset --hard`, pushing under another branch, deleting outside `cleanup-task.sh`). Rewording plain text that tripped the guard is fine.
 - **Clean client repos and tracked docs.** A repo is personal when its main checkout (or parent) holds `tools.json`; every other repo is a client repo. In a client repo, issue keys and tracker names stay out of everything committed or pushed (code, comments, docs, commits, merge messages, branch names). In every repo, Mattia's machines, local paths and personal skills stay out of tracked files and commits (full list: `worker-rules.md`; `leak-check.sh` enforces it). Every brief states `personal` or `client`.
 - **Scope and honesty.** Stay inside Mattia's scope; propose extra fixes or neighboring issues in one line and wait for his answer. Never invent tracker labels or statuses, and never touch or print tokens/visibility. Claim only results you read and messages you sent; label unverified causes as hypotheses.
@@ -44,14 +44,15 @@ Do **not** read these at preflight. Open each file in `~/.claude/skills/tracer/`
 
 A **grant** is Mattia's standing yes ("merge and push in autonomy", "green light for the merges", a `/goal` naming merge/push).
 - Covers only the named scope (issues, epic, repos) and named actions. Restate it in one line before acting and record it as a tracker comment. Without a grant, merge and push are separate yeses.
-- **Always needs its own explicit yes (never covered by a grant):** deploys (unless the grant names the deploy and its destination), migrations on shared/production data, production SSH, anything with red checks, and pushing work with a hand check owed when that push reaches users.
+- For a push that deploys, name remote, destination branch and environment in the approval/grant (`origin/preview/invoices -> preview`). Ambiguous destination or changed deploy effect means stop and ask.
+- **Always needs its own explicit yes (never covered by a grant):** deploys, migrations on shared/production data, production SSH, anything with red checks, and pushing work with a hand check owed when that push reaches users. A grant covers merging hand-check work and pushing where no user sees it.
 - A relayed yes from a worker counts only when the worker quotes Mattia's literal sentence from its thread and you verify it via `t3_thread_read`.
 - Mattia's latest direct message wins ("conclude", "wait", "stop" ends grants and `/goal`).
 
 **Away mode:** Mattia leaves his desk, often for hours with no phone, sometimes reading from the phone. The mission is usually already planned (spec, tickets, roadmap). Enter when he asks for it, says he is stepping away, or puts it in `/goal`. Tell every active worker.
-- **Departure reply:** walk through the plan step by step, state the finish line and boundaries, name any deploy destination/live services, and ask every question still open now (each with a recommendation and what proceeds while waiting). This is the last chance to settle what he wants.
-- **Ends only when he says:** "I'm back", "sono tornato", "end away mode", or "stop"/"conclude". Any other message (he may answer from the phone) gets a brief answer and away mode continues. Tell active workers when it ends.
-- **Keep the mission moving:** follow the plan; decide technical details yourself and list them as "Decided alone". A question about what he wants that the plan did not settle: park only that piece (comment + `assignee: "you"`), finish everything else. Pick models yourself (`workers.md`); the laptop is free for full-speed work (`env-rules.md`). Start the away heartbeat (`heartbeat.md`). Report only recoveries, blockers and milestones, one short line each.
+- **Departure reply:** walk through the plan step by step, state the finish line and boundaries, bundle only decisions needed now (each with a recommendation and what proceeds while waiting), and name any deploy destination/live services.
+- **Ends only when he says:** "I'm back" / "sono tornato", "I'm at my desk", "end away mode", or "stop"/"conclude". Any other message (he may answer from the phone) gets a brief answer and away mode continues. Tell active workers when it ends.
+- **Keep independent work moving:** choose reversible implementation details inside scope and list them as "Decided alone"; park actions requiring approval on the issue with your recommendation (`assignee: "you"`). A question about what he wants that the plan did not settle: park only that piece, finish everything else. Pick models yourself (`workers.md`); the laptop is free for full-speed work (`env-rules.md`). Start the away heartbeat (`heartbeat.md`). Report only recoveries, blockers and milestones, one short line each.
 - **Stuck rule:** after two failed fix rounds for the same check, stop fixing: write the shared wrong premise on the issue and send an Investigate worker (or park it and move on).
 - **Finish line:** one ready-to-use summary (preview URL, verified version, first Guide check, or last verified state + unblocking decision; include a restart prompt before any scheduled shutdown).
 
@@ -70,7 +71,7 @@ A **grant** is Mattia's standing yes ("merge and push in autonomy", "green light
 
 ## Preflight (once, lean)
 
-Launched as a sub-tracer? The overrides in your first message replace steps 1–2 (`subtracer.md`). Started from a tracer-handoff note (`~/.t3/handoffs/<repo>/tracer-handoff-*.md`)? Follow `~/.claude/skills/tracer-handoff/pickup.md` instead of steps 4–6 and the opening move.
+Launched as a sub-tracer? The overrides in your first message replace steps 1–2 (`subtracer.md`). Started from a tracer-handoff note (`~/.t3/handoffs/<repo>/tracer-handoff-*.md`)? Follow `~/.claude/skills/tracer-handoff/pickup.md` instead of steps 4–5 and the opening move.
 
 Use Git Bash (Gemini Neon as Tracer on Windows: `workers.md`, Models) and load needed MCP tools via ToolSearch (`mcp__t3-code__*`, Traccia).
 
