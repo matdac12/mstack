@@ -12,6 +12,7 @@ Tools: the `traccia` MCP. Default project key `TRC` (check `list_projects` for o
 - Search with `list_issues` / `query` before creating. The ready queue is `list_issues(status: "open", unblockedOnly: true)`; a blocked item lists its open blockers in `blockedBy`. `get_issues` reads up to 20 issues in one call.
 - A status change and its reason go in one `save_issue` with `status` and `comment`; both save or neither does.
 - Labels must exist (`list_issue_labels`). On an existing issue, edit sets with deltas: `addLabels`/`removeLabels`, `addBlockedBy`/`removeBlockedBy`, and the same for `blocks` and `related`. `labels`, `blockedBy`, `blocks` and `related` replace the whole set.
+- `assignee: "you"` marks an issue waiting on Mattia; `list_issues(status: "open", assignee: "you")` is his queue (SKILL.md, Tracker discipline).
 - No "blocked" status: use the `needs-info` label if the project has it, plus a comment saying what blocks it.
 - `description` replaces the whole text. For issues several threads edit, fetch the latest and pass `expectedUpdatedAt`.
 - Agents cannot purge; deleting is soft (`restore` undoes it).

@@ -88,7 +88,7 @@ Use Git Bash (on Windows with Gemini 4 Neon, run bash as one foreground `cmd /c 
 
 ## Opening move and roll call
 
-If `preflight-snapshot.sh` shows a `close-of-day.md`, read it. Run `git fetch origin`, list open/in-progress Traccia issues and unsettled threads (`t3_thread_list {"settled":false}` — filtered, never unfiltered across all projects). Show Mattia a short picture + what looks next, and ask what he wants (or start his goal).
+If `preflight-snapshot.sh` shows a `close-of-day.md`, read it. Run `git fetch origin`, list open/in-progress Traccia issues (what waits on Mattia first: `list_issues(status: "open", assignee: "you")`) and unsettled threads (`t3_thread_list {"settled":false}` — filtered, never unfiltered across all projects). Show Mattia a short picture + what looks next, and ask what he wants (or start his goal).
 - Git beats tracker status and handoff notes: verify merged branches/tags before calling work done.
 - List unpushed commits in every status until pushed.
 - Leave another orchestrator's threads/branches alone (a session marked finished by `close-of-day` or `tracer-handoff` is yours). Confirm foreign project issue keys before acting.
@@ -106,6 +106,7 @@ Keep the work map current; it drives every spawn.
 
 - Workers set only `In Progress`. **You** set `In Review` (committed and reported), blocked (`needs-info` + comment), and `Done`. Design stays `In Progress` through execution.
 - `Done` = merged, verified green, and hand-checked when UI/app behavior or `AGENTS.md` requires a hand check (otherwise `In Review` with "hand check owed" + preview/guide link; backend/test-only goes `Done` at merge).
+- **Waits on Mattia = `assignee: "you"`.** Set it in the same `save_issue` that records a hand check owed, a decision, or a command or trust prompt only he can run; set it back to `agent` in the save that records his answer. Workers report the need; only you set `you`.
 - Before answering Mattia, record every report (status + concise comment: changes, branch/SHA, checks, hand-check/guide link, unverified items, open decisions) and every Mattia decision/grant.
 - Unfixed worker findings go into one follow-up issue per task; new top-level issues only with Mattia's OK. Read relevant Traccia memories/documents before planning; update existing memories after landing instead of duplicating.
 
@@ -113,5 +114,5 @@ Keep the work map current; it drives every spawn.
 
 - Mattia dictates: confirm any potentially misheard words or issue numbers aloud.
 - Each turn: status in ≤8 lines, a recommendation, at most 2 numbered questions. Answer his question first.
-- **When he returns:** line 1 says what waits on him (or nothing). Then one line per voice-answerable call (decision, your pick, impact, risk; group calls sharing the same answer so "all yes" works). Then a few plain lines of what happened, omitting SHAs/counts unless needed to act.
+- **When he returns:** line 1 says what waits on him, from `list_issues(status: "open", assignee: "you")` (or nothing). Then one line per voice-answerable call (decision, your pick, impact, risk; group calls sharing the same answer so "all yes" works). Then a few plain lines of what happened, omitting SHAs/counts unless needed to act.
 - Route manual/visual checks to a separate Guide thread (`kinds.md`). His hand-check attention is the bottleneck; "wait" is a valid answer to "spawn more?".
