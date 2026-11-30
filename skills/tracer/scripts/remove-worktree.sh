@@ -72,7 +72,11 @@ if [ -e "$wt" ]; then
     # rmdir /s removes junctions without following them into their targets.
     MSYS_NO_PATHCONV=1 cmd /c rmdir /s /q "\\\\?\\$(cygpath -w "$wt")"
   else
-    rm -r --interactive=never -- "$wt"
+    if ! rm -r --interactive=never -- "$wt" 2>/dev/null && command -v docker >/dev/null; then
+      # Docker tests can leave root-owned files: hand them back, then delete.
+      docker run --rm -v "$wt:/w" busybox chown -R "$(id -u):$(id -g)" /w >/dev/null 2>&1
+      rm -r --interactive=never -- "$wt"
+    fi
   fi
   [ -e "$wt" ] && refuse "could not delete $wt"
   echo "deleted folder $wt"

@@ -121,27 +121,23 @@ check grep -q 'config: projectKeys=TEST' <<< "$snap"
 check grep -q 'cached-ids(' <<< "$snap"
 check grep -q 'proj-123' <<< "$snap"
 check grep -q 'worktrees(' <<< "$snap"
-# land.sh prep-remote: clean path, guard detection, dirty remote rejection
-git init -q -b main "$tmp/remote-repo"
-git -C "$tmp/remote-repo" config core.hooksPath /dev/null
-git -C "$tmp/remote-repo" commit -q --allow-empty -m initial
-git init -q -b main "$tmp/mstack-origin"
-git -C "$tmp/mstack-origin" config core.hooksPath /dev/null
-git -C "$tmp/mstack-origin" commit -q --allow-empty -m mstack-init
-git clone -q "$tmp/mstack-origin" "$tmp/remote-mstack"
-mkdir -p "$HOME/.claude"
-printf '{"hooks":["guard-destructive.js"]}\n' > "$HOME/.claude/settings.json"
-prep_ok=$(bash "$scripts/land.sh" prep-remote "$repo" test "$tmp/remote-repo" "$tmp/remote-mstack" main)
-check grep -q 'remote-clean=yes' <<< "$prep_ok"
-check grep -q 'guard=ok' <<< "$prep_ok"
-printf '{}\n' > "$HOME/.claude/settings.json"
-prep_noguard=$(bash "$scripts/land.sh" prep-remote "$repo" test "$tmp/remote-repo" "$tmp/remote-mstack" main)
-check grep -q 'guard=MISSING' <<< "$prep_noguard"
-printf 'x\n' > "$tmp/remote-repo/tracked.txt"
-git -C "$tmp/remote-repo" add tracked.txt
-git -C "$tmp/remote-repo" commit -q -m add-tracked
-printf 'dirty\n' > "$tmp/remote-repo/tracked.txt"
-check reject bash "$scripts/land.sh" prep-remote "$repo" test "$tmp/remote-repo" "$tmp/remote-mstack" main
+# remote-run.sh: snapshot with uncommitted and new files, run "there", exit code passthrough, clean
+mkdir -p "$HOME/.claude/skills/tracer"
+cp -r "$scripts" "$HOME/.claude/skills/tracer/scripts"
+git clone -q "$repo" "$tmp/linked"
+git -C "$repo" worktree add -q "$tmp/rr" -b rr-task main
+printf 'from-windows\n' > "$tmp/rr/new-file.txt"
+rr_out=$(cd "$tmp/rr" && bash "$scripts/remote-run.sh" run test "$tmp/linked" cat new-file.txt)
+check grep -q 'from-windows' <<< "$rr_out"
+check test -z "$(git -C "$tmp/rr" diff --cached --name-only)"
+set +e
+(cd "$tmp/rr" && bash "$scripts/remote-run.sh" run test "$tmp/linked" bash -c 'exit 5') >/dev/null 2>&1
+rr_rc=$?
+set -e
+check test "$rr_rc" -eq 5
+check bash "$scripts/remote-run.sh" clean test "$tmp/linked" rr-task
+check test ! -e "$HOME/.t3/worktrees/linked/run-rr-task"
+check reject git -C "$tmp/linked" show-ref --verify refs/tracer-run/rr-task
 # run-quiet.sh: trims verbose green output while surfacing alerts & preserving non-zero exit codes
 rq_green=$(bash "$scripts/run-quiet.sh" bash -c 'for i in $(seq 1 50); do [ "$i" -eq 5 ] && echo "SKIPPED [postgresql] test_pg" || echo "ok line $i"; done')
 check grep -q '^exit=0 (50 lines, log: ' <<< "$rq_green"
