@@ -62,7 +62,7 @@ Overwrite `~/.t3/handoffs/<repo name>/close-of-day.md` (create the folder). It s
 ## Done today
 - <issue or change>: merged | pushed | waiting on hand check
 ## Waiting on Mattia
-- <call or hand check, with my recommendation>
+- <on Traccia, each `list_issues(status: "open", assignee: "you")` issue; then any call not on an issue: with my recommendation>
 ## Not pushed
 <commits on <defaultBranch> not on origin, or "nothing">
 ## Next

@@ -63,7 +63,7 @@ Read ~/.claude/skills/tracer-handoff/pickup.md and follow it before anything els
 One row per unsettled thread you launched: workers, sub-tracers (Kind: sub-tracer, with its epic), guide and design threads.
 
 ## Waiting on Mattia
-- <call or hand check, with your recommendation and guide thread>
+- <each `list_issues(status: "open", assignee: "you")` issue, then any call not on an issue: with your recommendation and guide thread>
 
 ## Not pushed
 <commits on <defaultBranch> not on origin, or "nothing">
