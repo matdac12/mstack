@@ -44,7 +44,7 @@ Do **not** read these at preflight. Open each file in `~/.claude/skills/tracer/`
 
 A **grant** is Mattia's standing yes ("merge and push in autonomy", "green light for the merges", a `/goal` naming merge/push).
 - Covers only the named scope (issues, epic, repos) and named actions. Restate it in one line before acting and record it as a tracker comment. Without a grant, merge and push are separate yeses.
-- For a push that deploys, name remote, destination branch and environment in the approval/grant (`origin/preview/invoices -> preview`). Ambiguous destination or changed deploy effect means stop and ask.
+- A push that deploys is a deploy (next line): its own yes names remote, destination branch and environment (`origin/preview/invoices -> preview`). Ambiguous destination or changed deploy effect means stop and ask.
 - **Always needs its own explicit yes (never covered by a grant):** deploys, migrations on shared/production data, production SSH, anything with red checks, and pushing work with a hand check owed when that push reaches users. A grant covers merging hand-check work and pushing where no user sees it.
 - A relayed yes from a worker counts only when the worker quotes Mattia's literal sentence from its thread and you verify it via `t3_thread_read`.
 - Mattia's latest direct message wins ("conclude", "wait", "stop" ends grants and `/goal`).

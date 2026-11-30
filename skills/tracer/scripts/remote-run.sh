@@ -12,12 +12,13 @@
 #     run-quiet.sh under a per-worktree lock. Prints the summary and exits
 #     with the command's exit code.
 #   remote-run.sh clean <ssh> <remote-root> <branch>
-#     Removes that branch's scratch worktree and ref there (task cleanup).
+#     Removes that branch's scratch worktree and ref there. Task cleanup
+#     only, once its worker is done: a run started meanwhile loses its ref.
 # <ssh> and <remote-root> come from the brief (the machine card). Exit 2 usage,
 # 3 snapshot, transfer or setup failed; otherwise the command's own exit code.
 set -euo pipefail
 
-usage() { sed -n '2,17p' "$0"; exit 2; }
+usage() { sed -n '2,18p' "$0"; exit 2; }
 fail() { echo "remote-run failed: $*" >&2; exit 3; }
 
 mode=${1:-}; ssh=${2:-}; root=${3:-}
@@ -98,18 +99,21 @@ note="$(git -C "$wt" rev-parse --path-format=absolute --git-dir)/tracer-seed"
 grep -v -e '^seed done$' -e 'kept the existing one' -e ': left to the worker' "$note" || true
 # What the seed leaves to "the worker" is this script's job here.
 while IFS= read -r line; do
-  sub=$(dirname "${line%%: left to the worker*}"); d="$wt/$sub"
-  if [ -f "$d/package-lock.json" ]; then c="npm ci --prefer-offline --no-audit --no-fund"
-  elif [ -f "$d/pnpm-lock.yaml" ]; then c="pnpm install --frozen-lockfile --prefer-offline"
-  elif [ -f "$d/yarn.lock" ]; then c="yarn install --frozen-lockfile"
-  elif [ -f "$d/bun.lock" ] || [ -f "$d/bun.lockb" ]; then c="bun install --frozen-lockfile"
-  elif [ -f "$d/uv.lock" ]; then c="uv sync --frozen"
-  elif [ -f "$d/composer.lock" ]; then c="composer install --no-interaction"
-  else continue
-  fi
-  command -v "${c%% *}" >/dev/null || { echo "$sub: not installed (${c%% *} not found here)"; continue; }
-  (cd "$d" && echo "== $sub: $c" && sh -c "$c") >>"$note.log" 2>&1 || fail "'$c' in $sub (log: $note.log)"
-  echo "$sub: installed ($c)"
+  dep=${line%%: left to the worker*}; sub=$(dirname "$dep"); d="$wt/$sub"; c=""
+  case $(basename "$dep") in
+    node_modules)
+      if [ -f "$d/package-lock.json" ]; then c="npm ci --prefer-offline --no-audit --no-fund"
+      elif [ -f "$d/pnpm-lock.yaml" ]; then c="pnpm install --frozen-lockfile --prefer-offline"
+      elif [ -f "$d/bun.lock" ] || [ -f "$d/bun.lockb" ]; then c="bun install --frozen-lockfile"
+      elif [ -f "$d/yarn.lock" ]; then c="yarn install --frozen-lockfile"
+      fi ;;
+    vendor) [ -f "$d/composer.lock" ] && c="composer install --no-interaction" ;;
+    .venv) [ -f "$d/uv.lock" ] && c="uv sync --frozen" ;;
+  esac
+  [ -n "$c" ] || continue
+  command -v "${c%% *}" >/dev/null || { echo "$dep: not installed (${c%% *} not found here)"; continue; }
+  (cd "$d" && echo "== $dep: $c" && sh -c "$c") </dev/null >>"$note.log" 2>&1 || fail "'$c' for $dep (log: $note.log)"
+  echo "$dep: installed ($c)"
 done < <(grep ': left to the worker' "$note")
 echo "running on $(hostname) in $wt @ ${snap:0:12}"
 cd "$wt" && eval "bash \"\$HOME/.claude/skills/tracer/scripts/run-quiet.sh\" $cmd"
@@ -128,10 +132,11 @@ if command -v flock >/dev/null && [ -d "$(dirname "$wt")" ]; then
   exec 9>"$wt.lock"
   flock -w 1800 9 || fail "a run still holds $wt"
 fi
+mine=$(git -C "$root" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) \
+  && [ -n "$mine" ] || fail "no git checkout at $root"
 if [ -e "$wt/.git" ]; then
-  [ "$(git -C "$wt" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" = \
-    "$(git -C "$root" rev-parse --path-format=absolute --git-common-dir)" ] \
-    || fail "$wt does not belong to $root; left in place"
+  theirs=$(git -C "$wt" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+  [ -n "$theirs" ] && [ "$theirs" = "$mine" ] || fail "$wt does not belong to $root; left in place"
   git -C "$root" worktree remove --force "$wt" 2>/dev/null
 fi
 if [ -e "$wt" ]; then
@@ -143,7 +148,8 @@ if [ -e "$wt" ]; then
   [ ! -e "$wt" ] || fail "could not delete $wt"
   echo "removed $wt"
 fi
-rm -f -- "$wt.lock"
+# The lock file stays: unlinking it while held would let two runs lock
+# different files at the same path.
 git -C "$root" worktree prune
 if git -C "$root" show-ref -q --verify "refs/tracer-run/$name"; then
   git -C "$root" update-ref -d "refs/tracer-run/$name" || fail "could not delete refs/tracer-run/$name"

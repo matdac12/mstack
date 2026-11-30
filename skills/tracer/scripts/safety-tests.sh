@@ -125,17 +125,25 @@ check grep -q 'worktrees(' <<< "$snap"
 mkdir -p "$HOME/.claude/skills/tracer"
 cp -r "$scripts" "$HOME/.claude/skills/tracer/scripts"
 git clone -q "$repo" "$tmp/linked"
-printf '#!/bin/sh\nmkdir -p node_modules\n' > "$tmp/bin/pnpm"
-chmod +x "$tmp/bin/pnpm"
+for tool in pnpm npm; do printf '#!/bin/sh\nmkdir -p node_modules\n' > "$tmp/bin/$tool"; done
+printf '#!/bin/sh\nmkdir -p vendor\n' > "$tmp/bin/composer"
+chmod +x "$tmp/bin/pnpm" "$tmp/bin/npm" "$tmp/bin/composer"
 git -C "$repo" worktree add -q "$tmp/rr" -b rr-task main
 printf 'committed\n' > "$tmp/rr/tracked.txt"
-git -C "$tmp/rr" add tracked.txt
+printf '{}\n' > "$tmp/rr/package-lock.json"
+printf '{}\n' > "$tmp/rr/composer.lock"
+git -C "$tmp/rr" add tracked.txt package-lock.json composer.lock
 git -C "$tmp/rr" -c core.hooksPath=/dev/null commit -q -m tracked
 printf 'from-windows\n' > "$tmp/rr/new-file.txt"
 printf 'edited\n' > "$tmp/rr/tracked.txt"
-rr_out=$(cd "$tmp/rr" && bash "$scripts/remote-run.sh" run test "$tmp/linked" cat new-file.txt tracked.txt)
+# Copy-mode lockfiles that differ from the linked checkout's are installed there, each by its own tool.
+rr_out=$(cd "$tmp/rr" && bash "$scripts/remote-run.sh" run test "$tmp/linked" bash -c 'cat new-file.txt tracked.txt; ls -d node_modules vendor')
 check grep -q 'from-windows' <<< "$rr_out"
 check grep -q 'edited' <<< "$rr_out"
+check grep -q '^node_modules$' <<< "$rr_out"
+check grep -q '^vendor$' <<< "$rr_out"
+# clean refuses when the remote checkout is gone, instead of deleting blind.
+check reject bash "$scripts/remote-run.sh" clean test "$tmp/missing-root" rr-task
 # From a main checkout only the committed tree travels.
 main_out=$(cd "$repo" && printf 'x\n' > uncommitted.txt && bash "$scripts/remote-run.sh" run test "$tmp/linked" ls)
 check reject grep -q 'uncommitted.txt' <<< "$main_out"
@@ -147,8 +155,9 @@ rr_rc=$?
 set -e
 check test "$rr_rc" -eq 5
 check bash "$scripts/remote-run.sh" clean test "$tmp/linked" rr-task
+check bash "$scripts/remote-run.sh" clean test "$tmp/linked" main
 check test -z "$(ls -d "$HOME"/.t3/worktrees/run-linked-*/rr-task-* 2>/dev/null)"
-check reject git -C "$tmp/linked" show-ref --verify refs/tracer-run/rr-task
+check test -z "$(git -C "$tmp/linked" for-each-ref refs/tracer-run)"
 # run-quiet.sh: trims verbose green output while surfacing alerts & preserving non-zero exit codes
 rq_green=$(bash "$scripts/run-quiet.sh" bash -c 'for i in $(seq 1 50); do [ "$i" -eq 5 ] && echo "SKIPPED [postgresql] test_pg" || echo "ok line $i"; done')
 check grep -q '^exit=0 (50 lines, log: ' <<< "$rq_green"
