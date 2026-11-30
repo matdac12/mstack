@@ -2,7 +2,7 @@
 
 For a brief longer than a screenful. The substance lives in a file; the worker's first message is a short pointer, never the contents.
 
-**Where:** `docs/handoff/<YYYY-MM-DD>-<issue-id>-<slug>.md` in the main checkout (today's date from the environment; `-2`, `-3` if it exists). The worker's worktree will not contain this uncommitted file, so reference it by absolute path and tell the worker not to commit it. Plans and specs the worker must follow belong on the branch, not here.
+**Where:** `~/.t3/private/<repo>/<YYYY-MM-DD>-<issue-id>-<slug>.md` (today's date from the environment; `-2`, `-3` if it exists), outside every checkout so it is never committed. Reference it by absolute path. For a worker on the Linux machine, copy it to the same path there first (`remote.md`). Plans and specs the worker must follow belong on the branch, not here.
 
 **Rules:** reference specs, plans, issues and diffs by path or id instead of copying them. Redact secrets and personal data; name where a credential lives (env var and source), never the value. Write only what is true.
 **Template:**
@@ -34,7 +34,7 @@ For continuing work already started, use instead: Goal, Where we are (say if tes
 **Message to the worker** (`t3_thread_launch` message or `t3_thread_send`):
 
 ```
-Your task for <ISSUE-ID> is in /abs/path/docs/handoff/<file>.md (outside your worktree; do not commit it).
+Your task for <ISSUE-ID> is in /abs/path/.t3/private/<repo>/<file>.md (outside your worktree; never commit it).
 Read it first, then carry out the task. When it is done, your last act is one REPORT sent with `t3_thread_send` to thread <ORCHESTRATOR_THREAD_ID>, mode `queue` (its Reporting section).
 ```
 

@@ -30,7 +30,7 @@ Done when every thread you launched is one of: running, idle and waiting on some
 
 ## 3. Stop the heartbeat
 
-Delete the heartbeat bound to this thread (`delete_scheduled_task`) and note its interval: it would otherwise keep waking a retired thread. The new session recreates it.
+If an away heartbeat is bound to this thread, delete it (`delete_scheduled_task`): it would otherwise keep waking a retired thread. The new session recreates it if away mode continues.
 
 ## 4. Write the note
 

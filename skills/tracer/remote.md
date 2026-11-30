@@ -1,52 +1,45 @@
-# Remote machines
+# The Linux machine
 
-Read this file + `~/.t3/machines.md` at the first linked-machine proposal, sync, or remote worker launch (not during preflight). For remote previews and live mode, read `remote-previews.md` only when starting one.
+Read this file + `~/.t3/machines.md` the first time you place work on the linked Linux machine, sync to it, or start a preview there (not during preflight).
 
-A reachable Linux build machine is the **default recommendation** for development (coding workers, sub-tracers on pure-code epics, builds, `npm ci`, full test suites, Docker/Postgres containers, E2E runs, big refactors) so heavy work stays off Windows. Keep on Windows: main Tracer orchestration, Windows-only apps, pushes to origin, and tasks needing local-only resources (Windows VPNs, `.env` secrets, production DB or client data that private notes keep on Windows). Machine labels, hostnames, `local/<defaultBranch>`, local setup, and personal skills stay out of all tracked files, commit messages, and tracker text (`leak-check.sh` catches hostnames).
+The Linux machine is much faster for builds, test suites, Docker and databases; Windows has the MCP connectors, client data and Windows apps. Machine labels, hostnames, `local/<defaultBranch>`, the local setup and personal skills stay out of all tracked files, commit messages and tracker text (`leak-check.sh` catches hostnames).
 
-## Checking & proposing
+## Where work runs (your call, no per-session question)
 
-- Preflight already ran `t3_environment_links` and kept `label -> environmentId`. Check silently again before launching; never hardcode an id across sessions (re-linking changes it).
-- Unreachable/expired or missing from `~/.t3/machines.md`: say nothing, propose nothing, run locally. Never work around it.
-- **At his desk:** before the first spawn, propose in one line ("The Linux machine is reachable; run coding/test workers there and keep merges/hand checks here?"). Note any blocker (missing provider, repo not cloned yet). Once Mattia approves (or sets his split), record it as a Traccia comment: **it holds for the session and passes to sub-tracers**, no re-asking per ticket.
-- **Away mode:** default to the reachable Linux machine for code/builds/tests and note what ran where; park blockers (`SKILL.md`). Never hide failed syncs/launches or missing providers.
+When `t3_environment_links` shows it reachable and `~/.t3/machines.md` lists it:
+- **On the Linux machine:** code workers, sub-tracers for epics with no Windows-only needs (`subtracer.md`), builds, full suites, Docker/DB tests, E2E, and the review of a branch that lives there.
+- **On Windows:** the Tracer, merges, pushes, Windows apps and their final checks, and anything needing a client VPN, client data, production credentials or MCP connectors that only Windows has (private notes say which). A Windows worker still sends its heavy commands to the Linux machine with `remote-run.sh`: put the `Linux machine:` line in its brief (`workers.md`, Brief).
+- Unreachable, expired or not in `machines.md`: run everything on Windows and say so once in the work map. Never work around it.
+- Note the machine for every task in the work map and on the issue.
 
-## Reaching it & caching `projectId`
+## Session setup (once)
 
-- Call `orchestrator_capabilities({ environmentId })` **once** before the first remote launch and keep its model ids. Missing/constrained provider -> tell Mattia, never swap silently.
-- **Project lookup (avoid repeating 26 KB `t3_project_list`):** check `cached-ids` from `preflight-snapshot.sh` (`~/.t3/private/<repo>/ids.json`) first. Only if absent, call `t3_project_list({ environmentId })` once (match `repositoryIdentity.canonicalKey`, else folder name) and save `{"remoteProjectId":"<id>","remoteRoot":"<path>"}` into `~/.t3/private/<repo>/ids.json` so future sessions and handoffs skip `t3_project_list`.
-- Repo not on remote yet: on Mattia's yes, seed over SSH (never from GitHub): `git init -b <defaultBranch> <root>`, sync (`land.sh sync`), `git -C <root> merge --ff-only local/<defaultBranch>`, `git remote add origin <origin url>`, then `t3_project_create` with `environmentId`, and cache the returned `projectId`.
-- Every remote `t3_thread_launch` passes `environmentId`, `projectId`, `runtimeMode: "full-access"`, and an **explicit `modelSelection`** (remote projects often have no default model). Use `scratch: true` for repo-less work; use `delegate_task` with `target.environmentId` for short parented checks.
-- Every T3 call targeting a remote thread (`read`, `list`, `wait`, `send`, `pending_request`, `settle`) carries `environmentId` (`t3_thread_list` also needs `projectId`).
+- `orchestrator_capabilities({ environmentId })` once before the first launch there; keep its model ids. Missing/constrained provider: tell Mattia, never swap silently.
+- **Project id:** check `cached-ids` from `preflight-snapshot.sh` (`~/.t3/private/<repo>/ids.json`) first. Only if absent, call `t3_project_list({ environmentId })` once (match `repositoryIdentity.canonicalKey`, else folder name) and save `{"remoteProjectId":"<id>","remoteRoot":"<path>"}` there.
+- **Skills and guard:** mstack there pulls itself every 15 minutes; after pushing a skill change a worker needs now, run `ssh <ssh> git -C <mstack root> pull --ff-only`. Check the guard hook once: `ssh <ssh> grep -q guard-destructive .claude/settings.json` (missing: tell Mattia before launching a Claude worker; Codex/OpenCode/Grok/Gemini Neon have no guard on any machine).
+- **Repo not there yet:** on Mattia's yes, create it over SSH (never from GitHub): `git init -b <defaultBranch> <root>`, `land.sh sync`, `git -C <root> merge --ff-only local/<defaultBranch>`, `git remote add origin <origin url>`, then `t3_project_create` with `environmentId`, and cache the returned `projectId`.
+- **First time for a project:** machine-specific worker rules and the `mise` pin live in `~/.t3/worktrees/<repo>/CLAUDE.md` and `mise.toml` there (trusted once). Copy private notes and handoff briefs into `~/.t3/private/<repo>/` there (one-way). Unless private notes forbid it, copy untracked `.env*` files into the main checkout there via `tar` over SSH and verify each is ignored (`git -C <root> check-ignore -q <path>`, else add to `.git/info/exclude`). Never print secrets.
 
-## Before each launch (one bundled check)
+## Before each launch
 
-Code and files move over SSH (`<ssh>` and `<root>` from `~/.t3/machines.md`), never through origin. Any failure -> stop and tell Mattia.
-
-1. **Bundled sync + clean check + mstack pull + guard check (one command):**
-   ```bash
-   bash ~/.claude/skills/tracer/scripts/land.sh prep-remote "<repo root>" "<ssh>" "<remote root>" "<remote mstack root>" [<branch>]
-   ```
-   - Rejects if `local/<branch>` diverged (never force) or if remote main checkout has tracked changes (Mattia resolves, never stash/reset) or if mstack pull fails.
-   - Prints `guard=ok` or `guard=MISSING` (tell Mattia before launching a Claude worker if missing; Codex/OpenCode/Grok/Gemini Neon have no guard on any machine).
-   - If `lockfile=changed` when syncing the real default branch, fast-forward remote main checkout (`git -C <root> merge --ff-only local/<defaultBranch>`, clean only; never onto feature/epic branches) and run the frozen install there so workers reuse it.
-2. **First-time/changed project setup on remote:**
-   - Machine-specific worker rules and `mise` pin live in `~/.t3/worktrees/<repo>/CLAUDE.md` and `mise.toml` (trusted once) so tracked repo docs stay clean. Ensure `t3code.service` PATH puts `~/.local/share/mise/shims` before `/usr/bin` (if not, tell Mattia).
-   - Copy private notes and any big task's handoff file into `~/.t3/private/<repo>/` there (one-way; lessons go to Traccia).
-   - Unless private notes forbid sending `.env` files to the remote, copy untracked `.env*` files via `tar` over SSH and verify each is ignored (`git -C <root> check-ignore -q <path>`, else add to `.git/info/exclude`). Never print secrets.
-
-## Remote workers & Linux-hosted sub-tracers
-
-- **Remote workers:** same brief (`workers.md`) + machine label + your thread id + **this (Windows) machine's `environmentId`** (top level of `t3_environment_links`) so reports route back + `~/.t3/private/<repo>/` for private notes. Workspace strategy: `{"type":"worktree","baseRef":"local/<defaultBranch>","branch":"<branch>","startFromOrigin":false}`.
-- **Seeding a remote worktree:** the worker seeds it itself on that machine (`workers.md`, Fresh worktrees); nothing to run over SSH.
-- **Linux-hosted Sub-Tracers (recommended for pure-code epics):** when an epic needs no Windows VPN or Windows-only client data and the Linux machine is approved for the session, propose launching the sub-tracer itself **on the Linux machine** (`environmentId` + `projectId`, `baseRef: "local/<defaultBranch>"`). Its workers, merges, and fast test suites stay local on Linux with zero per-ticket SSH chatter; it reports once at the end, and Windows main Tracer fetches the finished epic branch once (`subtracer.md`).
-- **Tracker:** use Traccia if configured on that machine (`~/.t3/machines.md`); otherwise state no tracker calls in the brief and record for it.
-- **Rebase / conflicts / heartbeat:** sync `local/<defaultBranch>` first; worker rebases onto it (or resolve in its worktree over SSH); heartbeat checks git over SSH (`heartbeat.md`).
+Code moves over SSH, never through origin. Any failure: stop and tell Mattia.
+1. `bash ~/.claude/skills/tracer/scripts/land.sh sync "<repo root>" "<ssh>" "<remote root>"` (pushes `<defaultBranch>` to `local/<defaultBranch>` there; a rejection means it moved: ask, never force).
+2. If a lockfile changed since the last sync, fast-forward the main checkout there (`git -C <root> merge --ff-only local/<defaultBranch>`, only when its tracked tree is clean; never onto feature/epic branches) so worker seeds copy current dependencies.
+3. Launch with `environmentId`, `projectId`, `runtimeMode: "full-access"` and an explicit `modelSelection` (projects there often have no default model), workspace `{"type":"worktree","baseRef":"local/<defaultBranch>","branch":"<branch>","startFromOrigin":false}`. The brief adds this (Windows) machine's `environmentId` (top level of `t3_environment_links`) so the report routes back, and `~/.t3/private/<repo>/` for private notes. Every later T3 call on that thread carries `environmentId` (`t3_thread_list` also `projectId`). Short parented checks: `delegate_task` with `target.environmentId`.
+- **Rebase notices:** sync `local/<defaultBranch>` first; the worker rebases onto it.
 
 ## Bringing work back & cleanup
 
-- Remote workers and Linux sub-tracers never push to origin.
-- Fetch into a remote-tracking ref, never a local branch (`land.sh merge` with `<ssh> <root> <label>` fetches, checks SHA, runs `leak-check.sh`, merges, and deletes the ref for you; for pre-merge inspection, `git fetch <ssh>:<root> +<branch>:refs/remotes/<label>/<branch>`).
-- Remove merged remote worktrees via `remove-worktree.sh` over SSH (`merge.md`, Clean up). Remove merged `local/<epic>` helper refs via `land.sh drop-remote-ref <repo root> <ssh> <root> local/<branch> local/<defaultBranch>` (no origin-delete approval needed).
-- Leave no background server/watcher running there unless Mattia asked or a preview awaits his look (`remote-previews.md`). Always name the machine and output path/branch/URL when reporting.
-- Never move a client repo's source of truth to the linked machine (except during an explicitly approved live-mode session: `remote-previews.md`).
+- Workers and sub-tracers there never push to origin.
+- `land.sh merge` with `<ssh> <root> <label>` fetches the branch into a remote-tracking ref, checks the SHA, runs `leak-check.sh`, merges and deletes the ref. For inspection before merge: `git fetch <ssh>:<root> +<branch>:refs/remotes/<label>/<branch>`.
+- Remove merged worktrees and `remote-run.sh` scratch worktrees there per `merge.md`, Clean up. Remove merged `local/<epic>` helper refs with `land.sh drop-remote-ref <repo root> <ssh> <root> local/<branch> local/<defaultBranch>`.
+- Leave no background server or watcher running there unless Mattia asked or a preview awaits his look. Always name the machine and the output path/branch/URL when reporting.
+- Never move a client repo's source of truth to the Linux machine.
+
+## Previews for Mattia
+
+- Serve from its own detached worktree there (`git worktree add --detach ~/.t3/worktrees/<repo>/preview-<what> <ref>`), never from the main checkout; remove it when the preview stops.
+- Bind the dev server to the tailnet IP only (`tailscale ip -4` there), never `0.0.0.0`. Link: `http://<tailscale name>:<port>`. Use `tailscale serve` (https) only when the app needs a secure origin, and say so.
+- Allow the tailscale hostname in Host-header checks (Vite `server.allowedHosts`, Next.js `allowedDevOrigins`) and point the web app's API URL at it, with that origin allowed in API CORS, via untracked config where possible (else name the one-line change in the report without committing it).
+- Before handing him the link: `curl` it from Windows, then have a worker check page render + data load with `agent-browser` (a worker on the same machine pins the tailnet IP with `curl --resolve` / `agent-browser --host-resolver-rules`).
+- A worker asked for a preview leaves it running past its turn and reports its PID; stop it by PID (plus `tailscale serve`) when settling that thread. After a merge that adds a migration, migrating the preview's shared DB is a migration on shared data: ask Mattia first.
