@@ -178,5 +178,29 @@ check test "$rq_rc" -eq 7
 check grep -q '^exit=7 (151 lines, log: ' <<< "$rq_red"
 check grep -q 'AssertionError: boom' <<< "$rq_red"
 check reject grep -q '^step 1$' <<< "$rq_red"
+# check-report.sh: REPORT and VERDICT formats, read from worker-rules.md and reviewer-rules.md
+cr="$scripts/check-report.sh"
+report() { printf '%s\n' 'REPORT TRC-7' "- Status: ${1:-done}" "- Branch: ${2:-trc-7-fix @ 0123456789ab; worktree clean: yes}" \
+  '- Changed: parser fix; no docs; superpowers:systematic-debugging' '- Checks: npm test → 0, Windows. Red first: parse.test failed before' \
+  '- Reviews: code-review, 0123456789ab → 1 fixed' '- Left behind: none' '- For Mattia: none' '- Decided alone: none' '- Not verified: none'; }
+verdict() { printf '%s\n' 'VERDICT TRC-7' "- Reviewed SHA: ${1:-0123456789ab}" "- Outcome: ${2:-clean}" '- Owned files: pass' \
+  '- Weakened checks: pass' '- Client/docs hygiene: pass' "- Act-now: ${3:-none}" '- Follow-up: 0' '- Dismissed: 2'; }
+report > "$tmp/r"; check bash "$cr" "$tmp/r"
+report | sed 's/$/\r/' > "$tmp/r"; check bash "$cr" "$tmp/r"
+report | grep -v '^- Checks:' > "$tmp/r"; check reject bash "$cr" "$tmp/r"; check grep -q 'missing field "- Checks:"' "$tmp/output"
+report 'finished' > "$tmp/r"; check reject bash "$cr" "$tmp/r"
+report 'blocked (no database)' > "$tmp/r"; check bash "$cr" "$tmp/r"
+report done 'trc-7-fix; worktree clean: yes' > "$tmp/r"; check reject bash "$cr" "$tmp/r"
+report | sed '2{h;d};3G' > "$tmp/r"; check reject bash "$cr" "$tmp/r"; check grep -q 'out of order' "$tmp/output"
+printf 'REPORT TRC-7\nSupersedes earlier reports: new SHA 0123456789ab\n' > "$tmp/r"; check bash "$cr" "$tmp/r"
+printf 'Report for TRC-7\n' > "$tmp/r"; check reject bash "$cr" "$tmp/r"
+verdict > "$tmp/v"; check bash -c 'bash "$1" - < "$2"' _ "$cr" "$tmp/v"
+verdict 0123456789ab act-now '1 finding: #3 null deref on empty cart' > "$tmp/v"; check bash "$cr" "$tmp/v"
+verdict 0123456789ab clean '1 finding: #3' > "$tmp/v"; check reject bash "$cr" "$tmp/v"
+verdict 0123456789ab act-now none > "$tmp/v"; check reject bash "$cr" "$tmp/v"
+verdict 0123456789ab maybe > "$tmp/v"; check reject bash "$cr" "$tmp/v"
+verdict main > "$tmp/v"; check reject bash "$cr" "$tmp/v"
+check grep -q '^- Outcome: clean | act-now$' <<< "$(bash "$cr" --template VERDICT)"
+check reject bash "$cr" --template OTHER
 echo "$failures failures; fixtures: $tmp"
 test "$failures" -eq 0

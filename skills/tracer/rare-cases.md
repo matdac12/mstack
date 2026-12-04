@@ -2,12 +2,30 @@
 
 Read only the section you need.
 
+## Failed or dead workers
+
+A worker that died or failed gets a fresh thread in the **same worktree**, chosen by cause:
+- **Context limit:** smaller scope (split the task, or hand off what is already committed).
+- **Tool or provider error:** another model (propose to Mattia at his desk; pick in away mode).
+- **Unknown:** retry the same brief once.
+
+Two failed relaunches: stop, tell Mattia, and replan the task.
+
+## Other models
+
+Only when Mattia names them; never as a default or fallback.
+
+| Worker | `modelSelection` | Notes |
+| --- | --- | --- |
+| Grok 4.7 | `{"instanceId":"grok","provider":"grok","model":"grok-4.7","options":[{"id":"reasoningEffort","value":"<effort>"}]}` | Any task he picks it for (ask effort unless given). Always the `grok` instance. Its brief tells it to search MCP tools for `t3_thread_send` (`t3-code`) first and report with it. |
+| DeepSeek 4.1 Flash | `{"instanceId":"opencode","provider":"opencode","model":"opencode-go/deepseek-v4.1-flash","options":[{"id":"variant","value":"high"}]}` | Only when he asks for it. |
+
 ## Integration rehearsal
 
 When two finished branches touch the same files, do not hand-test them separately:
-1. Detached scratch worktree (`git worktree add --detach ~/.t3/worktrees/<repo>/int-<ids> <defaultBranch>`, rerere on); merge both `--no-ff` and resolve conflicts as in `merge.md`, Merge step 3.
+1. Detached scratch worktree (`git worktree add --detach ~/.t3/worktrees/<repo>/int-<ids> <defaultBranch>`, rerere on); merge both `--no-ff` and resolve conflicts as in `merge.md`, Merge step 2.
 2. Re-check compilation + full checks (rerere misses semantic additions outside hunks) and build the release artifact (prototype builds only when Mattia asks).
-3. One Guide thread runs the combined hand check. On Mattia's yes, run `merge.md` Merge step 2 with the rehearsal commit SHA as both source and reviewed SHA, verify per step 4, then remove the scratch worktree.
+3. One Guide thread runs the combined hand check. On Mattia's yes, run `merge.md` Merge step 1 with the rehearsal commit SHA as both source and reviewed SHA, verify per step 3, then remove the scratch worktree.
 
 ## An epic on unmerged work
 

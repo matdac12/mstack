@@ -23,7 +23,7 @@ When `t3_environment_links` shows it reachable and `~/.t3/machines.md` lists it:
 ## Before each launch
 
 Code moves over SSH, never through origin. Any failure: stop and tell Mattia.
-1. `bash ~/.claude/skills/tracer/scripts/land.sh sync "<repo root>" "<ssh>" "<remote root>"` (pushes `<defaultBranch>` to `local/<defaultBranch>` there; a rejection means it moved: ask, never force).
+1. `bash ~/.claude/skills/tracer/scripts/land.sh sync "<repo root>" "<ssh>" "<remote root>"` (a rejection means `local/<defaultBranch>` there moved: ask, never force).
 2. If a lockfile changed since the last sync, fast-forward the main checkout there (`git -C <root> merge --ff-only local/<defaultBranch>`, only when its tracked tree is clean; never onto feature/epic branches) and run its frozen install, so worker seeds copy current dependencies.
 - Check reachability again (`t3_environment_links`) right before each launch; never reuse an `environmentId` across sessions.
 3. Launch with `environmentId`, `projectId`, `runtimeMode: "full-access"` and an explicit `modelSelection` (projects there often have no default model), workspace `{"type":"worktree","baseRef":"local/<defaultBranch>","branch":"<branch>","startFromOrigin":false}`. The brief adds this (Windows) machine's `environmentId` (top level of `t3_environment_links`) so the report routes back, and `~/.t3/private/<repo>/` for private notes. Every later T3 call on that thread carries `environmentId` (`t3_thread_list` also `projectId`). Short parented checks: `delegate_task` with `target.environmentId`.
@@ -32,8 +32,8 @@ Code moves over SSH, never through origin. Any failure: stop and tell Mattia.
 ## Bringing work back & cleanup
 
 - Workers and sub-tracers there never push to origin.
-- `land.sh merge` with `<ssh> <root> <label>` fetches the branch into a remote-tracking ref, checks the SHA, runs `leak-check.sh`, merges and deletes the ref. For inspection before merge: `git fetch <ssh>:<root> +<branch>:refs/remotes/<label>/<branch>`.
-- Remove merged worktrees and `remote-run.sh` scratch worktrees there per `merge.md`, Clean up. Remove merged `local/<epic>` helper refs with `land.sh drop-remote-ref <repo root> <ssh> <root> local/<branch> local/<defaultBranch>`.
+- Merge with `land.sh merge ... <ssh> <root> <label>` (`merge.md`, Merge). For inspection before merge: `git fetch <ssh>:<root> +<branch>:refs/remotes/<label>/<branch>`.
+- **Cleanup** (after `merge.md`, Clean up steps 1-2): sync first (`land.sh sync`, so `local/<defaultBranch>` holds the merge), then remove a merged worker worktree with `ssh <ssh> bash -s -- <root> <path> <branch> local/<defaultBranch> < ~/.claude/skills/tracer/scripts/remove-worktree.sh`. A task whose worker used `remote-run.sh` also gets `bash ~/.claude/skills/tracer/scripts/remote-run.sh clean <ssh> <remote root> <branch>`. Remove merged `local/<epic>` helper refs with `land.sh drop-remote-ref <repo root> <ssh> <root> local/<branch> local/<defaultBranch>`.
 - Leave no background server or watcher running there unless Mattia asked or a preview awaits his look. Always name the machine and the output path/branch/URL when reporting.
 - Never move a client repo's source of truth to the Linux machine.
 
