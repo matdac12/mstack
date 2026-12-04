@@ -33,7 +33,7 @@ Check option ids in the preflight capabilities output (`jq '.providers[]|select(
 - **Thread ids:** keep each id exactly as the launch returned it, `mcp:` prefix included (a stripped or guessed id gives `thread_not_found`). Act (settle, message, wait) only on threads you launched and their subagents. Your own id: `parentThreadId` from preflight.
 - Read: `t3_thread_read` with `view:"messages"`, `limit` ~5, `maxCharsPerItem` ~1500 (`activity` only to diagnose a stuck worker, small limit).
 - List: `t3_thread_list` filtered (`titleContains`, `statuses`, `settled:false`); `includeSubagents` only when settling or checking a worker that looks done.
-- Internal read-only scout/check you consume yourself: `Agent` or `delegate_task`.
+- Internal read-only scout/check you consume yourself: `Agent` or `delegate_task`. Code reviews always get their own Review thread (`merge.md`, Review).
 - `t3_background_wait` is only for a background Bash or Monitor task you started, with its task id; never for threads (their reports wake you).
 
 ## Talking to a worker

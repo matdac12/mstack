@@ -10,12 +10,12 @@ Every code branch gets two reviews: the one in the worker's thread (`worker-rule
    - Disjoint from what merged since + clean `git merge-tree --write-tree`: merge directly after review. Otherwise ask the worker to rebase first.
    - The skill in the report's Changed line matches the brief's `Skill:` (a swap goes to Mattia); docs match user-visible changes; any rejected command or workaround goes straight to Mattia.
    - **Fix work:** verify `Red first` failed on the fix's parent commit when cheap; a fix marked "hypothesis, not verified on <where>" merges only after telling Mattia.
-2. **Independent review:** one read-only reviewer on the branch: a Review thread (`kinds.md`) or a `delegate_task` child on the reviewer's provider, run on the machine where the branch lives (on the Linux machine the range is `local/<defaultBranch>...<branch>`).
+2. **Independent review:** always its own read-only Review thread (`kinds.md`; launch per `workers.md`, title `<ISSUE-ID> · Review`), on the machine where the branch lives (on the Linux machine the range is `local/<defaultBranch>...<branch>`). You stay free while it runs, and its findings live in its thread, out of your context. Its verdict wakes you like any report. A review is never a `delegate_task` child or subagent of yours, whatever the model.
    - **Reviewer:** GPT 6.2 Sol by default; use its tokens freely. When Codex hits its limit or is unavailable, switch to Gemini 4 Neon, then Claude Fable 5.2, for the rest of the session: record the switch on the issue and tell Mattia in one line, without asking.
    - **Effort by risk, your call:** `low` for small changes; `medium` for normal ones, additive migrations, shared code other tasks depend on, and epics; `high` for destructive or data-rewriting migrations, DB create/drop, security, and production-bound changes.
    - **Skip it** only for trivial changes (a few lines of docs or config with no behavior), and say so in one line.
    - **Two reviewers in parallel** (same brief, blind to each other) only when Mattia asks.
-   - **Brief:** branch, diff range (`<defaultBranch>...<branch>`), base + reviewed SHA, one paragraph of intent, docs touched, invariants backed by constraints/contracts/tests, realistic volumes from private notes. For a recheck: old + new SHAs, accepted findings, unresolved questions. The author rewrites no history while the review runs. The reviewer inspects the full diff in its fresh context and returns only this verdict (no praise; `clean` is valid):
+   - **Brief:** branch, diff range (`<defaultBranch>...<branch>`), base + reviewed SHA, one paragraph of intent, docs touched, invariants backed by constraints/contracts/tests, realistic volumes from private notes. The author rewrites no history while the review runs. The reviewer inspects the full diff in its fresh context and writes every finding in its own thread, numbered, each with severity, file:line, evidence and the fix it expects. Its brief's `Report:` paragraph sends you only this verdict instead of a REPORT (no praise; `clean` is valid):
      ```
      VERDICT <ISSUE-ID>
      - Reviewed SHA: <full or 12-char SHA>
@@ -23,13 +23,14 @@ Every code branch gets two reviews: the one in the worker's thread (`worker-rule
      - Owned files: pass | violations (<paths>)
      - Weakened checks: pass | hits (<skipped/deleted tests, loosened asserts, raised timeouts, new lint-disable/allowlist>)
      - Client/docs hygiene: pass | hits (<issue keys, tracker names, machine names, personal skills in tracked files/commits>)
-     - Act-now: <severity, file:line, 1-line evidence> | none
+     - Act-now: <count + finding numbers with 1-line titles; details in the review thread> | none
      - Follow-up: <count + 1-line list> | 0
      - Dismissed: <count>
      ```
 3. **Inline hunk inspection (exception only):** open specific hunks yourself only for a merge conflict, a destructive migration or security change, a weakened-check hit, or an act-now finding that needs your call.
 4. **Leaks, every repo:** `bash ~/.claude/skills/tracer/scripts/leak-check.sh <repo root> <defaultBranch>..<branch>` (`land.sh merge` also runs it). A hit goes back to the worker to rewrite branch history (amend/rebase), never a fix commit on top.
-5. **Triage:** **act now** (back to the worker before merge), **follow-up** (the task's follow-up issue), or **dismissed** (1-line reason). Any weakened-check hit goes to Mattia before merge. Complete every review, fix round and full suite before starting a hand-check preview.
+5. **Triage:** the reviewer has already sorted findings into act-now, follow-up and dismissed. Follow-ups go on the task's follow-up issue. Any weakened-check, hygiene or security hit goes to Mattia before merge.
+6. **Fix round: findings go straight to the worker.** For act-now, send the worker a pointer, never the findings: `"Read review thread <REVIEW_THREAD_ID> (t3_thread_read, view messages): fix its act-now findings test-first, push back with evidence on any you think wrong, then report with the new SHA (worker-rules.md, Review findings)."` The worker's report lists fixed and rejected findings. Then send the **recheck** to the same Review thread (mode `auto`): old + new SHAs and the worker's rejections with their reasons; it returns a new verdict. A finding the reviewer still holds after the worker rejected it goes to Mattia. Complete every review, fix round and full suite before starting a hand-check preview.
 
 Report to Mattia in a few lines: what changed, verification status, act-now findings, follow-up/dismissed counts, and your recommendation. Route manual checks to a Guide thread (`kinds.md`) only once the suite and review are green and fixes are integrated.
 
@@ -71,7 +72,8 @@ Automatic (without asking) for threads **you** launched only (never another orch
 
 **Settle** (`t3_thread_organize {"action":"settle","threadId":"<id>"}`; archive only if asked) as soon as unneeded:
 - Code threads: once the merge is verified (if it owns an active hand-check preview, wait until Mattia finishes that area).
-- Review / Investigate threads: once the report is recorded.
+- Review threads: once the branch merges or is dropped (fix rounds and rechecks need its findings).
+- Investigate threads: once the report is recorded.
 - Design / Interview guide threads: once execution launches from their plan or the design is dropped (keep the worktree until merge).
 - Hand-check guides: once the outcome is recorded and the preview is finished.
 - Cancelled/abandoned threads: immediately.
