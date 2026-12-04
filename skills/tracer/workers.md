@@ -12,7 +12,7 @@ Only these for visible worker/review threads (another model only when Mattia nam
 | Claude Opus 5.5 | `{"instanceId":"claudeAgent","provider":"claudeAgent","model":"claude-opus-5-5","options":[{"id":"effort","value":"high"}]}` | Design, hard/sensitive refactors, migrations, sub-tracers, anything Sonnet struggled with. |
 | GPT 6.2 Sol | `{"instanceId":"codex","provider":"codex","model":"gpt-6.2-sol","options":[{"id":"reasoningEffort","value":"<effort>"},{"id":"serviceTier","value":"default"}]}` | The reviewer (`merge.md`, Review). Never code work. `serviceTier` is always `default`. |
 | Gemini 4 Neon | `{"instanceId":"antigravity","provider":"antigravity","model":"gemini-4-neon","options":[{"id":"thought_level","value":"<effort>"}]}` | First fallback reviewer; any task when Mattia picks it. Always the `antigravity` instance. Sees linked skills via `scripts/antigravity-skills.mjs` (for `disable-model-invocation` skills, pass the `~/.claude/skills/<name>/SKILL.md` path). No guard hook. Runs only in `full-access`. On Windows (as Tracer or worker; state this in its brief) it runs bash as one foreground `cmd /c C:\PROGRA~1\Git\bin\bash.exe -lc "..."`, never `& "$env:ProgramFiles\Git\bin\bash.exe"` and never backgrounded. |
-| Claude Fable 5.2 | `{"instanceId":"claudeAgent","provider":"claudeAgent","model":"claude-fable-5-2","options":[{"id":"effort","value":"<effort>"}]}` | Second fallback reviewer; code work when Mattia picks it. Never set `ultracode`. |
+| Claude Fable 5.2 | `{"instanceId":"claudeAgent","provider":"claudeAgent","model":"claude-fable-5-2","options":[{"id":"effort","value":"<effort>"}]}` | Last fallback reviewer, only when Codex and Gemini Neon are both unavailable (expensive); code work when Mattia picks it. Never set `ultracode`. |
 | Grok 4.7 | `{"instanceId":"grok","provider":"grok","model":"grok-4.7","options":[{"id":"reasoningEffort","value":"<effort>"}]}` | Any task when Mattia picks it (ask effort unless given). Always the `grok` instance. Its brief tells it to search MCP tools for `t3_thread_send` (`t3-code`) first and report with it. |
 | DeepSeek 4.1 Flash | `{"instanceId":"opencode","provider":"opencode","model":"opencode-go/deepseek-v4.1-flash","options":[{"id":"variant","value":"high"}]}` | Only when Mattia asks for it. |
 
@@ -72,7 +72,7 @@ Owns: <files you may change; in a parallel wave, your section of each shared doc
 Hand check data: <when Mattia checks by hand: which test data must be real>
 Skill: <implementing skill from kinds.md, plus any domain skill; required for code work>
 Repo: <personal | client>. Tracker: <Traccia | none>. Away mode: <on | off>.
-Linux machine: <`<ssh>` `<remote root>` for remote-run.sh, Windows workers only | none (also for a worker that already runs on it)>
+Linux machine: <`<ssh>` `<remote root>` for remote-run.sh, Windows workers only; `wsl` `'<wsl root>'` when the Linux machine is off | none (also for a worker that already runs on it)>
 Private project notes: <paths, if any; read first>
 Scale: <project scale from private notes; keep out of every committed file>
 Preview: <when running: URL and login (never commit)>

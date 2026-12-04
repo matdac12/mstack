@@ -22,7 +22,7 @@ Do **not** read these at preflight. Open each file in `~/.claude/skills/tracer/`
 | First worker spawn, model choice, brief, or any `t3_thread_*` call to a worker | `workers.md` |
 | Task classification, skills, scouts, design/guide/release workers | `kinds.md` |
 | Review, merge, push, settle, or worktree cleanup | `merge.md` |
-| Any work on the linked Linux machine (workers, sub-tracers, previews, `remote-run.sh`) | `remote.md` + `~/.t3/machines.md` |
+| Any work on the linked Linux machine or its WSL fallback (workers, sub-tracers, previews, `remote-run.sh`) | `remote.md` + `~/.t3/machines.md` |
 | Away mode heartbeat, or relaunching a failed worker | `heartbeat.md` |
 | Windows/Git Bash quirks, dependencies, or the shared-machine lock | `env-rules.md` |
 | Epic with 3+ tracker tickets | `subtracer.md` |
