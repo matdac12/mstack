@@ -14,16 +14,33 @@
 #   remote-run.sh clean <ssh> <remote-root> <branch>
 #     Removes that branch's scratch worktree and ref there. Task cleanup
 #     only, once its worker is done: a run started meanwhile loses its ref.
-# <ssh> and <remote-root> come from the brief (the machine card). Exit 2 usage,
-# 3 snapshot, transfer or setup failed; otherwise the command's own exit code.
+# <ssh> and <remote-root> come from the brief (the machine card). <ssh> may be
+# `wsl` or `wsl:<distro>` (default Ubuntu): the WSL Linux on this Windows
+# laptop, the fallback when the Linux machine is off. <remote-root> is then a
+# clone inside WSL (e.g. ~/Progetti/<client>/<repo>), and the snapshot travels
+# through a temporary refs/tracer-run/ ref here that WSL fetches.
+# Exit 2 usage, 3 snapshot, transfer or setup failed; otherwise the command's
+# own exit code.
 set -euo pipefail
 
-usage() { sed -n '2,18p' "$0"; exit 2; }
+usage() { sed -n '2,24p' "$0"; exit 2; }
 fail() { echo "remote-run failed: $*" >&2; exit 3; }
 
 mode=${1:-}; ssh=${2:-}; root=${3:-}
 [ -n "$mode" ] && [ -n "$ssh" ] && [ -n "$root" ] || usage
 shift 3
+
+wsl=""
+case $ssh in wsl) wsl=Ubuntu ;; wsl:*) wsl=${ssh#wsl:} ;; esac
+# remote <args...> < script: runs the script with bash on the target. wsl.exe
+# -e passes each argument as is (no shell re-parse, no MSYS path rewriting).
+remote() {
+  if [ -n "$wsl" ]; then
+    MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' wsl.exe -d "$wsl" -e bash -s -- "$@"
+  else
+    ssh "$ssh" "bash -s -- $(printf '%q ' "$@")"
+  fi
+}
 
 h8() { printf '%s' "$1" | md5sum | cut -c1-8; }
 slug() { printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '-'; }
@@ -53,26 +70,37 @@ run)
     fi
     # Snapshot through a copy of the index so the real one stays as it is.
     tmpd=$(mktemp -d); idx="$tmpd/index"
-    trap 'rm -rf "$tmpd"' EXIT
     cp "$(git -C "$top" rev-parse --path-format=absolute --git-path index)" "$idx" || fail "cannot copy the index"
     GIT_INDEX_FILE=$idx git -C "$top" add -A || fail "snapshot: git add failed"
     tree=$(GIT_INDEX_FILE=$idx git -C "$top" write-tree) || fail "snapshot: write-tree failed"
     snap=$(git -C "$top" commit-tree "$tree" -p HEAD -m "remote-run snapshot of $branch") || fail "snapshot: commit-tree failed"
   fi
-  git -C "$top" push -q "$ssh:$root" "+$snap:refs/tracer-run/$name" || fail "push to $ssh:$root failed"
+  src=""
+  if [ -n "$wsl" ]; then
+    # WSL fetches the snapshot from this repo through a temporary ref.
+    git -C "$top" update-ref "refs/tracer-run/$name" "$snap" || fail "cannot set refs/tracer-run/$name"
+    trap 'git -C "$top" update-ref -d "refs/tracer-run/$name" 2>/dev/null || true; rm -rf "${tmpd:-}"' EXIT
+    case $cd_ in [A-Za-z]:/*) d=${cd_%%:*}; src="/mnt/${d,,}${cd_#?:}" ;; *) fail "cannot map $cd_ into WSL" ;; esac
+  else
+    trap 'rm -rf "${tmpd:-}"' EXIT
+    git -C "$top" push -q "$ssh:$root" "+$snap:refs/tracer-run/$name" || fail "push to $ssh:$root failed"
+  fi
   cmd=$(printf '%q ' "$@")
-  ssh "$ssh" "bash -s -- $(printf '%q ' "$root" "$base" "$name" "$snap" "$cmd")" <<'REMOTE'
+  remote "$root" "$base" "$name" "$snap" "$cmd" "$src" <<'REMOTE'
 # One brace group: bash reads the whole script before running any of it, so
 # a child that reads stdin cannot swallow the commands after it.
 {
 set -u
-root=$1; base=$2; name=$3; snap=$4; cmd=$5
+root=$1; base=$2; name=$3; snap=$4; cmd=$5; src=${6:-}
 case $root in "~/"*) root="$HOME/${root#"~/"}" ;; esac
 fail() { echo "remote-run failed: $*"; exit 3; }
 # Stdin is this script: a git retry prompt must answer no, never wait.
 export GIT_ASK_YESNO=false
 for p in "$HOME/.local/bin" "$HOME/.local/share/mise/shims"; do [ -d "$p" ] && PATH="$p:$PATH"; done
 export PATH
+if [ -n "$src" ]; then
+  git -C "$root" fetch -q "$src" "+refs/tracer-run/$name:refs/tracer-run/$name" </dev/null     || fail "fetch of the snapshot from $src into $root"
+fi
 wt="$HOME/.t3/worktrees/$base/$name"
 mkdir -p "$(dirname "$wt")"
 # One run (or clean) at a time per scratch worktree. Children get no fd 9
@@ -134,7 +162,7 @@ REMOTE
 clean)
   [ $# -eq 1 ] || usage
   name=$(key "$1")
-  ssh "$ssh" "bash -s -- $(printf '%q ' "$root" "$base" "$name")" <<'REMOTE'
+  remote "$root" "$base" "$name" <<'REMOTE'
 set -u
 root=$1; base=$2; name=$3
 case $root in "~/"*) root="$HOME/${root#"~/"}" ;; esac

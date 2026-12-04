@@ -9,7 +9,7 @@ The Linux machine is much faster for builds, test suites, Docker and databases; 
 When `t3_environment_links` shows it reachable and `~/.t3/machines.md` lists it:
 - **On the Linux machine:** code workers, sub-tracers for epics with no Windows-only needs (`subtracer.md`), builds, full suites, Docker/DB tests, E2E, and the review of a branch that lives there.
 - **On Windows:** the Tracer, merges, pushes, Windows apps and their final checks, and anything needing a client VPN, client data, production credentials or MCP connectors that only Windows has (private notes say which). A Windows worker still sends its heavy commands to the Linux machine with `remote-run.sh`: put the `Linux machine:` line in its brief (`workers.md`, Brief).
-- Unreachable, expired or not in `machines.md`: run everything on Windows and say so once in the work map. Never work around it.
+- Unreachable, expired or not in `machines.md`: workers stay on Windows, and heavy commands (full suites, builds, DB tests) go to WSL on this laptop instead: `remote-run.sh run wsl '<wsl root>' <command...>` (quote the root so Git Bash keeps the `~`; the WSL clone and its root are in `machines.md`, WSL section). Once per session, first update mstack there (command in `machines.md`). No WSL clone of the repo: run on Windows and propose one to Mattia. Say which machine once in the work map. Never work around it otherwise.
 - Note the machine for every task in the work map and on the issue.
 
 ## Session setup (once)
