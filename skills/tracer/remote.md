@@ -14,7 +14,7 @@ When `t3_environment_links` shows it reachable and `~/.t3/machines.md` lists it:
 
 ## Session setup (once)
 
-- `orchestrator_capabilities({ environmentId })` once before the first launch there; keep its model ids. Missing/constrained provider: tell Mattia, never swap silently.
+- `orchestrator_capabilities({ environmentId, search })` once before the first launch there, `search` narrowed to the model you launch; keep its model ids. Missing/constrained provider: tell Mattia, never swap silently.
 - **Project id:** check `cached-ids` from `preflight-snapshot.sh` (`~/.t3/private/<repo>/ids.json`) first. Only if absent, call `t3_project_list({ environmentId })` once (match `repositoryIdentity.canonicalKey`, else folder name) and save `{"remoteProjectId":"<id>","remoteRoot":"<path>"}` there.
 - **Skills and guard:** mstack there pulls itself every 15 minutes; after pushing a skill change a worker needs now, run `ssh <ssh> git -C <mstack root> pull --ff-only`. Check the guard hook once: `ssh <ssh> grep -q guard-destructive .claude/settings.json` (missing: tell Mattia before launching a Claude worker; Codex/OpenCode/Grok/Gemini Neon have no guard on any machine).
 - **Repo not there yet:** on Mattia's yes, create it over SSH (never from GitHub): `git init -b <defaultBranch> <root>`, `land.sh sync`, `git -C <root> merge --ff-only local/<defaultBranch>`, `git remote add origin <origin url>`, then `t3_project_create` with `environmentId`, and cache the returned `projectId`.

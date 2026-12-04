@@ -29,7 +29,7 @@ Option ids: check them in the preflight capabilities output (`jq '.providers[]|s
 
 - Launch: `t3_thread_launch` (`runtimeMode: "full-access"`, title `<ISSUE-ID> · <2-3 words>`, under ~26 chars). No retry key: after an error, check `t3_thread_list` before retrying.
 - **Thread ids:** keep each id exactly as the launch returned it, `mcp:` prefix included (a stripped or guessed id gives `thread_not_found`). Act (settle, message, wait) only on threads you launched and their subagents. Your own id: `parentThreadId` from preflight.
-- Read: `t3_thread_read` with `view:"messages"`, `limit` ~5, `maxCharsPerItem` ~1500 (`activity` only to diagnose a stuck worker, small limit).
+- Read: `t3_thread_read` with `view:"messages"`, `runLimit: 1`, `limit: 2` for a status check (~5 only for a report or a review thread), `maxCharsPerItem` ~1500 (`activity` only to diagnose a stuck worker, small limit).
 - List: `t3_thread_list` filtered (`titleContains`, `statuses`, `settled:false`); `includeSubagents` only when settling or checking a worker that looks done.
 
 ## Talking to a worker

@@ -73,7 +73,7 @@ Use Git Bash (Gemini Neon as Tracer on Windows: `workers.md`, Models) and load n
 
 0. Rename this thread: `t3_thread_update {"action":"rename","title":"TRACER"}` (sub-tracers keep the title their parent gave).
 1. Run `bash ~/.claude/skills/tracer/scripts/preflight-snapshot.sh` once. Verify `checkout: main` (else stop). Note `<repo root>`, `<defaultBranch>`, `personal|client`, `umbrella` (if `yes`, read `rare-cases.md`), unpushed commits, and `config` status.
-2. Call `orchestrator_capabilities` **once** (if it spills to a file, `jq` it). Require `runtimeMode: full-access`; otherwise stop in line 1 and ask Mattia to switch the thread mode. Keep `parentThreadId` and model ids.
+2. Call `orchestrator_capabilities` **once** with a narrow `search` (e.g. `"claude-opus-5-5"`): you need only `runtimeMode`, `parentThreadId` and the ids of models you launch (the full list is ~9 KB). Require `runtimeMode: full-access`; otherwise stop in line 1 and ask Mattia to switch the thread mode. Keep `parentThreadId` and model ids.
 3. Call `t3_environment_links` **once** and keep `label -> environmentId`. If the Linux machine is reachable, it takes the heavy work this session (`remote.md`, read when you first place work there).
 4. Load Traccia (real status names).
 5. Read the project's `AGENTS.md`/`CLAUDE.md` and private notes (parent `CLAUDE.md`, `CLAUDE.local.md`, project memory). Confirm project **scale** in private notes (ask in one line if missing; keep it private). Client repo: ensure `git config tracer.projectKeys` is nonempty (from the real Traccia keys).
@@ -85,7 +85,7 @@ If `preflight-snapshot.sh` shows a `close-of-day.md`, read it. Run `git fetch or
 - List unpushed commits in every status until pushed.
 - Leave another orchestrator's threads/branches alone (a session marked finished by `close-of-day` or `tracer-handoff` is yours). Confirm foreign project issue keys before acting.
 
-**When Mattia returns or asks for status:** line 1 says what waits on him, from `list_issues(status: "open", assignee: "you")` (or nothing). Then one line per voice-answerable call (decision, your pick, impact, risk; group calls sharing the same answer so "all yes" works). Then the **work map**: one line per task with issue, plain purpose, kind, machine, blockers, owned files, thread link, state (`running` / `idle` / `waiting on request` / `reported`), and activity. Check `t3_pending_request {"action":"list"}` so waiting workers don't look idle. Give each sub-tracer one line by reading its thread, not asking it.
+**When Mattia returns or asks for status:** line 1 says what waits on him, from `list_issues(status: ["Todo","In Progress","In Review"], assignee: "you", limit: 10)` (or nothing). Then one line per voice-answerable call (decision, your pick, impact, risk; group calls sharing the same answer so "all yes" works). Then the **work map**: one line per task with issue, plain purpose, kind, machine, blockers, owned files, thread link, state (`running` / `idle` / `waiting on request` / `reported`), and activity. Check `t3_pending_request {"action":"list"}` so waiting workers don't look idle. Give each sub-tracer one line by reading its thread, not asking it.
 
 ## Spawning order
 

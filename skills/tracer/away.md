@@ -22,9 +22,9 @@ At each launch, note an expected report time in the work map.
 
 ### Each heartbeat run (silent)
 
-1. For each watched worker:
+1. One `t3_thread_list` (`settled:false`, `titleContains` for this project's issue keys, `limit: 10`), then for each watched worker:
    - **Running, within 2× its estimate:** nothing.
-   - **Running, past 2× its estimate:** read its last messages (`limit: 5`). Quiet since the last run: check `git -C <worktree> log -1 --format=%cr` and `git -C <worktree> status --porcelain` (over SSH on the Linux machine). Moving: nothing. Still quiet: apply `SKILL.md`'s stuck rule.
+   - **Running, past 2× its estimate:** read its last messages (`runLimit: 1`, `limit: 2`). Quiet since the last run: check `git -C <worktree> log -1 --format=%cr` and `git -C <worktree> status --porcelain` (over SSH on the Linux machine). Moving: nothing. Still quiet: apply `SKILL.md`'s stuck rule.
    - **Idle, last message has the report fields:** treat it as its report and record it.
    - **Idle without a report:** read its last messages. Ends on a question only Mattia can answer: park it on the issue (`assignee: "you"`). Otherwise check `includeSubagents`; if nothing runs, ask once for the report via `t3_thread_send` (`mode: "auto"`).
    - **Waiting on a request** (`t3_pending_request {"action":"list"}`): park it and continue independent work. That list omits permission prompts: a running worker with no new activity for 30 min gets its `activity` view checked.
