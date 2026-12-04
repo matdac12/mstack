@@ -6,12 +6,12 @@
 2. **Working tree:** grep the tracked files for the same names (machine names from `~/.t3/machines.md`, any case; in a client repo also issue keys and the tracker name).
 3. **Tracker text:** search the project description, open issues and recent comments for the names in `~/.t3/machines.md`, in any case (as `close-the-day` step 2 does).
 
-For each hit give the exact location: commit SHA and file, or issue id. Say whether it is pushed (`git branch -r --contains <sha>`).
+For each hit give the exact location: commit SHA and file, or issue id. Run `git fetch --all --prune` first, then say whether it is pushed (`git branch -r --contains <sha>`). Phase 3 only reports: it changes nothing. The fixes happen in phase 4, after Mattia's yes:
 - Not pushed: rewrite your own local commits to remove it.
-- Pushed: report it to Mattia with the location and wait. Rewrite pushed history only on his yes.
+- Pushed: rewrite pushed history only on his explicit yes for that commit.
 - Tracker text: rewrite it without the name.
 
-Done when every scan has run and every hit is fixed or waiting on Mattia.
+Done when every scan has run and every hit is listed with its location.
 
 ## Phase 4: Prune and enforce
 

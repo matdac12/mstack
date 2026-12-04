@@ -17,7 +17,7 @@ Write every finding in your own thread, numbered, each with severity, file:line,
 
 ## Verdict
 
-Your last act is one VERDICT, sent per your brief's `Report:` line (`t3_thread_send`, mode `queue`), with no praise; `clean` is a valid outcome. Before sending, save it with your file tool to `$(git rev-parse --path-format=absolute --git-path tracer-verdict-<ISSUE-ID>.md)` and run `bash ~/.claude/skills/tracer/scripts/check-report.sh <that file>`; fix what it names.
+Your last act is one VERDICT, sent per your brief's `Report:` line (`t3_thread_send`, mode `queue`), with no praise; `clean` is a valid outcome. Before sending, save it with your file tool to a new temp file (`mktemp` gives a unique path, outside the repo) and run `bash ~/.claude/skills/tracer/scripts/check-report.sh <that file>`; fix what it names.
 
 ```
 VERDICT <ISSUE-ID>
