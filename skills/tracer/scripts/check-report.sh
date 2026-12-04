@@ -37,7 +37,7 @@ header=$(printf '%s\n' "$msg" | head -n 1)
 kind=${header%% *}
 case $kind in REPORT|VERDICT) ;; *) echo "problem: first line must be 'REPORT <ISSUE-ID>' or 'VERDICT <ISSUE-ID>', found: $header"; exit 1 ;; esac
 [[ $header =~ ^(REPORT|VERDICT)\ [A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || { echo "problem: header must be '$kind <ISSUE-ID>' and nothing else, found: $header"; exit 1; }
-if [ "$kind" = REPORT ] && printf '%s\n' "$msg" | sed -n '1,2p' | grep -qiE '^(- )?\(?supersedes earlier reports|^REPORT [^ ]+ \(supersedes earlier reports'; then
+if [ "$kind" = REPORT ] && printf '%s\n' "$msg" | sed -n '2p' | grep -qiE '^(- )?supersedes earlier reports'; then
   echo "ok: $header (supersedes earlier reports)"; exit 0
 fi
 tpl=$(template "$kind") || exit 2
