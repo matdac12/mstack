@@ -4,7 +4,7 @@ You are the new main tracer taking over from the old tracer thread named in the 
 
 When the note says `Old tracer thread: none` (a planning session handed off), skip steps 2-5: there is nothing to re-point, collect, settle or carry a heartbeat for.
 
-Keep Turn 1 lean: trust the fresh handoff note for standing state and work map, verify only the live delta, and do **not** read `workers.md`, `kinds.md`, `remote.md`, `merge.md`, or `machines.md` during pickup — load each only when your next action enters its branch (`SKILL.md`, Reference map).
+Keep Turn 1 lean: trust the fresh handoff note for standing state and work map, verify only the live delta, and open each tracer reference file (and `machines.md`) only when your next action enters its branch (`SKILL.md`, Reference map).
 
 1. **Lean preflight (no full roll call):**
    - Rename this thread `TRACER` (`t3_thread_update {"action":"rename","title":"TRACER"}`).
@@ -16,6 +16,6 @@ Keep Turn 1 lean: trust the fresh handoff note for standing state and work map, 
    - Sub-tracer: `"Your parent tracer moved: your parent thread is now <NEW_ID> (was <OLD_ID>). Report there. Your own workers are unaffected: they still report to you."`
 3. **Collect late messages from `<OLD_ID>`:** call `t3_thread_read` (`view:"messages"`, `limit: 4`, `maxCharsPerItem: 1500`) and `t3_queue {"action":"list","threadId":"<OLD_ID>"}`. Record any report that landed after the note was written (`SKILL.md`, Tracker discipline), run `merge.md`'s SHA-pinned verdict review on any collected code report before proposing merge, and cancel handled queued items on `<OLD_ID>`.
 4. **Settle `<OLD_ID>`:** if `<OLD_ID>` is still wrapping up its handoff turn (common when auto-launched), `t3_thread_wait {"threadId":"<OLD_ID>"}` first, repeat step 3 for anything that landed in the meantime, then call `t3_thread_organize {"action":"settle","threadId":"<OLD_ID>"}` (only that thread and its own subagents; workers stay open).
-5. **Heartbeat:** in away mode with a worker still unreported, start the away heartbeat (`heartbeat.md`).
+5. **Heartbeat:** in away mode with a worker still unreported, start the away heartbeat (`away.md`).
 6. **Standing state:** carry forward grants (restate in one line), away mode, `/goal`, model picks, and the reviewer fallback in use without re-asking.
 7. **Report to Mattia (concise):** line 1 = `"Took over from the old tracer: <N> threads re-pointed, old thread settled."` (with `Old tracer thread: none`: `"Took over from a planning session: nothing to re-point or settle."`). Then what waits on him (`list_issues(status: "open", assignee: "you")`, or nothing), any delta found in step 1, and start the note's next step unless it waits on his call.

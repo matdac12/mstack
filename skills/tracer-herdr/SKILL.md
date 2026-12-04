@@ -16,8 +16,8 @@ From now on this session is the **orchestrator** in the current project's main c
 ## What comes from `tracer`
 
 `~/.claude/skills/tracer/` holds the rules that do not depend on where workers run. Read these and follow them as written, translating any T3 tool through the map below:
-- `SKILL.md`, these sections only: **Hard rules**, **Grants, away mode, `/goal`**, **Red flags**, **Spawning order**, **Tracker discipline**, **Talking to Mattia**. Not its Preflight, Opening move or Workers sections: this file replaces them.
-- `kinds.md` (classify, worktrees, which skill implements, reviews), `merge.md` (review, merge, verify, push, clean up), `trackers.md`, `handoff.md`, and the scripts (`leak-check.sh`, `land.sh`, `cleanup-task.sh`, `seed-worktree.sh`).
+- `SKILL.md`, these sections only: **Hard rules**, **Grants, away mode, `/goal`**, **Spawning order**, **Tracker discipline**, and the "When Mattia returns" paragraph of **Opening move and work map**. Not its Preflight, Reference map or the rest of Opening move: this file replaces them.
+- `away.md` (its Entering section; the heartbeat is this skill's workers.md), `kinds.md` (classify, worktrees, which skill implements), `guides.md` (design, guide, release threads), `merge.md` (review, merge, verify, push, clean up), `reviewer-rules.md` (what reviewers read), `trackers.md`, `handoff.md`, `env-rules.md`, and the scripts (`leak-check.sh`, `land.sh`, `cleanup-task.sh`, `seed-worktree.sh`).
 
 This skill's `workers.md` replaces tracer's `workers.md`; this skill's `worker-rules.md` is what workers read, on top of tracer's.
 

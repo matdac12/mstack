@@ -1,24 +1,22 @@
 # Workers: models, briefs, messaging
 
-Read this file at the first worker spawn or when messaging a worker. Where a worker runs (Windows or the Linux machine) is `remote.md`; reviews and reviewer models are `merge.md`, Review.
+Read this file at the first worker spawn or when messaging a worker. Where a worker runs: `remote.md`. Reviewer choice: `merge.md`, Review.
 
 ## Models
 
-Only these for visible worker/review threads (another model only when Mattia names it):
+Only these for visible worker and review threads; another model only when Mattia names it (`rare-cases.md`, Other models):
 
 | Worker | `modelSelection` | Use for |
 | --- | --- | --- |
 | Claude Sonnet 5.5 | `{"instanceId":"claudeAgent","provider":"claudeAgent","model":"claude-sonnet-5-5","options":[{"id":"effort","value":"medium"}]}` | Straightforward implementation, clear specs, fixes, refactors, guides. |
 | Claude Opus 5.5 | `{"instanceId":"claudeAgent","provider":"claudeAgent","model":"claude-opus-5-5","options":[{"id":"effort","value":"high"}]}` | Design, hard/sensitive refactors, migrations, sub-tracers, anything Sonnet struggled with. |
-| GPT 6.2 Sol | `{"instanceId":"codex","provider":"codex","model":"gpt-6.2-sol","options":[{"id":"reasoningEffort","value":"<effort>"},{"id":"serviceTier","value":"default"}]}` | The reviewer (`merge.md`, Review). Never code work. `serviceTier` is always `default`. |
-| Gemini 4 Neon | `{"instanceId":"antigravity","provider":"antigravity","model":"gemini-4-neon","options":[{"id":"thought_level","value":"<effort>"}]}` | First fallback reviewer; any task when Mattia picks it. Always the `antigravity` instance. Sees linked skills via `scripts/antigravity-skills.mjs` (for `disable-model-invocation` skills, pass the `~/.claude/skills/<name>/SKILL.md` path). No guard hook. Runs only in `full-access`. On Windows (as Tracer or worker; state this in its brief) it runs bash as one foreground `cmd /c C:\PROGRA~1\Git\bin\bash.exe -lc "..."`, never `& "$env:ProgramFiles\Git\bin\bash.exe"` and never backgrounded. |
-| Claude Fable 5.2 | `{"instanceId":"claudeAgent","provider":"claudeAgent","model":"claude-fable-5-2","options":[{"id":"effort","value":"<effort>"}]}` | Last fallback reviewer, only when Codex and Gemini Neon are both unavailable (expensive); code work when Mattia picks it. Never set `ultracode`. |
-| Grok 4.7 | `{"instanceId":"grok","provider":"grok","model":"grok-4.7","options":[{"id":"reasoningEffort","value":"<effort>"}]}` | Any task when Mattia picks it (ask effort unless given). Always the `grok` instance. Its brief tells it to search MCP tools for `t3_thread_send` (`t3-code`) first and report with it. |
-| DeepSeek 4.1 Flash | `{"instanceId":"opencode","provider":"opencode","model":"opencode-go/deepseek-v4.1-flash","options":[{"id":"variant","value":"high"}]}` | Only when Mattia asks for it. |
+| GPT 6.2 Sol | `{"instanceId":"codex","provider":"codex","model":"gpt-6.2-sol","options":[{"id":"reasoningEffort","value":"<effort>"},{"id":"serviceTier","value":"default"}]}` | The reviewer. Never code work. `serviceTier` is always `default`. |
+| Gemini 4 Neon | `{"instanceId":"antigravity","provider":"antigravity","model":"gemini-4-neon","options":[{"id":"thought_level","value":"<effort>"}]}` | First fallback reviewer; any task when Mattia picks it. Notes below. |
+| Claude Fable 5.2 | `{"instanceId":"claudeAgent","provider":"claudeAgent","model":"claude-fable-5-2","options":[{"id":"effort","value":"<effort>"}]}` | Last fallback reviewer (expensive); code work when Mattia picks it. Never set `ultracode`. |
 
-**Read-only scouts** you consume yourself (triage in `kinds.md`): `claude-haiku-5-5` at `low`/`medium` or a native read-only subagent, with a strict 5-line return contract. Never for edits or reviews.
+**Gemini 4 Neon:** always the `antigravity` instance, only in `full-access`, no guard hook. It sees linked skills via `scripts/antigravity-skills.mjs` (for `disable-model-invocation` skills, pass the `~/.claude/skills/<name>/SKILL.md` path). On Windows (as Tracer or worker; state this in its brief) it runs bash as one foreground `cmd /c C:\PROGRA~1\Git\bin\bash.exe -lc "..."`, never `& "$env:ProgramFiles\Git\bin\bash.exe"` and never backgrounded.
 
-Check option ids in the preflight capabilities output (`jq '.providers[]|select(.providerInstanceId=="<id>")|.models[]|select(.id=="<model>")|.options'`). Claude models take only `effort`.
+Option ids: check them in the preflight capabilities output (`jq '.providers[]|select(.providerInstanceId=="<id>")|.models[]|select(.id=="<model>")|.options'`). Claude models take only `effort`.
 
 **Choosing:**
 - **At his desk:** before spawning a worker, design, guide or sub-tracer thread, propose a model matched to difficulty/risk with a one-line reason and wait for his pick. A model he names for a kind of task ("Opus for migrations") holds for the session: record it as a tracker comment and do not re-ask for that kind. Reviews follow `merge.md` without asking.
@@ -33,8 +31,6 @@ Check option ids in the preflight capabilities output (`jq '.providers[]|select(
 - **Thread ids:** keep each id exactly as the launch returned it, `mcp:` prefix included (a stripped or guessed id gives `thread_not_found`). Act (settle, message, wait) only on threads you launched and their subagents. Your own id: `parentThreadId` from preflight.
 - Read: `t3_thread_read` with `view:"messages"`, `limit` ~5, `maxCharsPerItem` ~1500 (`activity` only to diagnose a stuck worker, small limit).
 - List: `t3_thread_list` filtered (`titleContains`, `statuses`, `settled:false`); `includeSubagents` only when settling or checking a worker that looks done.
-- Internal read-only scout/check you consume yourself: `Agent` or `delegate_task`. Code reviews always get their own Review thread (`merge.md`, Review).
-- `t3_background_wait` is only for a background Bash or Monitor task you started, with its task id; never for threads (their reports wake you).
 
 ## Talking to a worker
 
@@ -56,7 +52,7 @@ If a worker needs a remote host/DB/device, verify reachability first (per privat
 
 Small, clear task: send this brief directly. Longer than one screen: write a handoff doc (`handoff.md`) and send only the short pointer. Never paste `worker-rules.md` or shell syntax (`$(...)`). User-only skills (`kinds.md`) go on line 1 before the brief/pointer.
 
-Paste the `Report:` paragraph **word for word** into every launch message (including design, guide, hand-check, and research threads), filling in your thread id. Add `"Mattia works with you in this thread."` only for threads where Mattia collaborates directly (never in away mode).
+Paste the `Report:` paragraph **word for word** into every launch message except reviews (`merge.md` has theirs), including design, guide, hand-check and research threads, filling in your thread id. Add `"Mattia works with you in this thread."` only for threads where Mattia collaborates directly (never in away mode).
 
 ```
 Do <ISSUE-ID> in the <project> repo (this worktree, branch `<branch>`, based on the local <defaultBranch>).
