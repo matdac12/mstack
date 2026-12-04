@@ -41,7 +41,7 @@ State the kind to Mattia in a word.
 | Execute a plan | the worker | code, committed |
 | Implement (small, clear) | the worker | code, committed |
 | Fix / debug | the worker | fix + regression test, committed |
-| Review | the worker | SHA-pinned verdict, no edits (`merge.md`) |
+| Review | the reviewer, in its own thread | findings in its thread, SHA-pinned verdict to you, no edits (`merge.md`) |
 | Investigate | the worker | findings report |
 | Operational / Release | worker + Mattia approval gates | executed runbook, verified checks, short summary |
 | Guide (interview) | Mattia, in the thread | decisions, committed |
