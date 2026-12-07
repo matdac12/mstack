@@ -54,5 +54,5 @@ Before any work, check that the Traccia tools `get_document`, `create_document` 
 `/pulizia-documenti`, `/pulizia-codice` or `/pulizia-test` without the orchestrator does the same around its own work:
 1. Check the Traccia tools (above) and read the history.
 2. A pending branch for this part: ask Mattia as `pulizia-codebase` step 3 says (left: stop, nothing to run). Otherwise base is the part's SHA if an ancestor of `main`, else `full`; `head` is current `main`.
-3. Before landing: an independent review and `leak-check.sh <repo> main..<branch>`, as `pulizia-codebase` steps 7 and 8 say.
+3. Work in its own worktree on a branch from `main`, never in the repo's main checkout. Before landing: an independent review and `leak-check.sh <repo> main..<branch>`, as `pulizia-codebase` steps 7 and 8 say.
 4. Write only that part's rows, per Write above.

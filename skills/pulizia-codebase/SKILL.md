@@ -33,7 +33,7 @@ State between runs lives in one Traccia document per repo; its layout and read/w
    decisions: <Decisioni rows for this part>
    open: <Aperti rows for this part>
    ```
-   Each part shows its own approval table and waits for Mattia's yes, works on its own branch from `main`, and returns:
+   Each part shows its own approval table and waits for Mattia's yes, works on its own branch from `main` in its own worktree (`git worktree add`; never switch branches in the repo's main checkout, where other sessions may be working), and returns:
    ```
    branch: <name>|none   proof: <commands run, exit codes>
    changes: <one line per unit on the branch>
