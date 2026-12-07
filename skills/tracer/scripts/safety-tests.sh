@@ -202,5 +202,18 @@ verdict 0123456789ab maybe > "$tmp/v"; check reject bash "$cr" "$tmp/v"
 verdict main > "$tmp/v"; check reject bash "$cr" "$tmp/v"
 check grep -q '^- Outcome: clean | act-now$' <<< "$(bash "$cr" --template VERDICT)"
 check reject bash "$cr" --template OTHER
+# codex-quota.sh: usage snapshots and limit errors from fake Codex session logs
+cq="$scripts/codex-quota.sh"; cx="$tmp/codex"; d0=1728000000   # a UTC midnight
+quota() { CODEX_HOME="$cx" TZ=UTC TRACER_NOW="$1" bash "$cq" > "$tmp/output" 2>&1; }
+snap() { mkdir -p "$cx/sessions"; printf '{"rate_limits":{"limit_id":"codex","primary":{"used_percent":%s,"window_minutes":300,"resets_at":%s},"secondary":{"used_percent":%s,"window_minutes":10080,"resets_at":%s},"credits":null}}\n' "$@" > "$cx/sessions/rollout-a.jsonl"; }
+check quota $d0; check grep -q '^unknown' "$tmp/output"
+snap 52.0 $((d0+3600)) 26.0 $((d0+86400)); check quota $d0; check grep -qx 'ok 5h=52% week=26%' "$tmp/output"
+snap 87.0 $((d0+3600)) 26.0 $((d0+86400)); check reject quota $d0; check grep -qx 'low 5h=87% week=26% (5h resets 01:00)' "$tmp/output"
+snap 40.0 $((d0+3600)) 91.0 $((d0+86400)); check reject quota $d0; check grep -q '^low' "$tmp/output"
+snap 95.0 $((d0+3600)) 26.0 $((d0+86400)); check quota $((d0+7200)); check grep -qx 'ok 5h=0% week=26%' "$tmp/output"
+snap 52.0 $((d0+86400)) 26.0 $((d0+86400))
+printf '{"payload":{"error":{"message":"You have hit your usage limit, try again at 3:53 PM.","codex_error_info":"usage_limit_exceeded"},"completed_at":%s}}\n' $((d0+50400)) > "$cx/sessions/rollout-b.jsonl"
+check reject quota $((d0+50460)); check grep -qx 'blocked until 15:53' "$tmp/output"
+check quota $((d0+57240)); check grep -q '^ok' "$tmp/output"
 echo "$failures failures; fixtures: $tmp"
 test "$failures" -eq 0
