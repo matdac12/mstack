@@ -7,7 +7,7 @@ A removal is proven when a **named keeper** test goes red on a credible producti
 - One line in production code, in the function the removed test exercises: flip a boundary, return a wrong value, drop or double an effect, raise a different error type.
 - Credible: a mistake a real change could make, reaching the removed test's assertion. Name the removed test's expected outcome and the keeper's.
 - Independent guards of one fix get one fault each: revert each guard separately.
-- If the removed test protects no real contract (it only checks data it built, or a mock it configured), record the input, the assertion, the execution path and why no production fault can reach it. That record replaces the fault.
+- If the removed test protects no real contract (it only checks data it built, or a mock it configured), there is no keeper to mutate. Record the input, the assertion, the execution path, its setup effects and any exception it could raise uncaught, and why no production fault can reach its assertion. Show it in the approval table as its own row, marked **no contract**: it is removed only when Mattia approves that row.
 
 ## Run it
 

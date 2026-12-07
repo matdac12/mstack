@@ -22,9 +22,9 @@ State between runs lives in one Traccia document per repo; its layout and read/w
 
 1. **Read the history** (storico.md, Read). No Traccia MCP: stop and say so. No document: this is the first run, every part `full`.
 2. **Set up, in one question** to Mattia with the answers pre-filled from the history: the repo, the scope (whole repo, a folder, or a branch or PR), which parts run (default all three), and that he wants fixes, not only a report. Wait for his answer.
-3. **Pending branches first.** For each part with a `Branch in attesa`: merged into `main` since? Move its SHA and clear it. Not merged? Ask Mattia whether to finish it, drop it, or leave it; that part starts from its old SHA.
-4. **Base per part:** the part's SHA if it is an ancestor of `main`, else `full` with the reason. `head` is current `main`. `changed` is `git diff --name-status <base>..<head>`, renames included.
-5. **Whole-repo checks, every run** (cheap, they catch rot outside the diff): broken links and paths in the active docs, docs no transcript opened (pulizia-documenti, inventory.md, Phase 1), and the leak check on `<oldest base>..<head>` plus the working tree. Their findings go into the documenti part's input.
+3. **Pending branches first.** For each part with a `Branch in attesa`: merged into `main` since? Move its SHA and clear it. Not landed (storico.md, Pending branch)? Ask Mattia whether to finish it, drop it, or leave it. Left: that part is skipped this run. Dropped: delete the pending entry; the part starts from its old SHA.
+4. **Base per part:** the part's SHA if it is an ancestor of `main`, else `full` with the reason. `head` is current `main` at this step (the audited revision), or the PR's head commit when the scope is a PR. `changed` is `git diff --name-status <base>..<head>`, renames included, limited to the agreed scope.
+5. **Whole-repo checks, every run** (cheap, they catch rot outside the diff): broken links and paths in the active docs, docs no transcript opened (pulizia-documenti, inventory.md, Phase 1), and the leak check (`leak-check.sh <repo> <oldest base>..<head>`, or `HEAD` alone when any base is `full`) plus a grep of the working tree for the names in `~/.t3/machines.md`. Their findings go into the documenti part's input.
 6. **Run the parts in order:** documenti, codice, test. For each, read its SKILL.md and follow it with this input block:
    ```
    repo: <path>   part: <documenti|codice|test>
@@ -41,8 +41,8 @@ State between runs lives in one Traccia document per repo; its layout and read/w
    proposals: <bigger changes not made, one line each>
    ```
    Every "leave it" Mattia says is a `new-decisions` row, kept even if the run stops early.
-7. **Review each branch independently** before it lands. Inside a Tracer: its review rules. Otherwise: `bash ~/.claude/skills/tracer/scripts/codex-quota.sh`; `ok` or `unknown` -> a Codex review via `delegate_task`; `low` or `blocked` -> Gemini Neon via `delegate_task`. Brief: the branch range, the part's skill, "no behaviour change, every removal proven". One fix round, then it is Mattia's call.
-8. **Land** each reviewed branch the project's normal way (merge to `main` only on Mattia's yes, or a PR). Merged: its SHA moves to the merge commit. Not merged yet: it goes to `Branch in attesa`.
+7. **Review each branch independently** before it lands. Inside a Tracer: its review rules. Otherwise: `bash ~/.claude/skills/tracer/scripts/codex-quota.sh`; `ok` or `unknown` -> a Codex review via `delegate_task`; `low` or `blocked` -> Gemini Neon via `delegate_task`. Brief: the branch range, the part's skill, "no behaviour change, every removal proven". One fix round, then it is Mattia's call. Then `leak-check.sh <repo> main..<branch>` on the final branch: clean before it lands.
+8. **Land** each reviewed branch the project's normal way (merge to `main` only on Mattia's yes, or a PR). Landed: after a whole-repo run its SHA moves to the `head` it audited; a folder or PR run leaves it (storico.md, SHA main). Not landed yet: `Branch in attesa` gets `<branch>@<reviewed sha>`.
 9. **Report:** one scorecard, a section per part (what changed with its proof, sizes before and after, decisions taken, open items, proposals), then the whole-repo check results. Under one screen; details in the branches.
 10. **Write the history** once (storico.md, Write).
 

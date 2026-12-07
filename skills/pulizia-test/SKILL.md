@@ -10,7 +10,7 @@ A test earns its place by failing when a behaviour users can observe breaks, and
 
 ## Input
 
-Run from `pulizia-codebase`, you receive the input block (repo, `part: test`, base, head, changed, decisions, open). Run alone (`/pulizia-test [path]`): derive it yourself. The base is the `test` row's SHA in the Traccia history document, or `full` when there is none or it is not an ancestor of `main`; ask Mattia only for what you cannot derive. A decision in the input that covers a test stays decided: skip that test unless its file's hash and the covered lines changed.
+Run from `pulizia-codebase`, you receive the input block (repo, `part: test`, base, head, changed, decisions, open). Run alone (`/pulizia-test [path]`): derive it yourself, following `~/.claude/skills/pulizia-codebase/storico.md`, Running one part alone. The base is the `test` row's SHA in the Traccia history document, or `full` when there is none or it is not an ancestor of `main`; ask Mattia only for what you cannot derive. A decision in the input that covers a test stays decided: skip that test unless its file's hash and the covered lines changed.
 
 ## Phases
 

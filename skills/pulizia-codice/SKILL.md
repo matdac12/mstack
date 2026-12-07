@@ -19,7 +19,7 @@ Default to subtraction: leave the design slightly simpler, behind the same or a 
 
 ## Input
 
-From `pulizia-codebase` you receive the input block (repo, `part: codice`, base, head, changed, decisions, open). Run alone (`/pulizia-codice [path]`): first confirm with Mattia, one question at a time, the repo, the scope (a branch or PR, a folder, or the whole repo), and that he wants fixes and not only a report; take the base from the `codice` row of the Traccia history document, or `full`. A decision in the input stays decided unless its file's hash and the covered lines changed.
+From `pulizia-codebase` you receive the input block (repo, `part: codice`, base, head, changed, decisions, open). Run alone (`/pulizia-codice [path]`): follow `~/.claude/skills/pulizia-codebase/storico.md`, Running one part alone; first confirm with Mattia, one question at a time, the repo, the scope (a branch or PR, a folder, or the whole repo), and that he wants fixes and not only a report; take the base from the `codice` row of the Traccia history document, or `full`. A decision in the input stays decided unless its file's hash and the covered lines changed.
 
 ## What this skill changes itself
 
@@ -54,7 +54,7 @@ Everything structural goes to `proposals`, one line each with the evidence: migr
 
 ## Dead code proof
 
-Remove a symbol only when a search of the whole tracked tree, strings included, finds no import, no dynamic dispatch (getattr, registries, routes, handlers by name), no script, eval, config or CI use, and no caller in another language reading it. Tests that only exercise it go with it. Unclean proof: remove nothing, add a `new-open` row with what you found. Planned-but-unused code is Mattia's call: ask, then record the answer as a decision.
+Remove a symbol only when a search of the whole tracked tree, strings included, finds no import, no dynamic dispatch (getattr, registries, routes, handlers by name), no script, eval, config or CI use, and no caller in another language reading it, and it is not part of a published interface (package exports, public endpoints, a CLI, a documented API). Tests that exercise only the removed symbol go with it; list each one in `changes` with the symbol it covered. A test that also covers live behaviour goes to `pulizia-test` instead. Unclean proof: remove nothing, add a `new-open` row with what you found. Planned-but-unused code is Mattia's call: ask, then record the answer as a decision.
 
 ## Comments
 

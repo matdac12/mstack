@@ -78,7 +78,7 @@ client_repo=0
 if [ ! -f "$main/tools.json" ] && [ ! -f "$(dirname "$main")/tools.json" ]; then
   client_repo=1
   printf 'tracker name\tTraccia\n'
-  for s in "/tracer" "sub-tracer" "subtracer" "mattpocock-skills" "superpowers:" "unslop" "grill-with-docs" "to-tickets" "to-spec" "close-the-day"; do
+  for s in "/tracer" "sub-tracer" "subtracer" "mattpocock-skills" "superpowers:" "unslop" "grill-with-docs" "to-tickets" "to-spec" "close-the-day" "pulizia-"; do
     allowed "$s" || printf 'client-repo rule (%s)\t%s\n' "$s" "$s"
   done
   printf 'client-repo regex (local/<branch>)\t(^|[^A-Za-z0-9_./-])local/[A-Za-z0-9]\n'

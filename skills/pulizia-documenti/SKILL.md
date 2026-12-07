@@ -13,7 +13,7 @@ Every byte an agent reads at startup costs context on every session. This skill 
 ## How it runs
 
 - **Under `pulizia-codebase`:** you receive the input block (repo, `part: documenti`, base, head, changed, decisions, open) and return the result block. The orchestrator writes the history.
-- **Alone:** take the base from the `documenti` row of the project's Traccia history document (`~/.claude/skills/pulizia-codebase/storico.md`), or `full` when there is none or it is not an ancestor of `main`; at the end write the history yourself per that file.
+- **Alone:** follow `~/.claude/skills/pulizia-codebase/storico.md`, Running one part alone (base from the `documenti` row, review and leak check before landing, history written at the end).
 - **In a Tracer session:** an epic, one tracker issue per phase. With 3+ issues, propose a sub-tracer (`~/.claude/skills/tracer/subtracer.md`).
 - **Approval gate:** phase 4 changes files. Show Mattia the classification table from phase 2 and wait for his yes, unless he already said to go ahead. Every "leave it" becomes a decision row.
 - **Decisions hold:** a decision in the input is not asked again unless its file's hash and the covered text changed.
