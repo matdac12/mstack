@@ -1,6 +1,9 @@
-# Blinded ablation (phase 5, optional)
+# Blinded ablation (only when Mattia asks for it)
 
-Measures whether the remaining text helps agents do real work. Run it only after Mattia says yes to its budget (about 9 runs per task plus judging); otherwise skip it and say so in the report. Everything here (harness, transcripts, raw scores, the pre-registration) stays in private notes, never in the repo.
+Measures whether the remaining text helps agents do real work. Run it only when Mattia asks for it and says yes to its budget (about 9 runs per task plus judging). Before starting:
+- If no prose survived the prune, or only short safety and policy guardrails did, stop and say so: there is nothing to measure.
+- If an earlier ablation already measured this text, run only a focused check whose result can change a decision.
+- Pilot one run per condition first. When every condition scores at the top of the rubric, the task is too easy to tell them apart: pick a harder task before scaling up. Everything here (harness, transcripts, raw scores, the pre-registration) stays in private notes, never in the repo.
 
 ## Setup
 

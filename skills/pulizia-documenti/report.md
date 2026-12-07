@@ -1,4 +1,6 @@
-# Report (phase 6)
+# Report (phase 5)
+
+Under `pulizia-codebase`, return the result block too (`branch`, `proof`, `changes`, `new-decisions`, `new-open`, `registro`, `proposals`); the scorecard becomes the docs section of the orchestrator's report.
 
 Send Mattia one scorecard. Keep it under one screen; the full classification table stays in private notes.
 
