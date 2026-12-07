@@ -1,0 +1,59 @@
+---
+name: pulizia-codebase
+description: "Periodic cleanup of a whole project for agents: docs, code and tests, each in its own small reviewed change, picking up where the last run ended and never re-asking past decisions. Invoke explicitly with /pulizia-codebase."
+user-invocable: true
+disable-model-invocation: true
+argument-hint: "[repo or scope]"
+---
+
+# Pulizia codebase
+
+Keeps a project clean, deterministic and cheap in tokens for the agents that maintain it. Each run picks up where the last one ended, trusts it, and never asks Mattia again what he already decided. The work is done by three parts, each a skill of its own, each landing as its own small change:
+
+| Part | Skill | Cleans |
+| --- | --- | --- |
+| documenti | `~/.claude/skills/pulizia-documenti/SKILL.md` | agent-facing text: instructions, docs, skills, memories |
+| codice | `~/.claude/skills/pulizia-codice/SKILL.md` | dead code, forward-only layers, comments, mistake classes turned into checks |
+| test | `~/.claude/skills/pulizia-test/SKILL.md` | tests that prove nothing, duplicates, misplaced and skipped tests |
+
+State between runs lives in one Traccia document per repo; its layout and read/write rules are in [storico.md](storico.md).
+
+## The run
+
+1. **Read the history** (storico.md, Read). No Traccia MCP: stop and say so. No document: this is the first run, every part `full`.
+2. **Set up, in one question** to Mattia with the answers pre-filled from the history: the repo, the scope (whole repo, a folder, or a branch or PR), which parts run (default all three), and that he wants fixes, not only a report. Wait for his answer.
+3. **Pending branches first.** For each part with a `Branch in attesa`: merged into `main` since? Move its SHA and clear it. Not merged? Ask Mattia whether to finish it, drop it, or leave it; that part starts from its old SHA.
+4. **Base per part:** the part's SHA if it is an ancestor of `main`, else `full` with the reason. `head` is current `main`. `changed` is `git diff --name-status <base>..<head>`, renames included.
+5. **Whole-repo checks, every run** (cheap, they catch rot outside the diff): broken links and paths in the active docs, docs no transcript opened (pulizia-documenti, inventory.md, Phase 1), and the leak check on `<oldest base>..<head>` plus the working tree. Their findings go into the documenti part's input.
+6. **Run the parts in order:** documenti, codice, test. For each, read its SKILL.md and follow it with this input block:
+   ```
+   repo: <path>   part: <documenti|codice|test>
+   base: <sha>|full   head: <sha>
+   changed: <paths changed base..head, or "all">
+   decisions: <Decisioni rows for this part>
+   open: <Aperti rows for this part>
+   ```
+   Each part shows its own approval table and waits for Mattia's yes, works on its own branch from `main`, and returns:
+   ```
+   branch: <name>|none   proof: <commands run, exit codes>
+   changes: <one line per unit on the branch>
+   new-decisions: <rows>   new-open: <rows>   registro: <rows>
+   proposals: <bigger changes not made, one line each>
+   ```
+   Every "leave it" Mattia says is a `new-decisions` row, kept even if the run stops early.
+7. **Review each branch independently** before it lands. Inside a Tracer: its review rules. Otherwise: `bash ~/.claude/skills/tracer/scripts/codex-quota.sh`; `ok` or `unknown` -> a Codex review via `delegate_task`; `low` or `blocked` -> Gemini Neon via `delegate_task`. Brief: the branch range, the part's skill, "no behaviour change, every removal proven". One fix round, then it is Mattia's call.
+8. **Land** each reviewed branch the project's normal way (merge to `main` only on Mattia's yes, or a PR). Merged: its SHA moves to the merge commit. Not merged yet: it goes to `Branch in attesa`.
+9. **Report:** one scorecard, a section per part (what changed with its proof, sizes before and after, decisions taken, open items, proposals), then the whole-repo check results. Under one screen; details in the branches.
+10. **Write the history** once (storico.md, Write).
+
+## In a Tracer session
+
+An epic with one issue per part that runs, each done by a worker on its own branch under the tracer's rules; the tracer asks Mattia the approval tables and writes the history at the end.
+
+## Rules
+
+- Product behaviour never changes. Every removal carries its proof.
+- Parts run one at a time; a part's branch never mixes in another part's changes.
+- Decisions hold until their file changes where they apply (storico.md).
+- Client repos: no skill name, history document name, tracker name or issue key in commits, code or docs.
+- Blinded ablation is not part of a run; it happens only when Mattia asks for it (pulizia-documenti, ablation.md).
