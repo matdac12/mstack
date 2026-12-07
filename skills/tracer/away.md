@@ -28,5 +28,5 @@ At each launch, note an expected report time in the work map.
    - **Idle, last message has the report fields:** treat it as its report and record it.
    - **Idle without a report:** read its last messages. Ends on a question only Mattia can answer: park it on the issue (`assignee: "you"`). Otherwise check `includeSubagents`; if nothing runs, ask once for the report via `t3_thread_send` (`mode: "auto"`).
    - **Waiting on a request** (`t3_pending_request {"action":"list"}`): park it and continue independent work. That list omits permission prompts: a running worker with no new activity for 30 min gets its `activity` view checked.
-   - **Dead or failed:** `rare-cases.md`, Failed or dead workers.
+   - **Dead or failed:** `rare-cases.md`, Failed or dead workers. Review threads count too: one failed on a Codex usage limit is relaunched on Gemini at once (`merge.md`, Reviewer).
 2. Update the work map and end the turn **without a message** when nothing changed. Surface only recoveries, blockers and milestones.
