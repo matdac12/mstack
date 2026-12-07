@@ -26,14 +26,14 @@ From `pulizia-codebase` you receive the input block (repo, `part: codice`, base,
 It **applies** only small, proven fixes:
 - dead code, with proof that nothing uses it (below);
 - wrappers with one caller, adapters with no second implementation, pass-through methods: inline them;
-- narration comments, dead comments, comment workarounds for a path you delete;
+- comments outside the keep list in [comments.md](comments.md), as one comment-only commit;
 - a small lint or CI check whose error names what to use instead, for a mistake class: a rule in the project's existing linter, or one short script wired into the test suite or CI. A new tool or a check that needs its own framework is a proposal.
 
 Everything structural goes to `proposals`, one line each with the evidence: migrations of callers, branded or new types, parsing at a boundary, state machines, redesigns, splitting modules. Each becomes separate work only on Mattia's yes.
 
 ## The pass
 
-1. **Find the mistake classes.** Read commits, reverts and review comments since the base (`full`: the last three months), agent instruction files, and comments that explain workarounds. Group the mistakes into classes; a class counts once it happened twice, or when an existing rule is broken because nothing enforces it. Then inspect the changed files (`full`: the scope) for weeds of the same classes, using the catalog in [weeds.md](weeds.md). Taste-only differences are not weeds.
+1. **Find the mistake classes.** Read commits, reverts and review comments since the base (`full`: the last three months), agent instruction files, and comments that explain workarounds. Group the mistakes into classes; a class counts once it happened twice, or when an existing rule is broken because nothing enforces it. Then inspect the changed files (`full`: the scope) for weeds of the same classes, using the catalog in [weeds.md](weeds.md), and run the comment pass in [comments.md](comments.md). Taste-only differences are not weeds.
 2. **Pick the fix level for each class**, top first; stop at the highest level that prevents the mistake:
 
    | Level | Fix | Here |
@@ -58,7 +58,7 @@ Remove a symbol only when a search of the whole tracked tree, strings included, 
 
 ## Comments
 
-Keep a comment that states a contract or a live constraint (the why the code cannot say). Cut narration and comments that restate the code. A "do not remove" or "talk to X" comment stays only when it guards something you cannot change; otherwise offer the cheapest check that replaces it, as a table row. Correctness or safety lint suppressions are weeds: encode or remove, never keep as documentation.
+Every comment in scope is judged one by one with [comments.md](comments.md): a short keep list, everything else goes, and a surprise in our own code becomes a `MUST KILL` proposal instead of a comment.
 
 ## Report
 
