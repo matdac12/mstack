@@ -112,6 +112,32 @@ check test ! -e "$tmp/pnpm/node_modules/from-main"
 check bash "$scripts/seed-worktree.sh" "$tmp/pnpm"
 check grep -q '^node_modules: kept the existing one' "$note"
 rm -f "$tmp/bin/pnpm"
+# seed-worktree.sh: copied dependencies (npm) are kept by a second run too, and
+# a failure keeps its reason in the note.
+git init -q -b main "$tmp/npm-repo"
+printf '{}\n' > "$tmp/npm-repo/package-lock.json"
+printf 'node_modules/\n' > "$tmp/npm-repo/.gitignore"
+git -C "$tmp/npm-repo" add .
+git -C "$tmp/npm-repo" commit -q -m npm
+mkdir -p "$tmp/npm-repo/node_modules/from-main"
+printf '#!/bin/sh\nexit 0\n' > "$tmp/bin/npm"
+chmod +x "$tmp/bin/npm"
+git -C "$tmp/npm-repo" worktree add -q "$tmp/npm" -b seed-npm
+check bash "$scripts/seed-worktree.sh" "$tmp/npm"
+note=$(git -C "$tmp/npm" rev-parse --path-format=absolute --git-dir)/tracer-seed
+check grep -q '^node_modules: copied from the main checkout' "$note"
+check bash "$scripts/seed-worktree.sh" "$tmp/npm"
+check grep -q '^node_modules: kept the existing one' "$note"
+check grep -q '^seed done' "$note"
+check test ! -e "$tmp/npm/.node_modules.seeding"
+printf '.env\n' >> "$tmp/npm-repo/.gitignore"
+printf 'A=1\n' > "$tmp/npm-repo/.env"
+printf '#!/bin/sh\nexit 1\n' > "$tmp/bin/cp"
+chmod +x "$tmp/bin/cp"
+check reject bash "$scripts/seed-worktree.sh" "$tmp/npm"
+rm -f "$tmp/bin/cp" "$tmp/bin/npm"
+check grep -q '^seed failed: could not copy .env' "$note"
+check reject grep -q '^seed failed: exit' "$note"
 # preflight-snapshot.sh: repo info, config, cached ids, worktrees
 mkdir -p "$HOME/.t3/private/repo"
 printf '{"projectId":"proj-123"}\n' > "$HOME/.t3/private/repo/ids.json"

@@ -43,7 +43,8 @@ fail() {
   echo "seed failed: $*" >&2
   if [ -n "$note_tmp" ]; then
     echo "seed failed: $*; install per env-rules.md, Dependencies" >> "$note_tmp"
-    mv -f "$note_tmp" "$note" 2>/dev/null || true
+    # Published: finish() must not replace the reason with the bare exit code.
+    mv -f "$note_tmp" "$note" 2>/dev/null && note_tmp=""
   fi
   exit 1
 }
@@ -134,6 +135,7 @@ seed_dir() {
     done_dirs="$done_dirs$dir "
     if [ -e "$wdir/$dir" ]; then
       say "${pfx}${dir}: kept the existing one"
+      continue
     elif [ "$mode" = install ]; then
       if ! command -v "${cmd%% *}" >/dev/null 2>&1; then
         say "${pfx}${dir}: left to the worker (${cmd%% *} not found)"
