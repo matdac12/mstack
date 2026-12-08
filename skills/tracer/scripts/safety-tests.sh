@@ -24,7 +24,17 @@ for message in 'Merge local/private-helper' 'Merge TEST-12' 'Merge Traccia'; do
  check reject bash "$scripts/land.sh" merge "$repo" feature "$sha" "$tmp/message"
 done
 printf 'Merge feature\n' > "$tmp/message"
-check bash "$scripts/land.sh" merge "$repo" feature "$sha" "$tmp/message"
+land() { bash "$scripts/land.sh" "$@" > "$tmp/output" 2>&1; }
+check land merge "$repo" feature "$sha" "$tmp/message"
+check grep -q "^tree-match: yes (a check on ${sha:0:12} with a clean tree is reusable)" "$tmp/output"
+# land.sh: a branch merged after main moved has a different tree.
+git -C "$repo" switch -q -c diverged
+printf 'branch\n' > "$repo/branch.txt"; git -C "$repo" add branch.txt; git -C "$repo" commit -q -m 'branch file'
+diverged=$(git -C "$repo" rev-parse HEAD)
+git -C "$repo" switch -q main
+printf 'main\n' > "$repo/main.txt"; git -C "$repo" add main.txt; git -C "$repo" commit -q -m 'main file'
+check land merge "$repo" diverged "$diverged" "$tmp/message"
+check grep -q '^tree-match: no (run the checks on the merged tree)' "$tmp/output"
 git -C "$repo" config --unset tracer.projectKeys
 check reject bash "$scripts/leak-check.sh" "$repo" main..feature
 git -C "$repo" config tracer.projectKeys TEST
@@ -138,6 +148,34 @@ check reject bash "$scripts/seed-worktree.sh" "$tmp/npm"
 rm -f "$tmp/bin/cp" "$tmp/bin/npm"
 check grep -q '^seed failed: could not copy .env' "$note"
 check reject grep -q '^seed failed: exit' "$note"
+# seed-worktree.sh: .python-version + requirements-dev.txt get a .venv from uv
+# (Linux and macOS only: a uname stub stands in for Linux on Windows).
+git init -q -b main "$tmp/py-repo"
+printf '3.13.4\n' > "$tmp/py-repo/.python-version"
+printf 'pytest\n' > "$tmp/py-repo/requirements-dev.txt"
+printf 'requests\n' > "$tmp/py-repo/requirements.txt"
+printf '.venv/\n' > "$tmp/py-repo/.gitignore"
+git -C "$tmp/py-repo" add .
+git -C "$tmp/py-repo" commit -q -m py
+mkdir -p "$tmp/linux"
+printf '#!/bin/sh\necho Linux\n' > "$tmp/linux/uname"
+printf '#!/bin/sh\necho "$*" >> "%s"\n[ "$1" = venv ] && mkdir -p .venv/bin && : > .venv/bin/python\nexit ${UV_STUB_EXIT:-0}\n' "$tmp/uv.log" > "$tmp/linux/uv"
+chmod +x "$tmp/linux/uname" "$tmp/linux/uv"
+git -C "$tmp/py-repo" worktree add -q "$tmp/py" -b seed-py
+check env PATH="$tmp/linux:$PATH" bash "$scripts/seed-worktree.sh" "$tmp/py"
+note=$(git -C "$tmp/py" rev-parse --path-format=absolute --git-dir)/tracer-seed
+check grep -q '^\.venv: installed (uv venv --python 3.13.4; uv pip install -r requirements-dev.txt)' "$note"
+check grep -qx 'venv -q --python 3.13.4 .venv' "$tmp/uv.log"
+check grep -qx 'pip install -q --python .venv/bin/python -r requirements-dev.txt' "$tmp/uv.log"
+check env PATH="$tmp/linux:$PATH" bash "$scripts/seed-worktree.sh" "$tmp/py"
+check grep -q '^\.venv: kept the existing one' "$note"
+# A failing uv never fails the seed and leaves no half-made .venv.
+git -C "$tmp/py" rm -q requirements-dev.txt
+rm -rf "$tmp/py/.venv"
+check env PATH="$tmp/linux:$PATH" UV_STUB_EXIT=1 bash "$scripts/seed-worktree.sh" "$tmp/py"
+check grep -q '^\.venv: left to the worker (uv failed for requirements.txt' "$note"
+check grep -q '^seed done' "$note"
+check test ! -e "$tmp/py/.venv"
 # preflight-snapshot.sh: repo info, config, cached ids, worktrees
 mkdir -p "$HOME/.t3/private/repo"
 printf '{"projectId":"proj-123"}\n' > "$HOME/.t3/private/repo/ids.json"
