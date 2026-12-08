@@ -1,9 +1,9 @@
 ---
 name: pulizia-codebase
-description: "Periodic cleanup of a whole project for agents: docs, code and tests, each in its own small reviewed change, picking up where the last run ended and never re-asking past decisions. Invoke explicitly with /pulizia-codebase."
+description: "Periodic cleanup of a whole project for agents: docs, code and tests, each in its own small reviewed change, picking up where the last run ended and never re-asking past decisions; plus a report-only setup audit. Invoke explicitly with /pulizia-codebase."
 user-invocable: true
 disable-model-invocation: true
-argument-hint: "[repo or scope]"
+argument-hint: "[repo or scope] | audit [repo]"
 ---
 
 # Pulizia codebase
@@ -18,9 +18,11 @@ Keeps a project clean, deterministic and cheap in tokens for the agents that mai
 
 State between runs lives in one Traccia document per repo; its layout and read/write rules are in [storico.md](storico.md).
 
+**Setup audit:** a report on what the project could enforce so agents make fewer mistakes (types, lint, tests, gates, past failures). It changes no code. Run it with `/pulizia-codebase audit`, or offer it on a project's first run; follow [audit.md](audit.md).
+
 ## The run
 
-1. **Read the history** (storico.md, Read). No Traccia MCP: stop and say so. No document: this is the first run, every part `full`.
+1. **Read the history** (storico.md, Read). No Traccia MCP: stop and say so. No document: this is the first run, every part `full`; in step 2's question, also offer the setup audit first.
 2. **Set up, in one question** to Mattia with the answers pre-filled from the history: the repo, the scope (whole repo, a folder, or a branch or PR), which parts run (default all three), and that he wants fixes, not only a report. Wait for his answer.
 3. **Pending branches first.** For each part with a `Branch in attesa`: merged into `main` since? Move its SHA and clear it. Not landed (storico.md, Pending branch)? Ask Mattia whether to finish it, drop it, or leave it. Left: that part is skipped this run. Dropped: delete the pending entry; the part starts from its old SHA.
 4. **Base per part:** the part's SHA if it is an ancestor of `main`, else `full` with the reason. `head` is current `main` at this step (the audited revision), or the PR's head commit when the scope is a PR. `changed` is `git diff --name-status <base>..<head>`, renames included, limited to the agreed scope.

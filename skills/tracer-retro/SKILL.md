@@ -53,12 +53,16 @@ Report concrete measured numbers — never hand-wavy adjectives:
 4. **Rule Drift & Friction Patterns**
    - Compare recent handoff `Gotchas` / `Standing state` against `skills/tracer/*.md` and `~/.t3/machines.md` (flag any practice that drifted ahead of the docs, stale notes, or expiring linked-machine links).
    - Note recurring manual interruptions (e.g., blocked cleanups, permission prompts, repeated review comments that deserve a lint rule/test instead of prompt prose).
+5. **Recurring Mistakes & Project Setup**
+   - Per active project: mistake classes seen twice or more in the window (the same act-now finding, reverts, fix commits on the same area), with evidence (thread links, SHAs).
+   - For each class, read the project's `pulizia-storico-<repo>.md` (`Ultimo audit` row, `Aperti`): the fix is a check through `pulizia-codice` when one small check stops it, else a setup audit (`pulizia-codebase/audit.md`) when the project has none or the class is newer than its last audit.
+   - Read `pulizia-audit-note.md` in the Traccia project `MSTACK`: each row seen in two or more projects and still open is a proposed change to `audit.md`.
 
 ## 3. Present & propose
 
 - If T3's `html_preview` + `html_render` tools are available and the window has enough sessions for trends/comparisons (4+ sessions), render a clean 1-page visual scorecard chart (lifespan/items per session, model breakdown, Turn-1 floor breakdown) alongside a concise markdown summary. Otherwise present clean markdown tables.
 - Group recommendations into:
   - **Quick wins (skills/scripts in `mstack`)**
-  - **Project-level hygiene proposals** (for Mattia to approve or defer to `close-the-day`)
+  - **Project-level hygiene proposals** (for Mattia to approve, or defer to `close-the-day` or a `pulizia-codebase` run or audit)
   - **Experiments / workflow ideas**
 - End with **2–4 crisp preference questions** before touching any file, and wait for Mattia's green light.
