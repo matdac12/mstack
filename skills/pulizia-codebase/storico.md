@@ -14,6 +14,11 @@ One Traccia document per repo, in that repo's Traccia project: `pulizia-storico-
 | codice | <sha or -> | <YYYY-MM-DD> | <branch or -> |
 | test | <sha or -> | <YYYY-MM-DD> | <branch or -> |
 
+## Ultimo audit
+| Data | HEAD | Report |
+| --- | --- | --- |
+| <YYYY-MM-DD or -> | <sha or -> | <pulizia-audit-<repo>-<date>.md or -> |
+
 ## Decisioni
 | Data | Parte | File | Decisione | Perché | Hash file |
 | --- | --- | --- | --- | --- | --- |
@@ -29,6 +34,7 @@ One Traccia document per repo, in that repo's Traccia project: `pulizia-storico-
 
 ## Rules
 
+- **Ultimo audit** has one row, replaced by each setup audit (`audit.md`); the report itself is its own document in the same project. A history document that does not exist yet is created with this layout and only that row filled.
 - **SHA main** is the commit a part's last whole-repo run audited (its `head`). It moves to that `head` only after the part's branch landed in `main`, and only after a run whose scope was the whole repo; a run scoped to a folder or a PR never moves it. Until the branch lands, **Branch in attesa** holds `<branch>@<reviewed sha>` and the SHA stays.
 - **Pending branch:** landed when `git merge-base --is-ancestor <reviewed sha> main` succeeds, or, after a squash, when the PR shows merged or Mattia confirms it. A part whose branch stays pending is skipped in later runs until it lands or is dropped.
 - **Base for the next run:** the part's SHA, if `git merge-base --is-ancestor <sha> main` succeeds. Otherwise (squash, rebase, a different repo) the part runs `full` and the report says why. No row or `-`: `full`.
