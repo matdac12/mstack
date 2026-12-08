@@ -6,7 +6,8 @@
 #     the linked machine into refs/remotes/<label>/<branch>; checks it is the
 #     reviewed commit; runs leak-check.sh on <default>..<branch>; merges --no-ff
 #     with the message file. On conflicts it aborts the merge. A fetched ref is
-#     deleted once merged.
+#     deleted once merged. tree-match says whether the merged tree equals the
+#     branch tip's.
 #   land.sh sync <repo-root> <ssh> <remote-root> [<branch>]
 #     Pushes <branch> (default: the default branch) to local/<branch> there
 #     (never forced).
@@ -18,7 +19,7 @@
 set -u
 
 stop() { echo "stopped: $*"; exit 1; }
-usage() { sed -n '2,17p' "$0"; exit 2; }
+usage() { sed -n '2,18p' "$0"; exit 2; }
 
 cmd=${1:-}; repo=${2:-}
 [ -n "$cmd" ] && [ -n "$repo" ] || usage
@@ -53,6 +54,11 @@ merge)
     stop "conflicts merging $branch; main is back at ${before:0:12}. Resolve them in the worker's worktree (merge.md, step 3)"
   fi
   echo "merged $branch (${want:0:12}) into $default: ${before:0:12} -> $(git -C "$repo" rev-parse --short=12 HEAD)"
+  if [ "$(git -C "$repo" rev-parse HEAD^{tree})" = "$(git -C "$repo" rev-parse "$want^{tree}")" ]; then
+    echo "tree-match: yes (a check on ${want:0:12} with a clean tree is reusable)"
+  else
+    echo "tree-match: no (run the checks on the merged tree)"
+  fi
   echo "now verify; red means: git revert -m 1 --no-edit HEAD"
   if [ "$ref" != "$branch" ]; then
     if git -C "$repo" update-ref -d "$ref" "$want"; then

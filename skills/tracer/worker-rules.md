@@ -53,7 +53,7 @@ REPORT <ISSUE-ID>
 - Status: done | done, checks unrunnable (why) | blocked (why)
 - Branch: <branch> @ <commit SHA>; worktree clean: yes | no
 - Changed: <what, in a few lines; docs touched; skill used>
-- Checks: <command> → <exit code>, where it ran (Windows | Linux); failures named. Red first: <test> failed with <message> before the change | why not
+- Checks: <command> → <exit code>, where it ran (Windows | Linux); tree <hash> when the project's check prints one; failures named. Red first: <test> failed with <message> before the change | why not
 - Reviews: <skill or model, SHA> → <n fixed, n skipped with why>
 - Left behind: <untracked files to keep (.env and similar), containers, databases, servers with PID | none>
 - For Mattia: <hand-check steps, decisions, parked steps | none> (hand-check guides: each behavior, result, serving version, remaining check)
