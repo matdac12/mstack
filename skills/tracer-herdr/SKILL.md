@@ -69,6 +69,6 @@ After a compaction or a resumed session, re-read this file, workers.md, tracer's
 
 ## Opening move and work map
 
-After preflight, read `~/.t3/handoffs/<repo name>/close-of-day.md` if it exists. Then `git fetch origin`, the open and in-progress issues, `hc ls`, `git status`, `git worktree list`, unmerged branches and unpushed commits (`git log --oneline origin/<defaultBranch>..<defaultBranch>`). Show Mattia a short picture plus what looks next, and ask what he wants (or start the loop with the goal he gave). Never invent work. The "Always true" rules of tracer's Work map hold (git beats the tracker; unpushed commits stay a standing line; another orchestrator's terminals are theirs).
+After preflight, read `~/.t3/handoffs/<repo name>/close-of-day.md` if it exists. Then `git fetch origin`, the open and in-progress issues, `hc ls`, `git status`, `git worktree list`, unmerged branches and unpushed commits (`git log --oneline origin/<defaultBranch>..<defaultBranch>`). Show Mattia a short picture plus what looks next, and ask what he wants (or start the loop with the goal he gave). Never invent work. The "Always true" rules of tracer's Work map hold.
 
 **Work map**, whenever he returns or asks for status, one line per task: issue, what it is for, kind, model, blocked by, files owned, terminal (address and name), state from `hc get` (working / idle / done / blocked / error / finished), and whether it has reported. `hc ls` lists every live terminal on the machine, Mattia's own included: yours are the ones whose `parent` is your address.

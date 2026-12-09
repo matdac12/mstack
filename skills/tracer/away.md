@@ -26,9 +26,10 @@ At each launch, note an expected report time in the work map.
 
 ### Each heartbeat run
 
-Find workers that stopped without reporting or wait on Mattia. Get each moving or park it on its issue (`assignee: "you"`) and carry on with independent work. Update the work map; if nothing changed, end the turn without a message. Surface only recoveries, blockers and milestones.
+Find workers that stopped without reporting or wait on Mattia. Get each moving or park it on its issue (`assignee: "you"`) and carry on with independent work. Update the work map; message only for recoveries, blockers and milestones.
 
-What you cannot guess:
+How to tell:
+- A worker running within 2× its estimate needs nothing.
 - One `t3_thread_list` (`settled:false`, `titleContains` for this project's issue keys, `limit: 10`) shows who runs and who is idle; read a worker's last messages with `runLimit: 1`, `limit: 2`.
 - A worker running past 2× its estimate and quiet may still be moving: `git -C <worktree> log -1 --format=%cr` and `git -C <worktree> status --porcelain` tell (over SSH on the Linux machine). Still quiet: the stuck rule (`merge.md`, Stuck rule).
 - An idle worker whose last message has the report fields has reported: record it. Idle without a report, not ending on a question for Mattia, and with no subagent running (`includeSubagents`): ask once for the report (`t3_thread_send`, `mode: "auto"`).

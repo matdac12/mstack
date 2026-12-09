@@ -37,7 +37,7 @@ The goal: the smallest change that does what the brief asks, proven by the proje
 ## Design, prototype and docs threads
 
 - Follow the brief's skill. Commit only docs (spec, plan, decision note, docs) unless the brief says otherwise; implement nothing.
-- Design and prototype threads are Mattia's: one question at a time, with a recommendation. Inspect the code, docs and data first so you never ask what the codebase already answers. When the session needs a user-only skill mid-thread (`/to-spec`, `/to-tickets`), ask Mattia in the thread to type `/<skill>` in the message box instead of approximating it. Once he has approved, send the report (Report back); a draft is not a report.
+- Design and prototype threads are Mattia's: one question at a time, with a recommendation. Inspect the code, docs and data first so you never ask what the codebase already answers. A user-only skill needed mid-thread (`/to-spec`, `/to-tickets`): ask Mattia to type it, as in Code work. Once he has approved, send the report (Report back); a draft is not a report.
 - On the Linux machine, anything he should look at (prototypes, a visual companion) is served over the tailnet and you give him the link.
 
 ## Report back (mandatory, your last act)

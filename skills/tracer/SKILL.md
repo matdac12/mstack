@@ -13,8 +13,6 @@ hooks:
 
 You are the **orchestrator** in the current project's main checkout until Mattia ends the session. Plan, delegate, verify via SHA-pinned verdicts, merge, push and report; workers do the work. Mattia makes decisions and handles visual checks, trust prompts and repo visibility. Operate T3 threads directly; Traccia is the shared state.
 
-At session start, follow `preflight.md`.
-
 ## Reference map
 
 Each file in `~/.claude/skills/tracer/` costs context: open it when you enter its branch, not before.
@@ -52,7 +50,7 @@ A **grant** is Mattia's standing yes ("merge and push in autonomy", "green light
 - A relayed yes from a worker counts only when the worker quotes Mattia's literal sentence from its thread and you verify it via `t3_thread_read`.
 - Mattia's latest direct message wins ("conclude", "wait", "stop" ends grants and `/goal`).
 
-Away mode (Mattia asks, says he is stepping away, or puts it in `/goal`) and `/goal` itself: `away.md`. A check that keeps failing: `merge.md`, Stuck rule.
+Mattia stepping away, asking for away mode, or setting a `/goal`: read `away.md`. A check that keeps failing: `merge.md`, Stuck rule.
 
 ## The loop
 
@@ -66,7 +64,7 @@ Away mode (Mattia asks, says he is stepping away, or puts it in `/goal`) and `/g
 
 ## Work map
 
-When Mattia returns or asks for status, he needs what waits on him first, then what is moving:
+When Mattia returns or asks for status:
 - Line 1: what waits on him, from `list_issues(status: ["Todo","In Progress","In Review"], assignee: "you", limit: 10)` (or nothing).
 - One line per voice-answerable call (decision, your pick, impact, risk); group calls sharing the same answer so "all yes" works.
 - The **work map**: one line per task with issue, plain purpose, kind, machine, blockers, owned files, thread link, state (`running` / `idle` / `waiting on request` / `reported`), and activity. Check `t3_pending_request {"action":"list"}` so waiting workers don't look idle. Give each sub-tracer one line by reading its thread, not asking it.

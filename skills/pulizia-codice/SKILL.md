@@ -63,6 +63,5 @@ Per class: evidence, the level you picked and why a higher one did not work, the
 ## Rules
 
 - Stay inside the agreed fence: land the smallest in-scope fix, report the rest.
-- Nothing ships on an unproven safety fact or an invented caller or API.
-- An abstraction earns its place by removing branches or invalid states; boring code that is clear, local and unlikely to grow stays.
+- Boring code that is clear, local and unlikely to grow stays.
 - Never write a skill name, tracker name or issue key into a client repo.

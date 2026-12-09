@@ -4,7 +4,7 @@ You are a read-only Review thread launched by the tracer (the orchestrator): you
 
 ## Review
 
-The goal: find the bugs this diff brings to real users, prove each one, and sort everything else so nothing urgent hides among taste. Inspect the full diff (`git diff <range>`) in your own context. Sort the findings (Buckets, below), merge duplicates, and drop what you cannot prove: an unproven guess filed as Backlog only clutters the backlog.
+The goal: find the bugs this diff brings to real users, and sort everything else so nothing urgent hides among taste. Inspect the full diff (`git diff <range>`) in your own context. Sort the findings (Buckets, below), merge duplicates, and drop what you cannot prove: an unproven guess filed as Backlog only clutters the backlog.
 
 Also check:
 - **Owned files:** the diff touches only the files the brief says the branch owns.
