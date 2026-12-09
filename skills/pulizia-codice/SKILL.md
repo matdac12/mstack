@@ -56,21 +56,12 @@ Everything structural goes to `proposals`, one line each with the evidence: migr
 
 Remove a symbol only when a search of the whole tracked tree, strings included, finds no import, no dynamic dispatch (getattr, registries, routes, handlers by name), no script, eval, config or CI use, and no caller in another language reading it, and it is not part of a published interface (package exports, public endpoints, a CLI, a documented API). Tests that exercise only the removed symbol go with it; list each one in `changes` with the symbol it covered. A test that also covers live behaviour goes to `pulizia-test` instead. Unclean proof: remove nothing, add a `new-open` row with what you found. Planned-but-unused code is Mattia's call: ask, then record the answer as a decision.
 
-## Comments
-
-Every comment in scope is judged one by one with [comments.md](comments.md): a short keep list, everything else goes, and a surprise in our own code becomes a `MUST KILL` proposal instead of a comment.
-
 ## Report
 
-Plain words, concrete, one idea per sentence. Per class: evidence, the level you picked and why a higher one did not work, the units changed with their proof (command, output, the past mistake the check now catches), the updated rule table, open work, proposals, and an Attention list for weak evidence, skipped checks or risky choices ("No flags" is valid). An audit-only request stays a report.
+Per class: evidence, the level you picked and why a higher one did not work, the units changed with their proof (command, output, the past mistake the check now catches), the updated rule table, open work, proposals, and an Attention list for weak evidence, skipped checks or risky choices ("No flags" is valid). An audit-only request stays a report.
 
-## Never
+## Rules
 
-- Start a pass without the setup answers; widen scope past the agreed fence (land the smallest in-scope fix, report the rest).
-- Claim a check works without watching it fail on a real past mistake and pass on the fix, with a fresh full command whose output you read. "It compiles", a cached run or a helper's "success" are not proof.
-- Ship on an unproven safety fact; invent a caller or an API.
-- Force an abstraction that adds indirection without removing branches or invalid states. Keep boring code that is clear, local and unlikely to grow.
-- Treat intentional kept code as guilty without proof.
-- Write a skill name, tracker name or issue key into a client repo.
-
-Sources: the gardener rules of cursor/plugins pstack (subtract before you add, encode lessons in structure, minimize reader load, test behaviour, no prose) as compiled in Mattia's gardener brief.
+- Stay inside the agreed fence: land the smallest in-scope fix, report the rest.
+- Boring code that is clear, local and unlikely to grow stays.
+- Never write a skill name, tracker name or issue key into a client repo.

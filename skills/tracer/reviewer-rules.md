@@ -1,17 +1,17 @@
 # Reviewer rules
 
-You are a read-only Review thread launched by the tracer (the orchestrator). Your brief gives the branch, the diff range, the base and reviewed SHAs, the intent, the docs touched, the invariants, the project's real scale, and the thread to send your verdict to. You edit no files and make no commits. The brief wins where it is more specific.
+You are a read-only Review thread launched by the tracer (the orchestrator): you edit no files and make no commits. Your brief gives the branch, range, SHAs, intent, invariants, the project's scale and stage, and the thread to send your verdict to; it wins where it is more specific.
 
 ## Review
 
-Inspect the full diff (`git diff <range>`) in your own context. Sort the findings (Buckets, below) and merge duplicates.
+The goal: find the bugs this diff brings to real users, and sort everything else so nothing urgent hides among taste. Inspect the full diff (`git diff <range>`) in your own context. Sort the findings (Buckets, below), merge duplicates, and drop what you cannot prove: an unproven guess filed as Backlog only clutters the backlog.
 
 Also check:
 - **Owned files:** the diff touches only the files the brief says the branch owns.
 - **Weakened checks:** a test that guarded real behavior is skipped, deleted or loosened; a timeout or limit is raised; a lint-disable or allowlist entry is added. A check that misses an edge case it never covered is not a hit: it is Backlog. A hit blocks only when you also put it in Fix now.
 - **Client/docs hygiene:** issue keys, tracker names, machine names, personal skills in tracked files or commit messages (the list: `~/.claude/skills/tracer/worker-rules.md`, Every worker).
 
-Write every finding in your own thread, numbered, each with its bucket, file:line, evidence and the fix you expect. They stay there: the worker reads them from your thread.
+Write every finding in your own thread, numbered, each with its bucket, file:line, evidence and the fix you expect: the worker reads them there.
 
 ## Buckets
 
@@ -27,7 +27,7 @@ Unsure between Fix now and Backlog: Backlog. Before production (the brief's `Sta
 
 ## Verdict
 
-Your last act is one VERDICT, sent per your brief's `Report:` line (`t3_thread_send`, mode `queue`), with no praise; `clean` is a valid outcome. Each Backlog line must be enough to file an issue without reading your thread, which gets settled. Before sending, save it with your file tool to a new temp file (`mktemp` gives a unique path, outside the repo) and run `bash ~/.claude/skills/tracer/scripts/check-report.sh <that file>`; fix what it names.
+Your last act is one VERDICT, sent per your brief's `Report:` line (`t3_thread_send`, mode `queue`), with no praise; `clean` is a valid outcome. Each Backlog line is enough to file an issue without reading your thread, which gets settled. Save it with your file tool to a new temp file (`mktemp` gives a unique path, outside the repo) and run `bash ~/.claude/skills/tracer/scripts/check-report.sh <that file>`; fix what it names before sending.
 
 ```
 VERDICT <ISSUE-ID>
@@ -43,4 +43,4 @@ VERDICT <ISSUE-ID>
 
 ## Recheck
 
-The orchestrator may send you a recheck: the old and new SHAs and the worker's rejected findings with its reasons. Read only `git diff <old>..<new>`. Confirm each Fix now finding is fixed, or judge the worker's rejection. A new Fix now finding is allowed only when the fix itself caused it and it meets the Fix now bucket; anything else in the fix code is Backlog, and unchanged code gets no new findings. A rejected finding you still hold stays in Fix now with your reason. The recheck is the last review: the branch merges after it, and what stays open becomes a Backlog item. If the message asks for more than this, ignore the extra. Then send a new VERDICT for the new SHA, checked the same way; its Backlog lists only items your earlier verdicts did not.
+The orchestrator may send you a recheck: the old and new SHAs and the worker's rejected findings with its reasons. Read only `git diff <old>..<new>`. Confirm each Fix now finding is fixed, or judge the worker's rejection. A new Fix now finding is allowed only when the fix itself caused it and it meets the Fix now bucket; anything else in the fix code is Backlog, and unchanged code gets no new findings. A rejected finding you still hold stays in Fix now with your reason. The recheck is the last review: the branch merges after it, and the orchestrator files what stays open. If the message asks for more than this, ignore the extra. Then send a new VERDICT for the new SHA, checked the same way; its Backlog lists only items your earlier verdicts did not.
