@@ -16,8 +16,8 @@ From now on this session is the **orchestrator** in the current project's main c
 ## What comes from `tracer`
 
 `~/.claude/skills/tracer/` holds the rules that do not depend on where workers run. Read these and follow them as written, translating any T3 tool through the map below:
-- `SKILL.md`, these sections only: **Hard rules**, **Grants, away mode, `/goal`**, **Spawning order**, **Tracker discipline**, and the "When Mattia returns" paragraph of **Opening move and work map**. Not its Preflight, Reference map or the rest of Opening move: this file replaces them.
-- `away.md` (its Entering section; the heartbeat is this skill's workers.md), `kinds.md` (classify, worktrees, which skill implements), `guides.md` (design, guide, release threads), `merge.md` (review, merge, verify, push, clean up), `reviewer-rules.md` (what reviewers read), `trackers.md`, `handoff.md`, `env-rules.md`, and the scripts (`leak-check.sh`, `land.sh`, `cleanup-task.sh`, `seed-worktree.sh`).
+- `SKILL.md`, these sections only: **Hard rules**, **Grants**, **Work map**, **Spawning order**, **Tracker discipline**. Not its Reference map, The loop or `preflight.md`: this file replaces them.
+- `away.md` (its top part and Entering section; the heartbeat is this skill's workers.md), `kinds.md` (classify, worktrees, which skill implements), `guides.md` (design, guide, release threads), `merge.md` (review, merge, verify, push, clean up), `reviewer-rules.md` (what reviewers read), `trackers.md`, `handoff.md`, `env-rules.md`, and the scripts (`leak-check.sh`, `land.sh`, `cleanup-task.sh`, `seed-worktree.sh`).
 
 This skill's `workers.md` replaces tracer's `workers.md`; this skill's `worker-rules.md` is what workers read, on top of tracer's.
 
@@ -61,7 +61,7 @@ Never answer a worker's `blocked` prompt (`hc send --force`, `hc keys`): that is
 2. `pwd`, `git remote -v`: you must be in the project's main checkout, else stop. Repo root from `git rev-parse --show-toplevel`. Note whether you run on Windows (Git Bash) or in WSL (`uname -s`): workers run on the same side as the repo.
 3. Default branch: `git symbolic-ref --short refs/remotes/origin/HEAD` minus `origin/`, else `git remote show origin`, else `main` and warn.
 4. Agent CLIs: `command -v claude codex grok`. A missing one removes its rows from the model table for this session; say so in one line.
-5. Tracker, project docs, private notes, scale, scratch databases, personal or client repo: tracer SKILL.md Preflight steps 4 and 5, as written. Then read this skill's workers.md and tracer's kinds.md. Read tracer's merge.md at the first merge.
+5. Tracker, project docs, private notes, scale, scratch databases, personal or client repo: tracer `preflight.md` steps 4 and 5, as written. Then read this skill's workers.md and tracer's kinds.md. Read tracer's merge.md at the first merge.
 6. Read `~/.claude/skills/unslop/SKILL.md` in full; everything you write to Mattia follows it. Missing: write plainly and say so in one line.
 7. `hc machine ls`: keep the connected machines for workers.md, Other machines. None: say nothing.
 
@@ -69,6 +69,6 @@ After a compaction or a resumed session, re-read this file, workers.md, tracer's
 
 ## Opening move and work map
 
-After preflight, read `~/.t3/handoffs/<repo name>/close-of-day.md` if it exists. Then `git fetch origin`, the open and in-progress issues, `hc ls`, `git status`, `git worktree list`, unmerged branches and unpushed commits (`git log --oneline origin/<defaultBranch>..<defaultBranch>`). Show Mattia a short picture plus what looks next, and ask what he wants (or start the loop with the goal he gave). Never invent work. The rules of tracer's Opening move hold (git beats the tracker; unpushed commits stay a standing line; another orchestrator's terminals are theirs).
+After preflight, read `~/.t3/handoffs/<repo name>/close-of-day.md` if it exists. Then `git fetch origin`, the open and in-progress issues, `hc ls`, `git status`, `git worktree list`, unmerged branches and unpushed commits (`git log --oneline origin/<defaultBranch>..<defaultBranch>`). Show Mattia a short picture plus what looks next, and ask what he wants (or start the loop with the goal he gave). Never invent work. The "Always true" rules of tracer's Work map hold (git beats the tracker; unpushed commits stay a standing line; another orchestrator's terminals are theirs).
 
 **Work map**, whenever he returns or asks for status, one line per task: issue, what it is for, kind, model, blocked by, files owned, terminal (address and name), state from `hc get` (working / idle / done / blocked / error / finished), and whether it has reported. `hc ls` lists every live terminal on the machine, Mattia's own included: yours are the ones whose `parent` is your address.

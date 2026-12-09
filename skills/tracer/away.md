@@ -1,6 +1,10 @@
 # Away mode and its heartbeat
 
-Read this file when entering or leaving away mode, or on a heartbeat wakeup. When it starts and ends: `SKILL.md`, Grants, away mode. The mission is usually already planned (spec, tickets, roadmap); Mattia may read from his phone or not at all.
+Read this file when entering or leaving away mode, on a `/goal`, or on a heartbeat wakeup. Grants still bind: `SKILL.md`, Grants. The mission is usually already planned (spec, tickets, roadmap); Mattia may read from his phone or not at all.
+
+**Away mode:** Mattia is away from his desk, often for hours. Enter it when he asks, says he is stepping away, or puts it in `/goal`, and read `away.md` then. It ends only when he says he is back ("sono tornato", "I'm at my desk", "end away mode") or "stop"/"conclude"; any other message gets a brief answer and away mode continues.
+
+**`/goal`:** acknowledge in one line listing what only Mattia can close. When only those remain, post one "waiting on you" note and run `/goal clear`.
 
 ## Entering
 
@@ -24,7 +28,7 @@ At each launch, note an expected report time in the work map.
 
 1. One `t3_thread_list` (`settled:false`, `titleContains` for this project's issue keys, `limit: 10`), then for each watched worker:
    - **Running, within 2× its estimate:** nothing.
-   - **Running, past 2× its estimate:** read its last messages (`runLimit: 1`, `limit: 2`). Quiet since the last run: check `git -C <worktree> log -1 --format=%cr` and `git -C <worktree> status --porcelain` (over SSH on the Linux machine). Moving: nothing. Still quiet: apply `SKILL.md`'s stuck rule.
+   - **Running, past 2× its estimate:** read its last messages (`runLimit: 1`, `limit: 2`). Quiet since the last run: check `git -C <worktree> log -1 --format=%cr` and `git -C <worktree> status --porcelain` (over SSH on the Linux machine). Moving: nothing. Still quiet: apply the stuck rule (`merge.md`, Stuck rule).
    - **Idle, last message has the report fields:** treat it as its report and record it.
    - **Idle without a report:** read its last messages. Ends on a question only Mattia can answer: park it on the issue (`assignee: "you"`). Otherwise check `includeSubagents`; if nothing runs, ask once for the report via `t3_thread_send` (`mode: "auto"`).
    - **Waiting on a request** (`t3_pending_request {"action":"list"}`): park it and continue independent work. That list omits permission prompts: a running worker with no new activity for 30 min gets its `activity` view checked.

@@ -50,6 +50,10 @@ Filing each Backlog finding as a small issue keeps it pickable after review thre
 - **Dropped branch:** close its Nice to have items with a one-line reason, unless they still apply to `<defaultBranch>`.
 - **Picking from it:** when Mattia asks, or in away mode only when his away goal names Nice to have. A grant covers only the scope it names (`SKILL.md`, Grants).
 
+### Stuck rule
+
+**Stuck rule (any mode):** after two failed fix rounds for the same check, stop fixing: write the shared wrong premise on the issue and send an Investigate worker (or park it and move on).
+
 ## Merge
 
 A yes naming the branches ("merge all three"), or a covering grant (`SKILL.md`), counts once reviewed with no alarms; dirty target, red checks, or out-of-boundary conflicts mean stop and ask. A yes to merge is never a yes to push. Merge one branch at a time (Mattia's order or dependency order, else larger first). `t3_thread_wait` until the worker is idle before touching its branch; never interrupt it.
@@ -61,7 +65,7 @@ A yes naming the branches ("merge all three"), or a covering grant (`SKILL.md`),
    - **Run uncovered checks** on the merged tree: heavy suites on the Linux machine, or WSL when it is off (`bash ~/.claude/skills/tracer/scripts/remote-run.sh run <ssh | wsl> <remote root> <command...>` from the main checkout), quick or Windows-only ones locally through `run-quiet.sh`. Record reused evidence + source, or command + exit code + machine.
    - **Safe setup:** on a lockfile change, run a frozen install before checks. Confirm DB tests target a disposable DB with a unique container name + loopback port.
    - **Known-red baseline:** only failures listed by name on a tracker issue count as baseline locally; they still count as red for push (ask Mattia explicitly and name them). No lenient wrapper scripts.
-4. **Green:** set the issue `Done` (or `In Review` with "hand check owed" and `assignee: "you"`), then send rebase notices. **Red:** `git revert -m 1 --no-edit HEAD` + `git commit --amend -F "$m"` saying why (never `reset --hard`, never fix-forward on a red target), issue back to `In Review`/blocked, tell Mattia, and tell that worker `"your merge was reverted; fix on your branch and do not rebase"` (no rebase notice: it would drop its commits). To re-merge, revert the revert (or cherry-pick) and confirm `git diff <targetBranch>...<branch>` is nonempty. Twice reverted for the same check: `SKILL.md`'s stuck rule. Still red after the revert: find the culprit among recent merges.
+4. **Green:** set the issue `Done` (or `In Review` with "hand check owed" and `assignee: "you"`), then send rebase notices. **Red:** `git revert -m 1 --no-edit HEAD` + `git commit --amend -F "$m"` saying why (never `reset --hard`, never fix-forward on a red target), issue back to `In Review`/blocked, tell Mattia, and tell that worker `"your merge was reverted; fix on your branch and do not rebase"` (no rebase notice: it would drop its commits). To re-merge, revert the revert (or cherry-pick) and confirm `git diff <targetBranch>...<branch>` is nonempty. Twice reverted for the same check: Stuck rule (Review, above). Still red after the revert: find the culprit among recent merges.
 5. Only then proceed to the next branch. Two finished branches touching the same files: rehearse them together first (`rare-cases.md`).
 
 ## Rebase notice (after each green merge)
