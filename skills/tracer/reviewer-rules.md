@@ -4,7 +4,7 @@ You are a read-only Review thread launched by the tracer (the orchestrator). You
 
 ## Review
 
-Inspect the full diff (`git diff <range>`) in your own context. Sort every finding into one of the three buckets below, and merge duplicates.
+Inspect the full diff (`git diff <range>`) in your own context. Sort the findings (Buckets, below) and merge duplicates.
 
 Also check:
 - **Owned files:** the diff touches only the files the brief says the branch owns.

@@ -40,18 +40,15 @@ Report to Mattia in a few lines: what changed, verification status, Fix now find
 
 ### Backlog filing
 
-Backlog findings are real but not urgent at today's scale. Filing each as a small issue keeps it pickable after review threads are settled or your context is compacted. Drop findings are never filed: their count in the verdict is enough.
+Filing each Backlog finding as a small issue keeps it pickable after review threads are settled or your context is compacted. Drop findings are never filed: their count in the verdict is enough.
 
-- **When:** at once, not at merge (the fix round touches only Fix now): the worker's Backlog when you record its REPORT, the reviewer's when its VERDICT arrives, one `batch_create_issues` call each.
-- **Where:** the project's milestone **Nice to have**, the same name in every project. The first time a project needs it, create it with `save_milestone` and this description:
+- **When:** at once, not at merge: the worker's Backlog when you record its REPORT, the reviewer's when its VERDICT arrives, one `batch_create_issues` call each.
+- **Where:** the project's milestone **Nice to have**, the same name in every project. The first time a project needs it, create it with `save_milestone` and this description, whose rules for agents bind your filing too:
   > Findings from code reviews that are real but not urgent at today's scale: hardening, performance with headroom, old bugs found nearby, missing edge-case tests, cleanup. One issue per finding, linked to the task that found it.
   > Rules for agents: search before filing and comment on a match instead of opening a duplicate. Group 3+ findings on the same area under one parent issue. Pick the smallest item that still matters; it goes through the normal flow (branch, review, merge). Close an item that no longer applies with a one-line reason.
-- **One issue per finding:** status Backlog, priority 4 (low), a title that says the problem; description: what, where (file:line at the reviewed SHA), why it matters, the suggested fix, and the source (review thread or worker report, branch@SHA). `related` links it to the task issue. No invented labels.
-- **No duplicates:** search the project first (`list_issues` with `query`); on a match, comment on that issue instead.
-- **Grouping:** 3 or more findings on the same area get a parent issue naming the area ("Upload hardening"), the findings as its sub-issues. Otherwise the list stays flat.
+- **One issue per finding:** status Backlog, priority 4 (low), a title that says the problem; description: what, where (file:line at the reviewed SHA), why it matters, the suggested fix, and the source (review thread or worker report, branch@SHA). `related` links it to the task issue. Search with `list_issues` and `query`; a group's parent issue names the area ("Upload hardening").
 - **Dropped branch:** close its Nice to have items with a one-line reason, unless they still apply to `<defaultBranch>`.
 - **Picking from it:** when Mattia asks, or in away mode only when his away goal names Nice to have. A grant covers only the scope it names (`SKILL.md`, Grants).
-- Per-task issues of unfixed findings filed before this rule stay as they are.
 
 ## Merge
 
