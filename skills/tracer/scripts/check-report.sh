@@ -59,8 +59,9 @@ printf '%s\n' "$msg" | TPL=$tpl KIND=$kind awk '
     if (!(lab in val)) { val[lab] = trim(substr($0, index($0, ":") + 1)); pos[lab] = NR; cur = lab }
     next
   }
-  # Indented lines under an empty field are its value (one Backlog item per line).
-  /^[ \t]+[^ \t]/ { if (cur != "" && val[cur] == "") val[cur] = trim($0); next }
+  # Indented lines under an empty field are its value, only where the template
+  # allows several lines ("one line each", "list", "lines", "steps"), such as Backlog.
+  /^[ \t]+[^ \t]/ { if (cur != "" && val[cur] == "" && spec[cur] ~ /one line each|list|lines|steps/) val[cur] = trim($0); next }
   { cur = "" }
   END {
     last = 0
