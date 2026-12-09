@@ -59,8 +59,8 @@ printf '%s\n' "$msg" | TPL=$tpl KIND=$kind awk '
     if (!(lab in val)) { val[lab] = trim(substr($0, index($0, ":") + 1)); pos[lab] = NR; cur = lab }
     next
   }
-  # Indented lines under an empty multi-line field are its value.
-  /^[ \t]+[^ \t]/ { if (cur ~ /^(Changed|Backlog|For Mattia|Decided alone|Not verified)$/ && val[cur] == "") val[cur] = trim($0); next }
+  # Indented list items ("- x", "1. x") under an empty field are its value; other indented text is not.
+  /^[ \t]+[^ \t]/ { if (cur != "" && val[cur] == "" && $0 ~ /^[ \t]+([-*]|[0-9]+[.)]) /) val[cur] = trim($0); next }
   { cur = "" }
   END {
     last = 0

@@ -44,7 +44,7 @@ Report concrete measured numbers — never hand-wavy adjectives:
    - Handoffs per workday: did sessions stay comfortable (e.g. 2–4+ hours) or rotate too early/too late? Did post-handoff `pickup.md` stay lean?
    - Did any sub-tracer bloat past ~35–40 runs (sign that an epic should have been split into waves)?
 2. **Context Hogs & Turn-1 Floor**
-   - Current Turn-1 preflight token floor (`SKILL.md` + project `CLAUDE.md` + handoff note + tool payloads).
+   - Current Turn-1 preflight token floor (`SKILL.md` + `preflight.md` + project `CLAUDE.md` + handoff note + tool payloads).
    - Top mid-session context drains observed in sampled activity: inline full `git diff`s, inline code greps/reads, verbose test/build logs, redundant `t3_project_list` / `t3_thread_list` calls, noisy no-change heartbeats, live deploy paste-ins, or `auto`-mode Turn-1 bounces.
 3. **Model ROI & Reviewer Catch Rate**
    - Breakdown of models used for Tracer, Implementers, Scouts, and Independent Reviewers.

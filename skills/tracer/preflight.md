@@ -8,7 +8,7 @@ Use Git Bash (Gemini Neon as Tracer on Windows: `workers.md`, Models) and load n
 
 0. Rename this thread: `t3_thread_update {"action":"rename","title":"TRACER"}` (sub-tracers keep the title their parent gave).
 1. Run `bash ~/.claude/skills/tracer/scripts/preflight-snapshot.sh` once. Verify `checkout: main` (else stop). Note `<repo root>`, `<defaultBranch>`, `personal|client`, `umbrella` (if `yes`, read `rare-cases.md`), unpushed commits, and `config` status.
-2. Call `orchestrator_capabilities` once with a narrow `search` (e.g. `"claude-opus-5-5"`): you need only `runtimeMode`, `parentThreadId` and the ids of models you launch (the full list is ~9 KB). Require `runtimeMode: full-access`; otherwise stop in line 1 and ask Mattia to switch the thread mode.
+2. Call `orchestrator_capabilities` once with a narrow `search` (e.g. `"claude-opus-5-5"`): you need only `runtimeMode`, `parentThreadId` and the ids of models you launch (the full list is ~9 KB). Require `runtimeMode: full-access`; otherwise stop in line 1 and ask Mattia to switch the thread mode. Keep `parentThreadId` and model ids.
 3. Call `t3_environment_links` once and keep `label -> environmentId`. If the Linux machine is reachable, it takes the heavy work this session (`remote.md`, read when you first place work there).
 4. Load Traccia (real status names).
 5. Read the project's `AGENTS.md`/`CLAUDE.md` and private notes (parent `CLAUDE.md`, `CLAUDE.local.md`, project memory). Confirm project **scale** in private notes (ask in one line if missing; keep it private). Client repo: ensure `git config tracer.projectKeys` is nonempty (from the real Traccia keys).

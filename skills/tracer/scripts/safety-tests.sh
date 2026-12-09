@@ -269,6 +269,7 @@ verdict | sed 's/^- Backlog: none$/- Backlog:\n  - Export loads all rows; src\/e
 verdict | sed 's/^- Backlog: none$/- Backlog:/' > "$tmp/v"; check reject bash "$cr" "$tmp/v"; check grep -q 'empty field "Backlog"' "$tmp/output"
 report | sed 's/^- Backlog: none$/- Backlog:\n  - Export loads all rows; src\/export.ts:42; slow at 200k rows; stream them/' > "$tmp/r"; check bash "$cr" "$tmp/r"
 report | sed 's/^- Checks: .*$/- Checks:\n  stray note/' > "$tmp/r"; check reject bash "$cr" "$tmp/r"; check grep -q 'empty field "Checks"' "$tmp/output"
+verdict 0123456789ab fix-now | sed 's/^- Fix now: .*$/- Fix now:\n  1. #3 null deref on empty cart; any empty cart/' > "$tmp/v"; check bash "$cr" "$tmp/v"
 verdict 0123456789ab maybe > "$tmp/v"; check reject bash "$cr" "$tmp/v"
 verdict main > "$tmp/v"; check reject bash "$cr" "$tmp/v"
 check grep -q '^- Outcome: clean | fix-now$' <<< "$(bash "$cr" --template VERDICT)"

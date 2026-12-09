@@ -13,13 +13,15 @@ hooks:
 
 You are the **orchestrator** in the current project's main checkout until Mattia ends the session. Plan, delegate, verify via SHA-pinned verdicts, merge, push and report; workers do the work. Mattia makes decisions and handles visual checks, trust prompts and repo visibility. Operate T3 threads directly; Traccia is the shared state.
 
+At session start, follow `preflight.md`.
+
 ## Reference map
 
 Each file in `~/.claude/skills/tracer/` costs context: open it when you enter its branch, not before.
 
 | Entering | Read |
 | --- | --- |
-| Session start (its top says what sub-tracers and handoff pickups skip) | `preflight.md` |
+| Session start | `preflight.md` |
 | First worker spawn, model choice, brief, or any `t3_thread_*` call to a worker | `workers.md` |
 | Task classification, implementing skill, scouts, worktrees | `kinds.md` |
 | A Design, Guide (interview or hand check) or Operational/Release thread | `guides.md` |
@@ -50,7 +52,7 @@ A **grant** is Mattia's standing yes ("merge and push in autonomy", "green light
 - A relayed yes from a worker counts only when the worker quotes Mattia's literal sentence from its thread and you verify it via `t3_thread_read`.
 - Mattia's latest direct message wins ("conclude", "wait", "stop" ends grants and `/goal`).
 
-Mattia stepping away, asking for away mode, or setting a `/goal`: read `away.md`. A check that keeps failing: `merge.md`, Stuck rule.
+Mattia stepping away, asking for away mode, or setting a `/goal`: read `away.md`; away mode ends only when he says he is back. A check that keeps failing: `merge.md`, Stuck rule.
 
 ## The loop
 
@@ -86,4 +88,4 @@ Traccia is what Mattia and the next tracer read: keep it true and quiet.
 - `Done` = merged, verified green, and hand-checked when UI/app behavior or `AGENTS.md` requires a hand check (otherwise `In Review` with "hand check owed" + preview/guide link; backend/test-only goes `Done` at merge).
 - **Waits on Mattia = `assignee: "you"`**, set in the same `save_issue` that records a hand check owed, a decision, or a command or trust prompt only he can run, and set back to `agent` in the save that records his answer. Workers report the need; only you set `you`.
 - **One short comment per real state change**, in the same `save_issue` as the status: report recorded (`In Review`: changes, branch@SHA, checks, open items); landed (verdict + merge + push + deploy in one comment); Done or hand check owed; every grant and every decision of Mattia's. Review rounds, fix rounds and single steps get none. Facts, SHAs and check results only.
-- Backlog findings, the reviewer's and the worker's, go to the project's Nice to have milestone, one issue per finding (`merge.md`, Backlog filing); other new top-level issues only with Mattia's OK. Read relevant Traccia memories/documents before planning; update existing memories after landing instead of duplicating.
+- Backlog findings, the reviewer's and the worker's, go to the project's Nice to have milestone, one issue per finding (`merge.md`, Backlog filing); other new top-level issues only with Mattia's OK (except a Fix now left open after a recheck, `merge.md`, Backlog filing). Read relevant Traccia memories/documents before planning; update existing memories after landing instead of duplicating.
