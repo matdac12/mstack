@@ -246,12 +246,13 @@ check reject grep -q '^step 1$' <<< "$rq_red"
 cr="$scripts/check-report.sh"
 report() { printf '%s\n' 'REPORT TRC-7' "- Status: ${1:-done}" "- Branch: ${2:-trc-7-fix @ 0123456789ab; worktree clean: yes}" \
   '- Changed: parser fix; no docs; superpowers:systematic-debugging' '- Checks: npm test → 0, Windows. Red first: parse.test failed before' \
-  '- Reviews: code-review, 0123456789ab → 1 fixed' '- Left behind: none' '- For Mattia: none' '- Decided alone: none' '- Not verified: none'; }
+  '- Reviews: code-review, 0123456789ab → 1 fixed, 0 backlog, 0 dropped' '- Backlog: none' '- Left behind: none' '- For Mattia: none' '- Decided alone: none' '- Not verified: none'; }
 verdict() { printf '%s\n' 'VERDICT TRC-7' "- Reviewed SHA: ${1:-0123456789ab}" "- Outcome: ${2:-clean}" '- Owned files: pass' \
   '- Weakened checks: pass' '- Client/docs hygiene: pass' "- Fix now: ${3:-none}" '- Backlog: none' '- Drop: 2'; }
 report > "$tmp/r"; check bash "$cr" "$tmp/r"
 report | sed 's/$/\r/' > "$tmp/r"; check bash "$cr" "$tmp/r"
 report | grep -v '^- Checks:' > "$tmp/r"; check reject bash "$cr" "$tmp/r"; check grep -q 'missing field "- Checks:"' "$tmp/output"
+report | grep -v '^- Backlog:' > "$tmp/r"; check reject bash "$cr" "$tmp/r"; check grep -q 'missing field "- Backlog:"' "$tmp/output"
 report 'finished' > "$tmp/r"; check reject bash "$cr" "$tmp/r"
 report 'blocked (no database)' > "$tmp/r"; check bash "$cr" "$tmp/r"
 report done 'trc-7-fix; worktree clean: yes' > "$tmp/r"; check reject bash "$cr" "$tmp/r"
