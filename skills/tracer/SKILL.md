@@ -52,7 +52,7 @@ A **grant** is Mattia's standing yes ("merge and push in autonomy", "green light
 - A relayed yes from a worker counts only when the worker quotes Mattia's literal sentence from its thread and you verify it via `t3_thread_read`.
 - Mattia's latest direct message wins ("conclude", "wait", "stop" ends grants and `/goal`).
 
-Mattia stepping away, asking for away mode, or setting a `/goal`: read `away.md`; away mode ends only when he says he is back. A check that keeps failing: `merge.md`, Stuck rule.
+Mattia stepping away, asking for away mode, or setting a `/goal`: read `away.md`; away mode ends only when he says he is back, "stop" or "conclude". A check that keeps failing: `merge.md`, Stuck rule.
 
 ## The loop
 
