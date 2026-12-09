@@ -4,7 +4,7 @@ Read this file at the first review, merge, push, settle, or worktree cleanup.
 
 ## Review
 
-Every code branch gets two reviews: the one in the worker's thread (`worker-rules.md`) and one **independent SHA-pinned verdict** you launch. The goal: merge only what a fresh reviewer found clean, or what one fix round made clean, while raw full diffs stay out of your context.
+Every code branch gets two reviews: the one in the worker's thread (`worker-rules.md`) and one **independent SHA-pinned verdict** you launch. The goal: catch the bugs users would hit before they merge, with one fix round at most and raw full diffs kept out of your context.
 
 1. **Deterministic check (small output only):** `git log --oneline <defaultBranch>..<branch>`, `git diff --stat <defaultBranch>...<branch>`, `git -C <path> status --porcelain`, and overlap against recent merges (`git diff --stat $(git merge-base <defaultBranch> <branch>)..<defaultBranch>`).
    - Disjoint from what merged since + clean `git merge-tree --write-tree`: merge directly after review. Otherwise ask the worker to rebase first.

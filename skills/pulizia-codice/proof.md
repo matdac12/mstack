@@ -2,18 +2,11 @@
 
 ## Prove the work
 
-Check the real thing: run the code, read the actual value, inspect the diff. File times, self-reports, cached output and "it compiles" are proxies. When a check fails, suspect the observation before the system.
-
-Before any status claim:
-1. Name the command that proves it.
-2. Run it fresh and complete.
-3. Read the full output, the exit code, the failure count.
-4. Confirm the output shows the claim; otherwise state the real status with the evidence.
+Check the real thing with a fresh, complete command whose output you read: run the code, read the actual value, inspect the diff. File times, self-reports, cached output, a helper's "success" and "it compiles" are proxies. When a check fails, suspect the observation before the system.
 
 - **A new check** (lint, CI script): run it on the commit before one of the past fixes (or re-apply the past mistake in a scratch copy): it fails, and its message names the fix. Run it on the fixed tree: it passes. Run the same command locally and as CI runs it.
 - **Dead code removed:** the dead-code search output, then the full gate green.
 - **A layer inlined:** the full gate green; the diff shows the caller now calls the target directly.
-- A helper or subagent saying "success" is not evidence: read the diff and run the proof.
 
 Script a check when you can; a rerunnable script beats a one-time look.
 

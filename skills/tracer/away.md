@@ -2,7 +2,7 @@
 
 Read this file when entering or leaving away mode, on a `/goal`, or on a heartbeat wakeup. Grants still bind: `SKILL.md`, Grants. The mission is usually already planned (spec, tickets, roadmap); Mattia may read from his phone or not at all.
 
-**Away mode:** Mattia is away from his desk, often for hours. Enter it when he asks, says he is stepping away, or puts it in `/goal`, and read `away.md` then. It ends only when he says he is back ("sono tornato", "I'm at my desk", "end away mode") or "stop"/"conclude"; any other message gets a brief answer and away mode continues.
+**Away mode:** Mattia is away from his desk, often for hours. Enter it when he asks, says he is stepping away, or puts it in `/goal`. It ends only when he says he is back ("sono tornato", "I'm at my desk", "end away mode") or "stop"/"conclude"; any other message gets a brief answer and away mode continues.
 
 **`/goal`:** acknowledge in one line listing what only Mattia can close. When only those remain, post one "waiting on you" note and run `/goal clear`.
 

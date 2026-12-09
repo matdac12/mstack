@@ -64,11 +64,8 @@ Send the result block (`branch`, `proof`, `changes`, `new-decisions`, `new-open`
 
 ## Rules
 
-- No removal without proof (above). Unclear cases stay, with the missing evidence named.
 - Never weaken a valid assertion, change expected product behaviour, or adjust a gate to hide a failure.
 - Mutation edits never reach a commit: check the source is restored, even after an interruption.
 - A test edit is a test-only change: production code changes only to delete a seam that only tests used.
 - Test-writing rules for the repo's `AGENTS.md` go to `proposals` as checks first; prose only for what no check can catch.
 - Client repos: no skill names, tracker names or issue keys in commits, test names or comments.
-
-Sources: lessons distilled from public test-audit skills (openclaw/openclaw, garrytan/gstack, simstudioai/sim, mblode/agent-skills), cursor/plugins pstack, obra/superpowers, mattpocock/skills, Kent Beck's Test Desiderata and Google's testing guidance.
