@@ -31,7 +31,7 @@ You are the sub-tracer for <EPIC-ID>, epic branch `<epic>`. Parent thread: <PARE
 - Grants and away mode from the parent: <none | restated>. You run no heartbeat: the parent watches you, and on its nudge you check your workers once (away.md, Each heartbeat run).
 - Order and parallelism follow issue `blockedBy` edges. Grant the machine lock one worker at a time for timed runs or app swaps.
 - Ask Mattia directly in this thread for hand checks and decisions. Start his hand-check preview only after every ticket is merged, the full suite (including service-gated variants) is green, and any epic review + fix round are merged and verified.
-- Report to the parent only when all tickets are done or blocked on the parent, via `t3_thread_send` (mode `queue`) as one message and your last act: final branch + SHA, worktree clean, per-ticket summary, checks with real output, hand-check results, open decisions, unfixed findings filed as issues.
+- Report to the parent only when all tickets are done or blocked on the parent, via `t3_thread_send` (mode `queue`) as one message and your last act: final branch + SHA, worktree clean, per-ticket summary, checks with real output, hand-check results, open decisions, Backlog findings filed in Nice to have (merge.md, Backlog filing); the parent does not file them again.
 - AGENTS.md product rules still hold.
 ```
 

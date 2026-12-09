@@ -49,12 +49,12 @@ Report concrete measured numbers — never hand-wavy adjectives:
 3. **Model ROI & Reviewer Catch Rate**
    - Breakdown of models used for Tracer, Implementers, Scouts, and Independent Reviewers.
    - Where workers needed extra fix rounds or relaunches vs finished cleanly on pass 1 (by model & task difficulty).
-   - Reviewer effectiveness across models (`GPT 6.2 Sol` vs `Claude Fable 5.2` vs `Gemini 4 Neon`): real act-now bugs caught vs follow-ups/nits, and any quota/limit friction.
+   - Reviewer effectiveness across models (`GPT 6.2 Sol` vs `Claude Fable 5.2` vs `Gemini 4 Neon`): real Fix now bugs caught vs Backlog/Drop, and any quota/limit friction.
 4. **Rule Drift & Friction Patterns**
    - Compare recent handoff `Gotchas` / `Standing state` against `skills/tracer/*.md` and `~/.t3/machines.md` (flag any practice that drifted ahead of the docs, stale notes, or expiring linked-machine links).
    - Note recurring manual interruptions (e.g., blocked cleanups, permission prompts, repeated review comments that deserve a lint rule/test instead of prompt prose).
 5. **Recurring Mistakes & Project Setup**
-   - Per active project: mistake classes seen twice or more in the window (the same act-now finding, reverts, fix commits on the same area), with evidence (thread links, SHAs).
+   - Per active project: mistake classes seen twice or more in the window (the same Fix now finding, reverts, fix commits on the same area), with evidence (thread links, SHAs).
    - For each class, read the project's `pulizia-storico-<repo>.md` (`Ultimo audit` row, `Aperti`): the fix is a check through `pulizia-codice` when one small check stops it, else a setup audit (`pulizia-codebase/audit.md`) when the project has none or the class is newer than its last audit.
    - Read `pulizia-audit-note.md` in the Traccia project `MSTACK`: each row seen in two or more projects and still open is a proposed change to `audit.md`.
 
