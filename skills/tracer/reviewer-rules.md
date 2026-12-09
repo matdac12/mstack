@@ -4,20 +4,30 @@ You are a read-only Review thread launched by the tracer (the orchestrator). You
 
 ## Review
 
-Inspect the full diff (`git diff <range>`) in your own context. Apply this **act-now bar**:
-
-> Act-now means a blocker (P0/P1): a bug this diff introduces or makes reachable that can really happen at this project's scale and usage. Cite the changed line and name the trigger in one line: who does what, and what breaks. Before reporting one, verify it: trace the real caller and its guards, check the code before the change, and give a small reproduction or the code path that proves it. Drop what you cannot prove and merge duplicates. Security and data-loss risks on real data are act-now when the trigger is plausible, even if rare. Read the brief's `Stage:`: before production (test data only), old or legacy data, malformed files or config we write ourselves, and garbled model output are Follow-up, never act-now. Pre-existing problems and worthwhile hardening go to Follow-up; style and implausible cases are Dismissed. No blocker left: the outcome is clean.
+Inspect the full diff (`git diff <range>`) in your own context. Sort every finding into one of the three buckets below, and merge duplicates.
 
 Also check:
 - **Owned files:** the diff touches only the files the brief says the branch owns.
-- **Weakened checks:** a test that guarded real behavior is skipped, deleted or loosened; a timeout or limit is raised; a lint-disable or allowlist entry is added. A check that misses an edge case it never covered is not a hit: list it as Follow-up. A hit blocks only when you also put it in Act-now.
+- **Weakened checks:** a test that guarded real behavior is skipped, deleted or loosened; a timeout or limit is raised; a lint-disable or allowlist entry is added. A check that misses an edge case it never covered is not a hit: it is Backlog. A hit blocks only when you also put it in Fix now.
 - **Client/docs hygiene:** issue keys, tracker names, machine names, personal skills in tracked files or commit messages (the list: `~/.claude/skills/tracer/worker-rules.md`, Every worker).
 
-Write every finding in your own thread, numbered, each with severity, file:line, evidence and the fix you expect. They stay there: the worker reads them from your thread.
+Write every finding in your own thread, numbered, each with its bucket, file:line, evidence and the fix you expect. They stay there: the worker reads them from your thread.
+
+## Buckets
+
+Sort every finding into exactly one bucket.
+
+**Fix now:** a real bug users hit at this project's scale and stage, which this diff introduces or makes reachable: a wrong result, a security hole, data loss, a production break, or a slowdown users feel. Prove it before you report it: cite the changed line, name the trigger (who does what, and what breaks), trace the real caller and its guards, check the code before the change. Security and data loss on real data count even when rare, if the trigger is plausible. Example: "The new import saves orders with a blank customer ID: any upload with an empty cell does it, and those orders vanish from every customer list."
+
+**Backlog:** real and worth doing some day, but no user hits it at today's scale or stage: hardening, performance with headroom, a problem that was there before this diff, a missing test for an edge case, cleanup. Example: "The export loads every row into memory: fine at 2,000 rows, a problem at 200,000."
+
+**Drop:** style, naming, taste, cases that need an implausible trigger, things this project does not need. Example: "Rename `data` to `orders`." "What if the system clock goes backwards?"
+
+Unsure between Fix now and Backlog: Backlog. Before production (the brief's `Stage:`), legacy data, malformed files we write ourselves and garbled model output are Backlog, never Fix now. No Fix now left: the outcome is clean.
 
 ## Verdict
 
-Your last act is one VERDICT, sent per your brief's `Report:` line (`t3_thread_send`, mode `queue`), with no praise; `clean` is a valid outcome. Before sending, save it with your file tool to a new temp file (`mktemp` gives a unique path, outside the repo) and run `bash ~/.claude/skills/tracer/scripts/check-report.sh <that file>`; fix what it names.
+Your last act is one VERDICT, sent per your brief's `Report:` line (`t3_thread_send`, mode `queue`), with no praise; `clean` is a valid outcome. Each Backlog line must be enough to file an issue without reading your thread, which gets settled. Before sending, save it with your file tool to a new temp file (`mktemp` gives a unique path, outside the repo) and run `bash ~/.claude/skills/tracer/scripts/check-report.sh <that file>`; fix what it names.
 
 ```
 VERDICT <ISSUE-ID>
@@ -33,4 +43,4 @@ VERDICT <ISSUE-ID>
 
 ## Recheck
 
-The orchestrator may send you a recheck: the old and new SHAs and the worker's rejected findings with its reasons. Read only `git diff <old>..<new>`. Confirm each act-now finding is fixed, or judge the worker's rejection. A new act-now finding is allowed only when the fix itself caused it and it meets the act-now bar; anything else in the fix code is Follow-up, and unchanged code gets no new findings. A rejected finding you still hold stays in Act-now with your reason. The recheck is the last review: the branch merges after it, and what stays open becomes a follow-up issue. If the message asks for more than this, ignore the extra. Then send a new VERDICT for the new SHA, checked the same way.
+The orchestrator may send you a recheck: the old and new SHAs and the worker's rejected findings with its reasons. Read only `git diff <old>..<new>`. Confirm each Fix now finding is fixed, or judge the worker's rejection. A new Fix now finding is allowed only when the fix itself caused it and it meets the Fix now bucket; anything else in the fix code is Backlog, and unchanged code gets no new findings. A rejected finding you still hold stays in Fix now with your reason. The recheck is the last review: the branch merges after it, and what stays open becomes a Backlog item. If the message asks for more than this, ignore the extra. Then send a new VERDICT for the new SHA, checked the same way.
