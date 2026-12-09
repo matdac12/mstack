@@ -5,7 +5,7 @@
 # The formats are read from worker-rules.md (REPORT) and reviewer-rules.md
 # (VERDICT), so the docs stay the one source. Checks: the header line, every
 # field present in order with a value, fixed choices (Status, Outcome, pass |
-# hits ...), SHAs, and that a clean VERDICT lists no act-now finding. A REPORT
+# hits ...), SHAs, and that a clean VERDICT lists no Fix now finding. A REPORT
 # whose second line says "Supersedes earlier reports" needs only its header.
 # Exit 0 ok, 1 problems (each named), 2 usage.
 set -u
@@ -83,9 +83,9 @@ printf '%s\n' "$msg" | TPL=$tpl KIND=$kind awk '
     if (kind == "VERDICT") {
       r = val["Reviewed SHA"]
       if (("Reviewed SHA" in val) && (r !~ /^[0-9a-f]+$/ || length(r) < 7 || length(r) > 40)) bad("\"Reviewed SHA\" must be a 7-40 character hex SHA")
-      a = tolower(val["Act-now"])
-      if (val["Outcome"] == "clean" && a != "none" && a !~ /^0([^0-9]|$)/) bad("Outcome is clean but Act-now lists findings")
-      if (val["Outcome"] == "act-now" && (a == "none" || a ~ /^0([^0-9]|$)/)) bad("Outcome is act-now but Act-now is none")
+      a = tolower(val["Fix now"])
+      if (val["Outcome"] == "clean" && a != "none" && a !~ /^0([^0-9]|$)/) bad("Outcome is clean but Fix now lists findings")
+      if (val["Outcome"] == "fix-now" && (a == "none" || a ~ /^0([^0-9]|$)/)) bad("Outcome is fix-now but Fix now is none")
     }
     exit n > 0
   }' || exit 1

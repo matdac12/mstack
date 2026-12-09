@@ -22,13 +22,13 @@ Your last act is one VERDICT, sent per your brief's `Report:` line (`t3_thread_s
 ```
 VERDICT <ISSUE-ID>
 - Reviewed SHA: <full or 12-char SHA>
-- Outcome: clean | act-now
+- Outcome: clean | fix-now
 - Owned files: pass | violations (<paths>)
 - Weakened checks: pass | hits (<what, where>)
 - Client/docs hygiene: pass | hits (<what, where>)
-- Act-now: <count + finding numbers, each with a 1-line title and its trigger; details in this thread> | none
-- Follow-up: <count + 1-line list> | 0
-- Dismissed: <count>
+- Fix now: <count + finding numbers, each with a 1-line title and its trigger; details in this thread> | none
+- Backlog: <one line each: title; file:line; why it matters; suggested fix> | none
+- Drop: <count>
 ```
 
 ## Recheck
