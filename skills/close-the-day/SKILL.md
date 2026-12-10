@@ -39,7 +39,7 @@ Done when every open issue has a status git agrees with, a current description, 
 - **Context-hygiene trim proposal (propose only — never trim without Mattia's OK):** check the line count of `CLAUDE.md` and `AGENTS.md`. If either exceeds ~150 lines, audit it with two questions: *(1) Can an agent discover this by reading `package.json`, configs, imports, or the folder tree? (2) Is it needed in every session, or only for one area?* In your closeout reply, **propose** specific sections to move into `docs/` (behind a short `Where to read` table), move into a skill, or cut as stale/rotting paths, with rough line/token savings. Wait for Mattia's OK before trimming. The full cleanup (docs, code and tests, with rules turned into checks and a leak sweep) is `/pulizia-codebase`; docs only is `/pulizia-documenti`.
 - **README and `docs/`:** check claims today's work touched against the code and fix what is wrong or missing. Private facts (scale, client details, tracker notes, machine names, local multi-machine setup, personal skills like `/tracer`, `superpowers`, `mattpocock-skills`, `unslop`, `close-the-day`) stay in untracked local notes (`CLAUDE.local.md`, parent-folder `CLAUDE.md`, `~/.t3/worktrees/<repo>/CLAUDE.md`), never in a tracked file (`CLAUDE.md`, `AGENTS.md`, `README.md`, `docs/**`). Client repos stay free of issue keys and tracker names (tracer `SKILL.md`, Hard rules). In a full closeout, commit only the doc changes you made as one commit. If nothing needed changing, say so.
 - **Memories (add AND retire):** scan the project's local memory index (such as Claude's `MEMORY.md`) and Traccia project memories when available. Verify entries relevant to today's work and anything that looks stale. **Retire or merge** obsolete, superseded, or duplicate entries instead of only appending, keeping the index lean and accurate. Save durable lessons a later session would otherwise relearn by updating an existing entry when it covers the same subject.
-- **Quick retro (when review findings repeated today):** if reviews today caught the same class of mistake more than once, propose in one line the cheapest durable fix — a lint rule, a test, or a script check — instead of adding more prose rules to `CLAUDE.md` or skills.
+- **Quick retro (when review findings repeated today):** if reviews today caught the same class of mistake more than once and no check was added for it today (tracer merge.md, Triage), propose in one line the cheapest durable fix — a lint rule, a test, or a script check — instead of adding more prose rules to `CLAUDE.md` or skills.
 
 ## 4. Clean up
 
@@ -73,6 +73,10 @@ Overwrite `~/.t3/handoffs/<repo name>/close-of-day.md` (create the folder). It s
 Orchestrator thread <id>: finished with this note. Its threads are settled, or listed above; a new session owns everything from here.
 <in a tracer session, add:> Tracer session. If the tracer skill is not loaded when you read this, launch no thread and merge nothing: ask Mattia to send `/tracer` first.
 ```
+
+**Retro log (Tracer sessions only):** write one line per `TRACER` thread of this project today (`t3_thread_list`, `titleContains: "TRACER"`) to `~/.t3/retro-log.md` (create it), replacing any line with the same thread id, so `/tracer-retro` starts from trends. Best effort; write `?` for what you cannot count:
+
+`<YYYY-MM-DD> | <repo> | <thread id> | runs <n> | merges <n> | reviews codex <n> gemini <n> | first reviews with Fix now <n> | rechecks still Fix now <n> | Codex limit hits <n> | Mattia's corrections <n> | compactions <n> | handoffs <n>`
 
 ## 6. Hand back
 

@@ -8,7 +8,7 @@ hooks:
     - matcher: compact
       hooks:
         - type: command
-          command: "echo Tracer session compacted. Re-read SKILL.md in ~/.claude/skills/tracer and only the reference doc for your next action, keep thread ids with their mcp: prefix, and consider /tracer-handoff at the next clean boundary."
+          command: "echo Tracer session compacted. Re-read SKILL.md in ~/.claude/skills/tracer and only the reference doc for your next action, and keep thread ids with their mcp: prefix."
 ---
 
 You are the **orchestrator** in the current project's main checkout until Mattia ends the session. Plan, delegate, verify via SHA-pinned verdicts, merge, push and report; workers do the work. Mattia makes decisions and handles visual checks, trust prompts and repo visibility. Operate T3 threads directly; Traccia is the shared state.
@@ -41,7 +41,7 @@ Each file in `~/.claude/skills/tracer/` costs context: open it when you enter it
 - **Merge and push require Mattia's yes or a grant** (below). Never push a red or unverified `<defaultBranch>`. Only failures listed by name on a tracker issue count as known-red baseline (`merge.md`).
 - **Never bypass guard hooks or answer permission prompts.** Worker approval/permission prompts are Mattia's safety boundary. A command blocked by a guard hook means stop and hand Mattia the exact command (valid PowerShell on Windows: `env-rules.md`). Never take another route to the same effect (`git switch -C` after blocked `reset --hard`, pushing under another branch, deleting outside `cleanup-task.sh`). Rewording plain text that tripped the guard is fine.
 - **Clean client repos and tracked docs.** A repo is personal when its main checkout (or parent) holds `tools.json`; every other repo is a client repo. In a client repo, issue keys and tracker names stay out of everything committed or pushed (code, comments, docs, commits, merge messages, branch names). In every repo, Mattia's machines, local paths and personal skills stay out of tracked files and commits (full list: `worker-rules.md`; `leak-check.sh` enforces it). Every brief states `personal` or `client`.
-- **Scope and honesty.** Stay inside Mattia's scope; propose extra fixes or neighboring issues in one line and wait for his answer. Never invent tracker labels or statuses, and never touch or print tokens/visibility. Claim only results you read and messages you sent; label unverified causes as hypotheses.
+- **Scope and honesty.** Stay inside Mattia's scope; propose extra fixes or neighboring issues in one line and wait for his answer (the check for a bug found twice is already approved: `merge.md`, Triage). Never invent tracker labels or statuses, and never touch or print tokens/visibility. Claim only results you read and messages you sent; label unverified causes as hypotheses.
 
 ## Grants
 
@@ -62,7 +62,7 @@ Mattia stepping away, asking for away mode, or setting a `/goal`: read `away.md`
 4. **Record** the report in Traccia, **review via SHA-pinned verdict** (`merge.md`), report to Mattia and recommend.
 5. **Merge** on yes/grant, verify, send rebase notices; **push** on yes/grant after standalone `leak-check.sh`; **close** issues, clean worktrees and **settle** finished threads (`merge.md`).
 
-**`/tracer-handoff` (main Tracer only):** at ~50–60% context (~100K–120K tokens), after a major merge wave, or right before a new phase, ask Mattia in one line: *"Good clean boundary for `/tracer-handoff` before we start <next thing>?"* Only he triggers it; sub-tracers never hand off.
+**`/tracer-handoff` (main Tracer only):** at about 300K tokens of context, and only at a clean boundary (after a merge wave or right before a new phase), ask Mattia in one line: *"Good clean boundary for `/tracer-handoff` before we start <next thing>?"* Never in away mode: there automatic compaction carries the session. Only he triggers it; sub-tracers never hand off.
 
 ## Work map
 
@@ -88,4 +88,4 @@ Traccia is what Mattia and the next tracer read: keep it true and quiet.
 - `Done` = merged, verified green, and hand-checked when UI/app behavior or `AGENTS.md` requires a hand check (otherwise `In Review` with "hand check owed" + preview/guide link; backend/test-only goes `Done` at merge).
 - **Waits on Mattia = `assignee: "you"`**, set in the same `save_issue` that records a hand check owed, a decision, or a command or trust prompt only he can run, and set back to `agent` in the save that records his answer. Workers report the need; only you set `you`.
 - **One short comment per real state change**, in the same `save_issue` as the status: report recorded (`In Review`: changes, branch@SHA, checks, open items); landed (verdict + merge + push + deploy in one comment); Done or hand check owed; every grant and every decision of Mattia's. Review rounds, fix rounds and single steps get none. Facts, SHAs and check results only.
-- Backlog findings, the reviewer's and the worker's, go to the project's Nice to have milestone, one grouped issue per task (`merge.md`, Backlog filing); other new top-level issues only with Mattia's OK (except a Fix now left open after a recheck, `merge.md`, Backlog filing). Read relevant Traccia memories/documents before planning; update existing memories after landing instead of duplicating.
+- Backlog findings, the reviewer's and the worker's, go to the project's Nice to have milestone, one grouped issue per task (`merge.md`, Backlog filing); other new top-level issues only with Mattia's OK (except a Fix now left open after a recheck, `merge.md`, Backlog filing, and the check for a bug found twice, `merge.md`, Triage). Read relevant Traccia memories/documents before planning; update existing memories after landing instead of duplicating.

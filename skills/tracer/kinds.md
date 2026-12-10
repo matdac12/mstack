@@ -55,5 +55,6 @@ State the kind to Mattia in a word.
 | Small, clear task with no spec or plan | `superpowers:test-driven-development` |
 | Bug | `superpowers:systematic-debugging` |
 | Visual tweak, CSS only | `frontend-design` alone (verified by screenshot or hand check) |
+| A bug kind found twice, with both fixes (`merge.md`, Triage) | `pulizia-codice`, One class mode |
 
 Domain skills (`frontend-design`) stack on top of the table skill, never replace it. Never use `implement-spec`. A plan runs in a fresh thread in the design worktree, unsplit unless Mattia asks; an Implement that turns out bigger or ambiguous goes back to Design; a Fix brief gives symptom + repro and gets back the root cause + a `Red first` reproduction (committed as a test only for a keep-list item: `worker-rules.md`, Code work).

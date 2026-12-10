@@ -21,6 +21,8 @@ Default to subtraction: leave the design slightly simpler, behind the same or a 
 
 From `pulizia-codebase` you receive the input block (repo, `part: codice`, base, head, changed, decisions, open). Run alone (`/pulizia-codice [path]`): follow `~/.claude/skills/pulizia-codebase/storico.md`, Running one part alone; first confirm with Mattia, one question at a time, the repo, the scope (a branch or PR, a folder, or the whole repo), and that he wants fixes and not only a report; take the base from the `codice` row of the Traccia history document, or `full`. A decision in the input stays decided unless its file's hash and the covered lines changed.
 
+**One class mode (a Tracer brief naming one bug kind and its past fixes):** skip the pass's steps 1 and 3 (no audit, no table, no wait for a yes: the tracer already has Mattia's standing OK). Pick the fix level for that one class (step 2); here a Level 4 behaviour test is applied too, when the class is on the Keep list. Then steps 4 to 7, and report like any Tracer worker.
+
 ## What this skill changes itself
 
 It **applies** only small, proven fixes:
