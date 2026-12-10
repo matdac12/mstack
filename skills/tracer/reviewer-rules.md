@@ -23,7 +23,7 @@ Sort every finding into exactly one bucket.
 
 **Drop:** style, naming, taste, cases that need an implausible trigger, a missing test outside the keep list, things this project does not need. Example: "Rename `data` to `orders`." "What if the system clock goes backwards?"
 
-Unsure between Fix now and Backlog: Backlog. Before production (the brief's `Stage:`), legacy data, malformed files we write ourselves and garbled model output are Backlog, never Fix now. No Fix now left: the outcome is clean.
+Unsure between Fix now and Backlog: Backlog. Before production (the brief's `Stage:`), legacy data, malformed files we write ourselves, garbled model output, and races that need the same user acting in two tabs, on two devices, or switching account at the same moment are Backlog, never Fix now. No Fix now left: the outcome is clean.
 
 ## Verdict
 

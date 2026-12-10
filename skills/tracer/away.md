@@ -26,7 +26,7 @@ At each launch, note an expected report time in the work map.
 
 ### Each heartbeat run
 
-Find workers that stopped without reporting or wait on Mattia. Get each moving or park it on its issue (`assignee: "you"`) and carry on with independent work. Update the work map; message only for recoveries, blockers and milestones.
+Find workers that stopped without reporting or wait on Mattia. Get each moving or park it on its issue (`assignee: "you"`) and carry on with independent work. Update the work map; message only for recoveries, blockers and milestones. A run that finds nothing new posts nothing.
 
 How to tell:
 - A worker running within 2× its estimate needs nothing.
