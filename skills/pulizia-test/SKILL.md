@@ -1,12 +1,24 @@
 ---
 name: pulizia-test
-description: "Use when a test suite needs cleaning: tests that prove nothing, duplicate or misplaced tests, skipped tests, tests pinned to internals, or a periodic cleanup run from pulizia-codebase over tests touching recently changed code."
+description: "Use when a test suite needs cleaning: too many tests, a slow or flaky suite, tests that guard nothing important, duplicate, misplaced or skipped tests, or a periodic cleanup run from pulizia-codebase over tests touching recently changed code."
 argument-hint: "[path or test folder]"
 ---
 
 # Pulizia test
 
-A test earns its place by failing when a behaviour users can observe breaks, and by passing when only the internals change. This skill removes, merges or repairs tests that fail that bar, and **proves** every removal: a named keeper test goes red on a one-line production fault. Zero removals is a valid result. There is no target count.
+Few tests, each one important. A test earns its place only by guarding an item on the keep list below; every other test is clutter that costs suite time, flakes and agent attention, and this skill deletes it, one category at a time. The burden of proof sits on the test: it stays when you can name the keep-list item it guards.
+
+## Keep list
+
+A test stays only when it guards one of these, at the project's scale and stage:
+
+1. **Money:** prices, payments, invoices, billing, anything whose bug costs money.
+2. **Data:** storage, migrations, imports and exports, anything whose bug loses or corrupts saved data.
+3. **Security:** login, permissions, secrets, input crossing a trust boundary.
+4. **Contracts:** what other systems rely on: public APIs, webhooks, file and wire formats, CLI flags others script against.
+5. **Repeat bugs:** a bug that happened twice (two fixes in git or the tracker).
+
+Guarding means the test goes red when that behaviour breaks. Two tests guarding the same item: the cheaper one stays. This list is the single home of the rule; other skills point here.
 
 ## Input
 
@@ -18,9 +30,9 @@ Finish each phase before the next.
 
 | Phase | Done when |
 | --- | --- |
-| 1. Scope | every test in scope is listed with the changed production path it exercises and the evidence for that link |
-| 2. Baseline and judge | the baseline is recorded and every test in scope has a verdict with its evidence |
-| 3. Prove, apply, verify | every removal has its proof, the changed suite and the project's full gate are green, coverage reconciles |
+| 1. Scope | every test in scope is listed with the production path it exercises |
+| 2. Baseline and judge | the baseline is recorded and every test in scope names its keep-list item with evidence, or carries a delete category |
+| 3. Prove and apply | every category is proven (proof.md), deleted in its own commit, and the full gate is green |
 | 4. Return | the result block is sent |
 
 ### 1. Scope
@@ -32,39 +44,46 @@ Finish each phase before the next.
 
 ### 2. Baseline and judge
 
-**Baseline**, with the project's own commands, in a clean environment: test IDs including parameter rows, counts of declarations and executed cases kept separate, per-file line and branch coverage of the production files in scope, skips, failures, suite time. Record each command and its exit code.
+**Baseline**, with the project's own commands, in a clean environment. Record each command and its exit code:
+- test count: declarations and executed cases (parameter rows included), kept separate;
+- lines of test code;
+- suite time, and per-test time from the runner (`--durations=0`, a JSON reporter, `go test -json`);
+- flake rate: test jobs on the default branch's CI in the last 30 days that failed and then passed on the same commit, per test where the log names it. No CI history: `unknown`; never loop the suite to measure it;
+- skips and failures;
+- when a coverage tool is already set up: per-file coverage of the production files behind keep-list items.
 
-**No coverage tool?** Add one row to the approval table proposing it (the tool the stack already supports: pytest-cov, c8, `go test -cover`, ...). Without Mattia's yes, skip every coverage step and say so in the report; proofs in phase 3 still run.
+**Judge, cost first:** slowest and flakiest tests first, then the rest. For each test, name the keep-list item it guards, with the production path and the assertion that goes red when it breaks. No item: give it a **delete category**, for example:
+- types or the compiler already prove it;
+- framework, DOM or language behaviour (a click calls its handler, a map maps);
+- timers, sleeps and waits around behaviour no keep-list item needs;
+- snapshots and layout;
+- internals and call shapes (`toHaveBeenCalledWith` on a private helper);
+- mocks that implement what they assert, assertions on data the test built itself, self-comparisons, assertion-free probes;
+- a one-off bug regression;
+- a duplicate of another test's assertion.
 
-**Judge each test** against two imagined edits:
-- Break the behaviour (a wrong value, a skipped or doubled effect). A test that still passes proves nothing.
-- Change the internals and keep every observable result. A test that fails is pinned to the implementation.
+A keep-list test with a weak assertion: **repair** it when no other test guards the item; otherwise it is a duplicate. A keep-list test in the wrong owner's suite: **move** it.
 
-Look for: assertion-free probes; "does not throw" on a path that cannot throw; self-comparisons and expected values computed by the code under test; assertions on data the test built itself; mocks that implement the asserted behaviour; duplicate invocations of one contract; call-shape assertions on internals; error message asserted where callers branch on the error type; names that promise more than the assertions check; tests whose only purpose is keeping a test-only export alive.
+**Failing and skipped tests:** a test that fails on the baseline is a possible product bug: report it, never delete it. Unskip a skipped test and run it: failing, report it the same way; passing, judge it like any other. A conditional skip with a real platform reason is fine.
 
-**Keep** a test that independently guards a public API, protocol, config, migration, storage, security, platform or default-value contract; observable call ordering; a regression with a credible failure mode. A test that fails on the baseline is a possible product bug: report it, never delete it.
+Show Mattia one table **by category**: category, test count, suite time it saves, 2-3 sample test IDs, and why none guards a keep-list item. Below it, one row each for deletes that touch keep-list code (proof.md), repairs, moves and failing tests. Wait for his yes before phase 3, unless the input says he already approved. Every "leave it" becomes a `new-decisions` row.
 
-**Skipped tests:** unskip and run before judging. Passing: judge it like any other. Failing: report as a possible product bug. A conditional skip with a real platform reason is fine.
+### 3. Prove and apply
 
-**Verdict per test:** keep, repair (tighten a weak assertion), consolidate (merge into a keeper, every distinct case preserved, parametrize when the bodies match), move (to the owner's suite), or delete. For each non-keep verdict record: the contract, the input, the assertion, a credible defect, and the keeper with its distinct assertion. Coverage, duplication, flakiness or runtime never authorise a deletion alone: two tests with identical coverage can assert different things.
+On a branch, one category at a time:
+1. **Prove** the category with [proof.md](proof.md).
+2. **Delete** its tests in one commit. Remove a production seam only those tests used, with evidence that no caller, export or config needs it.
+3. **Run** the project's full gate (the command the repo's docs name). Green: next category. Red: put back the tests the failure points to, list them in `new-open` with the failure, rerun until green, then carry on.
 
-Show Mattia the verdict table (only non-keep rows, plus any proposal rows) and wait for his yes before phase 3, unless the input says he already approved. Every "leave it" becomes a `new-decisions` row.
-
-### 3. Prove, apply, verify
-
-Work in small batches, one owner area at a time, on a branch. Each batch: known-good state, one change, run the check, proceed only when green.
-
-- **Prove** each delete or consolidate verdict with the procedure in [proof.md](proof.md) before editing the test, an exact duplicate included (its proof is quick). A proof that is inconclusive keeps the test and adds a `new-open` row.
-- **Apply:** consolidate assertions into the keeper first, then remove. Remove a production seam that only tests used only with evidence that no caller, export or config needs it.
-- **Verify:** rerun the changed tests and their neighbours, then the project's full gate (the command the repo's docs name). Remeasure per-file coverage with the baseline settings; investigate any drop. Check that every intended case still executes.
+Last, rerun the baseline commands: every keep-list test still executes, and keep-list coverage did not drop.
 
 ### 4. Return
 
-Send the result block (`branch`, `proof`, `changes`, `new-decisions`, `new-open`, `registro`, `proposals`). Each removal line names: removed test, contract, keeper and assertion, fault, result. Before and after: declarations, executed cases, per-file coverage, suite time. Run alone, also write the Traccia history document yourself, following `~/.claude/skills/pulizia-codebase/storico.md` (it creates the document when missing, and moves the `test` SHA only once the branch is merged into `main`; until then the branch is recorded as pending).
+Send the result block (`branch`, `proof`, `changes`, `new-decisions`, `new-open`, `registro`, `proposals`). `changes` has one line per category: name, tests removed, proof. Before and after: tests (declarations, executed), lines of test code, suite time, flake rate, the five slowest tests. Run alone, also write the Traccia history document yourself, following `~/.claude/skills/pulizia-codebase/storico.md` (it creates the document when missing, and moves the `test` SHA only once the branch is merged into `main`; until then the branch is recorded as pending).
 
 ## Rules
 
-- Never weaken a valid assertion, change expected product behaviour, or adjust a gate to hide a failure.
+- Keep-list tests keep every valid assertion; expected product behaviour and the gate stay as they are.
 - Mutation edits never reach a commit: check the source is restored, even after an interruption.
 - A test edit is a test-only change: production code changes only to delete a seam that only tests used.
 - Test-writing rules for the repo's `AGENTS.md` go to `proposals` as checks first; prose only for what no check can catch.

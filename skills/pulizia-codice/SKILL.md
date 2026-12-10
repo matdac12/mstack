@@ -33,7 +33,13 @@ Everything structural goes to `proposals`, one line each with the evidence: migr
 
 ## The pass
 
-1. **Find the mistake classes.** Read commits, reverts and review comments since the base (`full`: the last three months), agent instruction files, and comments that explain workarounds. Group the mistakes into classes; a class counts once it happened twice, or when an existing rule is broken because nothing enforces it. Then inspect the changed files (`full`: the scope) for weeds of the same classes, using the catalog in [weeds.md](weeds.md), and run the comment pass in [comments.md](comments.md). Taste-only differences are not weeds.
+1. **Find the weeds.** Done when every file in scope has been read against [weeds.md](weeds.md) and every dead-code candidate has a verdict: removed, proposal, open, or kept with its reason.
+   - **Measure first:** lines of production code in scope, the finding count of the stack's dead-code or unused-export tool (knip, vulture, `deadcode`, cargo-udeps and the like) and the linter's warning count. These are the report's before numbers. No dead-code tool in the stack: one proposal row, and search by hand.
+   - **Dead-code candidates:** the tool's output, plus symbols whose only callers are tests (Dead code proof). A scope over about 50 files: split it by top folder among cheap read-only subagents (Haiku or the like) that return candidates with `file:line`; you prove each candidate yourself.
+   - **Mistake classes:** read commits, reverts and review comments since the base (`full`: the last three months), agent instruction files, and comments that explain workarounds. Group the mistakes into classes; a class counts once it happened twice, or when an existing rule is broken because nothing enforces it. Then inspect the changed files (`full`: the scope) for weeds of the same classes.
+   - **Comments:** run the comment pass in [comments.md](comments.md).
+
+   Taste-only differences are not weeds.
 2. **Pick the fix level for each class**, top first; stop at the highest level that prevents the mistake:
 
    | Level | Fix | Here |
@@ -41,7 +47,7 @@ Everything structural goes to `proposals`, one line each with the evidence: migr
    | 1 | Architecture: one owner per piece of state, one way per task, internals hidden so the wrong import fails, dead and legacy paths deleted | apply only dead code and forward-only layers; the rest is a proposal |
    | 2 | Types: the compiler rejects the bad state; external data parsed at the boundary | proposal |
    | 3 | Lint or CI check whose error names the file, type or function to use instead; if the pattern is common, fail only when a change adds more | apply when small |
-   | 4 | Behaviour test | hand to `pulizia-test` |
+   | 4 | Behaviour test, only for an item on `~/.claude/skills/pulizia-test/SKILL.md`, Keep list | proposal |
    | 5 | Prose rule, only for a judgment call: made prominent, with an example of the failure | hand to `pulizia-documenti` |
 
    Never leave a prose restatement beside a check you just added.
@@ -54,11 +60,11 @@ Everything structural goes to `proposals`, one line each with the evidence: migr
 
 ## Dead code proof
 
-Remove a symbol only when a search of the whole tracked tree, strings included, finds no import, no dynamic dispatch (getattr, registries, routes, handlers by name), no script, eval, config or CI use, and no caller in another language reading it, and it is not part of a published interface (package exports, public endpoints, a CLI, a documented API). Tests that exercise only the removed symbol go with it; list each one in `changes` with the symbol it covered. A test that also covers live behaviour goes to `pulizia-test` instead. Unclean proof: remove nothing, add a `new-open` row with what you found. Planned-but-unused code is Mattia's call: ask, then record the answer as a decision.
+Remove a symbol only when a search of the whole tracked tree, strings included, finds no import outside tests, no dynamic dispatch (getattr, registries, routes, handlers by name), no script, eval, config or CI use, and no caller in another language reading it, and it is not part of a published interface (package exports, public endpoints, a CLI, a documented API). Tests that exercise only the removed symbol go with it; list each one in `changes` with the symbol it covered. A test that also covers live behaviour goes to `pulizia-test` instead. Unclean proof: remove nothing, add a `new-open` row with what you found. Planned-but-unused code is Mattia's call: ask, then record the answer as a decision.
 
 ## Report
 
-Per class: evidence, the level you picked and why a higher one did not work, the units changed with their proof (command, output, the past mistake the check now catches), the updated rule table, open work, proposals, and an Attention list for weak evidence, skipped checks or risky choices ("No flags" is valid). An audit-only request stays a report.
+First the numbers, before and after: production lines in scope, dead-code findings, lint warnings. Then per class: evidence, the level you picked and why a higher one did not work, the units changed with their proof (command, output, the past mistake the check now catches), the updated rule table, open work, proposals, and an Attention list for weak evidence, skipped checks or risky choices ("No flags" is valid). An audit-only request stays a report.
 
 ## Rules
 

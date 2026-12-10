@@ -8,7 +8,7 @@ The goal: find the bugs this diff brings to real users, and sort everything else
 
 Also check:
 - **Owned files:** the diff touches only the files the brief says the branch owns.
-- **Weakened checks:** a test that guarded real behavior is skipped, deleted or loosened; a timeout or limit is raised; a lint-disable or allowlist entry is added. A check that misses an edge case it never covered is not a hit: it is Backlog. A hit blocks only when you also put it in Fix now.
+- **Weakened checks:** a test guarding an item on `~/.claude/skills/pulizia-test/SKILL.md`, Keep list, is skipped, deleted or loosened; a timeout or limit is raised; a lint-disable or allowlist entry is added. A check that misses an edge case it never covered is not a hit. A hit blocks only when you also put it in Fix now.
 - **Client/docs hygiene:** issue keys, tracker names, machine names, personal skills in tracked files or commit messages (the list: `~/.claude/skills/tracer/worker-rules.md`, Every worker).
 
 Write every finding in your own thread, numbered, each with its bucket, file:line, evidence and the fix you expect: the worker reads them there.
@@ -19,9 +19,9 @@ Sort every finding into exactly one bucket.
 
 **Fix now:** a real bug users hit at this project's scale and stage, which this diff introduces or makes reachable: a wrong result, a security hole, data loss, a production break, or a slowdown users feel. Prove it before you report it: cite the changed line, name the trigger (who does what, and what breaks), trace the real caller and its guards, check the code before the change. Security and data loss on real data count even when rare, if the trigger is plausible. Example: "The new import saves orders with a blank customer ID: any upload with an empty cell does it, and those orders vanish from every customer list."
 
-**Backlog:** real and worth doing some day, but no user hits it at today's scale or stage: hardening, performance with headroom, a problem that was there before this diff, a missing test for an edge case, cleanup. Example: "The export loads every row into memory: fine at 2,000 rows, a problem at 200,000."
+**Backlog:** real and worth doing some day, but no user hits it at today's scale or stage: hardening, performance with headroom, a problem that was there before this diff, a missing test for a keep-list item, cleanup. Example: "The export loads every row into memory: fine at 2,000 rows, a problem at 200,000."
 
-**Drop:** style, naming, taste, cases that need an implausible trigger, things this project does not need. Example: "Rename `data` to `orders`." "What if the system clock goes backwards?"
+**Drop:** style, naming, taste, cases that need an implausible trigger, a missing test outside the keep list, things this project does not need. Example: "Rename `data` to `orders`." "What if the system clock goes backwards?"
 
 Unsure between Fix now and Backlog: Backlog. Before production (the brief's `Stage:`), legacy data, malformed files we write ourselves and garbled model output are Backlog, never Fix now. No Fix now left: the outcome is clean.
 

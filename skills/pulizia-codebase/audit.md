@@ -17,10 +17,10 @@ Finish each step before the next.
 4. **The seven points.** Judge each at the scale from step 1: recommend only what pays off for this project. Findings carry `file:line` evidence.
    1. **Architecture:** two ways to do one task, state with more than one owner, unclear module boundaries, legacy code an agent would copy as the right pattern.
    2. **Static analysis:** a missing type checker, linter or formatter, or one that runs nowhere; import or dependency rules worth enforcing; dead code and unused exports.
-   3. **Testing:** behaviours no test covers, tests that give false confidence, places where an integration, golden, property-based or state-walking test would catch a real class of bug. Removing weak tests is `pulizia-test`'s work.
+   3. **Testing:** keep-list behaviours (`~/.claude/skills/pulizia-test/SKILL.md`, Keep list) that no test guards, and a failure class from step 3 that one test would stop. Count the tests outside the keep list and their share of suite time; deleting them is `pulizia-test`'s work. Recommend a test only for a keep-list item.
    4. **Formal methods:** only for a concrete piece of logic that clearly deserves a model or a proof. Usually "none at this scale".
    5. **Runtime:** invariants worth asserting at a boundary; how a failure in production would be noticed (logs, alerts, health checks), and how long it would take.
-   6. **Feedback loop:** the one fast-check command, the CI gate, the time from a mistake to a red signal.
+   6. **Feedback loop:** the one fast-check command, the CI gate, the time from a mistake to a red signal. Then what an agent lacks to verify a change end to end, judged from what you yourself could not check in step 2: running and driving the app, realistic data (a seed, or a copy of real data in a test database), a bench for anything it will be asked to make faster.
    7. **Agent instructions:** prose rules a check could enforce; rules that truly need judgment. Cleaning the text is `pulizia-documenti`'s work.
 
    For each failure class from step 3, name the cheapest point above that would have stopped it. Done when every point has findings or one "already fine" line with the reason, and every failure class is mapped.

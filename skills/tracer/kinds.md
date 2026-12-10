@@ -38,7 +38,7 @@ State the kind to Mattia in a word.
 | Design (brainstorm -> spec -> plan) | Mattia, in the thread (`guides.md`) | spec and plan, committed |
 | Execute a plan | the worker | code, committed |
 | Implement (small, clear) | the worker | code, committed |
-| Fix / debug | the worker | fix + regression test, committed |
+| Fix / debug | the worker | fix, reproduced red first, committed |
 | Review | the reviewer, in its own thread (`merge.md`) | findings in its thread, SHA-pinned verdict to you, no edits |
 | Investigate | the worker | findings report, read-only; actionable findings become issues |
 | Operational / Release | worker + Mattia approval gates (`guides.md`) | executed runbook, verified checks, short summary |
@@ -56,4 +56,4 @@ State the kind to Mattia in a word.
 | Bug | `superpowers:systematic-debugging` |
 | Visual tweak, CSS only | `frontend-design` alone (verified by screenshot or hand check) |
 
-Domain skills (`frontend-design`) stack on top of the table skill, never replace it. Never use `implement-spec`. A plan runs in a fresh thread in the design worktree, unsplit unless Mattia asks; an Implement that turns out bigger or ambiguous goes back to Design; a Fix brief gives symptom + repro and gets back the root cause + a `Red first` regression test committed before the fix.
+Domain skills (`frontend-design`) stack on top of the table skill, never replace it. Never use `implement-spec`. A plan runs in a fresh thread in the design worktree, unsplit unless Mattia asks; an Implement that turns out bigger or ambiguous goes back to Design; a Fix brief gives symptom + repro and gets back the root cause + a `Red first` reproduction (committed as a test only for a keep-list item: `worker-rules.md`, Code work).
