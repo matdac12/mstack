@@ -13,16 +13,17 @@
 #     never copied. Copyable ones (npm, yarn classic, composer) are copied
 #     from the main checkout when the lockfile is byte-identical, then the
 #     project's verify (`git config tracer.depsVerify`, else the ecosystem's
-#     own); a failed verify removes the copy. On Linux and macOS, with uv,
-#     .python-version + requirements-dev.txt (else requirements.txt) and no
-#     uv.lock get a .venv. Install output goes to <git-dir>/tracer-seed.log.
+#     own); a failed verify removes the copy. With uv, a folder with
+#     requirements-dev.txt (else requirements.txt), no uv.lock, and a
+#     .python-version there or at the root gets a .venv. Install output goes
+#     to <git-dir>/tracer-seed.log.
 #   Existing files in the worktree are kept. Env contents are never printed.
 #   The outcome goes to <git-dir>/tracer-seed. The file appears only when
 #   seeding is done (written elsewhere, then renamed into place).
 # Exit 0 seeded, 1 failed, 2 usage.
 set -euo pipefail
 
-[ $# -eq 1 ] || { sed -n '2,22p' "$0"; exit 2; }
+[ $# -eq 1 ] || { sed -n '2,23p' "$0"; exit 2; }
 wt=$1
 note=""; note_tmp=""
 finish() {
@@ -176,11 +177,13 @@ seed_dir() {
       git -C "$wt" diff --quiet -- "${pfx}${lock}" || { git -C "$wt" checkout -q -- "${pfx}${lock}"; say "${pfx}${lock}: restored after the verify rewrote it"; }
     fi
   done
-  # Python without uv.lock: .python-version + requirements-dev.txt (else
-  # requirements.txt) get a .venv from uv. Linux and macOS only; no uv: skipped.
-  local req pyver
+  # Python without uv.lock: requirements-dev.txt (else requirements.txt) get a
+  # .venv from uv, on the .python-version here or at the root. No uv: skipped.
+  local req pyver pyfile=$wdir/.python-version vpy=.venv/bin/python
   case $done_dirs in *" .venv "*) return 0 ;; esac
-  [ "$win" = 0 ] && [ -f "$wdir/.python-version" ] && command -v uv >/dev/null 2>&1 || return 0
+  [ -f "$pyfile" ] || pyfile=$wt/.python-version
+  [ -f "$pyfile" ] && command -v uv >/dev/null 2>&1 || return 0
+  [ "$win" = 0 ] || vpy=.venv/Scripts/python.exe
   if [ -f "$wdir/requirements-dev.txt" ]; then req=requirements-dev.txt
   elif [ -f "$wdir/requirements.txt" ]; then req=requirements.txt
   else return 0; fi
@@ -188,9 +191,9 @@ seed_dir() {
     say "${pfx}.venv: kept the existing one"
     return 0
   fi
-  pyver=$(head -n 1 "$wdir/.python-version" | tr -d '[:space:]')
+  pyver=$(head -n 1 "$pyfile" | tr -d '[:space:]')
   if (cd "$wdir" && echo "== $pfx: uv venv + $req" && uv venv -q --python "$pyver" .venv \
-      && uv pip install -q --python .venv/bin/python -r "$req") >>"$log" 2>&1; then
+      && uv pip install -q --python "$vpy" -r "$req") >>"$log" 2>&1; then
     say "${pfx}.venv: installed (uv venv --python $pyver; uv pip install -r $req)"
   else
     rm -rf -- "${wdir:?}/.venv"
