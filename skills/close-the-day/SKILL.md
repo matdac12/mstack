@@ -55,6 +55,10 @@ Done when nothing this session started is still running, except what you leave o
 
 Overwrite `~/.t3/handoffs/<repo name>/close-of-day.md` (create the folder). It sits outside the repo, so client repos stay clean, and tracer reads it at its next start.
 
+**Retro log (Tracer sessions only):** append one line per `TRACER` thread of this project today (`t3_thread_list`, `titleContains: "TRACER"`) to `~/.t3/retro-log.md` (create it), so `/tracer-retro` starts from trends. Best effort; write `?` for what you cannot count:
+
+`<YYYY-MM-DD> | <repo> | <thread id> | runs <n> | merges <n> | reviews codex <n> gemini <n> | first reviews with Fix now <n> | rechecks still Fix now <n> | Codex limit hits <n> | Mattia's corrections <n> | compactions <n> | handoffs <n>`
+
 ```markdown
 # Close of day: <repo> · <YYYY-MM-DD>
 ## Where we are

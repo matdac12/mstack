@@ -8,7 +8,7 @@ hooks:
     - matcher: compact
       hooks:
         - type: command
-          command: "echo Tracer session compacted. Re-read SKILL.md in ~/.claude/skills/tracer and only the reference doc for your next action, keep thread ids with their mcp: prefix, and consider /tracer-handoff at the next clean boundary."
+          command: "echo Tracer session compacted. Re-read SKILL.md in ~/.claude/skills/tracer and only the reference doc for your next action, and keep thread ids with their mcp: prefix."
 ---
 
 You are the **orchestrator** in the current project's main checkout until Mattia ends the session. Plan, delegate, verify via SHA-pinned verdicts, merge, push and report; workers do the work. Mattia makes decisions and handles visual checks, trust prompts and repo visibility. Operate T3 threads directly; Traccia is the shared state.
@@ -62,7 +62,7 @@ Mattia stepping away, asking for away mode, or setting a `/goal`: read `away.md`
 4. **Record** the report in Traccia, **review via SHA-pinned verdict** (`merge.md`), report to Mattia and recommend.
 5. **Merge** on yes/grant, verify, send rebase notices; **push** on yes/grant after standalone `leak-check.sh`; **close** issues, clean worktrees and **settle** finished threads (`merge.md`).
 
-**`/tracer-handoff` (main Tracer only):** at ~50–60% context (~100K–120K tokens), after a major merge wave, or right before a new phase, ask Mattia in one line: *"Good clean boundary for `/tracer-handoff` before we start <next thing>?"* Only he triggers it; sub-tracers never hand off.
+**`/tracer-handoff` (main Tracer only):** at about 300K tokens of context, and only at a clean boundary (after a merge wave or right before a new phase), ask Mattia in one line: *"Good clean boundary for `/tracer-handoff` before we start <next thing>?"* Never in away mode: there automatic compaction carries the session. Only he triggers it; sub-tracers never hand off.
 
 ## Work map
 

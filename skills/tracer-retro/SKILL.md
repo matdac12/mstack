@@ -21,6 +21,8 @@ You are running an offline **workflow audit and retrospective** for Mattia. Your
 
 Parse optional arguments: lookback window (default **14 days**) and optional project filter (default **all projects**).
 
+First read `~/.t3/retro-log.md` (one line per tracer session, written by `close-the-day`; on the Linux machine too when reachable): its rows in the window give the trend lines, and the steps below explain them.
+
 Gather data in parallel:
 1. **T3 Code threads:**
    - Call `t3_thread_list` (`allProjects: true`, `titleContains: "TRACER"`, `limit: 100`) and `t3_thread_list` (`allProjects: true`, `titleContains: "epic"`, `limit: 100`).
