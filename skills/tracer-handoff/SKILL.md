@@ -34,7 +34,7 @@ If an away heartbeat is bound to this thread, delete it (`delete_scheduled_task`
 
 ## 4. Write the note
 
-Path: `~/.t3/handoffs/<repo name>/tracer-handoff-<YYYY-MM-DD>-<HHMM>.md` (create the folder; time from `date +%H%M`). Write it with the Write tool: the guard hook blocks heredoc file writes (`cat > ... <<EOF`). It sits outside the repo, so client repos stay clean.
+Path: `~/.t3/handoffs/<repo name>/tracer-handoff-<YYYY-MM-DD>-<HHMM>.md` (create the folder; time from `date +%H%M`). Write it with the Write tool, not a heredoc: the guard hook reads heredoc text as part of the command, so a note naming a guarded command gets blocked. It sits outside the repo, so client repos stay clean.
 
 Reference issues, commits, specs and handoff docs by id or path instead of copying them. No secrets or tokens: name where a credential lives. Write only what the live state and the tracker confirm. Thread ids keep their `mcp:` prefix.
 
@@ -84,7 +84,7 @@ Unless Mattia passed `manual`, launch the new top-level `TRACER` thread directly
 - `title`: `"TRACER"`
 - `workspaceStrategy`: `{"type":"root"}`
 - `clientRequestId`: `"tracer-handoff-<YYYY-MM-DD>-<HHMM>"`
-- **Omit** `projectId`, `modelSelection`, `runtimeMode`, and `interactionMode` so the successor inherits this exact project, model, effort, and `full-access` mode (pass `modelSelection` only if Mattia explicitly asked to switch models for the next session).
+- **Omit** `projectId`, `modelSelection`, `runtimeMode`, and `interactionMode` so the successor inherits this exact project, model, effort and runtime mode (pass `modelSelection` only if Mattia explicitly asked to switch models for the next session).
 - `message`:
 
 ```
