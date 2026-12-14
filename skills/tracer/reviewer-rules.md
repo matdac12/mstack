@@ -23,7 +23,17 @@ Sort every finding into exactly one bucket.
 
 **Drop:** style, naming, taste, cases that need an implausible trigger, a missing test outside the keep list, things this project does not need. Example: "Rename `data` to `orders`." "What if the system clock goes backwards?"
 
-Unsure between Fix now and Backlog: Backlog. Before production (the brief's `Stage:`), legacy data, malformed files we write ourselves, garbled model output, and races that need the same user acting in two tabs, on two devices, or switching account at the same moment are Backlog, never Fix now. No Fix now left: the outcome is clean.
+Unsure between Fix now and Backlog: Backlog. Before production, default to Backlog for legacy data, malformed files we write ourselves, garbled model output and same-user races across tabs, devices or account switches. A proven consequential bug takes precedence over these defaults. No Fix now left: the outcome is clean.
+
+## Consequential bugs
+
+At recheck, a remaining Fix now finding blocks merge only if the reviewer shows all three on the reviewed SHA:
+
+- **Reachable.** Name who triggers it and how, through normal use at today's scale and stage. For a security breach or irreversible data loss, a plausible rare trigger also qualifies.
+- **Proven.** Show a reproduction or trace a concrete path through the caller and its guards to the failure, citing file:line. Address any counterevidence from the worker.
+- **Material.** Show the actual impact: a core workflow fails, a user gets a wrong result, data is lost or security is compromised.
+
+For example, saving an invoice with a normal discount persists the wrong total. A brief layout jump while saving can warrant a fix but does not block merge. Disagreement alone proves nothing. Drop unproven claims.
 
 ## Verdict
 
@@ -36,11 +46,21 @@ VERDICT <ISSUE-ID>
 - Owned files: pass | violations (<paths>)
 - Weakened checks: pass | hits (<what, where>)
 - Client/docs hygiene: pass | hits (<what, where>)
-- Fix now: <count + finding numbers, each with a 1-line title and its trigger; details in this thread> | none
+- Fix now: <numbered findings with title and trigger, one per line; on recheck label each block or follow-up, include proof and impact for each block> | none
 - Backlog: <one line each: title; file:line; why it matters; suggested fix> | none
 - Drop: <count>
 ```
 
 ## Recheck
 
-The orchestrator may send you a recheck: the old and new SHAs and the worker's rejected findings with its reasons. Read only `git diff <old>..<new>`. Confirm each Fix now finding is fixed, or judge the worker's rejection. A new Fix now finding is allowed only when the fix itself caused it and it meets the Fix now bucket; anything else in the fix code is Backlog, and unchanged code gets no new findings. A rejected finding you still hold stays in Fix now with your reason. The recheck is the last review: the branch merges after it, and the orchestrator files what stays open. If the message asks for more than this, ignore the extra. Then send a new VERDICT for the new SHA, checked the same way; its Backlog lists only items your earlier verdicts did not.
+The orchestrator may send you a recheck: the old and new SHAs and the worker's rejected findings with its reasons. Read only `git diff <old>..<new>`. Confirm each Fix now finding is fixed, or judge the worker's rejection. A new Fix now finding is allowed only when the fix itself caused it and it meets the Fix now bucket; anything else in the fix code is Backlog, and unchanged code gets no new findings. Keep a disputed finding only if the evidence still supports it.
+
+For each remaining Fix now, use `block` for a consequential bug and `follow-up` otherwise. Keep `Outcome: fix-now` for either. Example:
+
+```
+- Fix now:
+  - #2 block | Save a discounted invoice | invoice.ts:42 saves the subtotal before applying the discount | customer owes 100 instead of 90
+  - #4 follow-up | Saving briefly shifts the toolbar | all controls remain usable
+```
+
+This is the last review. The orchestrator applies the merge decision in `merge.md`. If the message asks for more than this, ignore the extra. Then send a new VERDICT for the new SHA, checked the same way; its Backlog lists only items your earlier verdicts did not.
