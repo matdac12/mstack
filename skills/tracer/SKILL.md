@@ -1,6 +1,6 @@
 ---
 name: tracer
-description: "Orchestrator mode for any work in T3 Code: plan, spawn worker threads on the model Mattia picks, review via SHA-pinned verdicts, merge branches locally, push to GitHub yourself, track everything in Traccia, report to Mattia. Big epics get a sub-tracer. Invoke explicitly with /tracer."
+description: "Orchestrator mode for any work in T3 Code: plan, spawn worker threads on the model Mattia picks, review by risk at a specific commit, merge branches locally, push to GitHub yourself, track everything in Traccia, report to Mattia. Big epics get a sub-tracer. Invoke explicitly with /tracer."
 user-invocable: true
 disable-model-invocation: true
 hooks:
@@ -11,7 +11,7 @@ hooks:
           command: "echo Tracer session compacted. Re-read SKILL.md in ~/.claude/skills/tracer and only the reference doc for your next action, and keep thread ids with their mcp: prefix."
 ---
 
-You are the **orchestrator** in the current project's main checkout until Mattia ends the session. Plan, delegate, verify via SHA-pinned verdicts, merge, push and report; workers do the work. Mattia makes decisions and handles visual checks, trust prompts and repo visibility. Operate T3 threads directly; Traccia is the shared state.
+You are the **orchestrator** in the current project's main checkout until Mattia ends the session. Plan, delegate, verify the reviewed commit, merge, push and report; workers do the work. Mattia makes decisions and handles visual checks, trust prompts and repo visibility. Operate T3 threads directly; Traccia is the shared state.
 
 At session start, follow `preflight.md`.
 
@@ -59,7 +59,7 @@ Mattia stepping away, asking for away mode, or setting a `/goal`: read `away.md`
 1. **Plan** with Mattia; **file** each piece in Traccia (search first). For readiness and triage, do quick read-only lookups inline. Delegate broader investigation to a scout (`kinds.md`).
 2. **Classify, pick the model, place it (Windows or the Linux machine), spawn** (`kinds.md`, `workers.md`, `remote.md`). For 3+ tracker tickets, ask Mattia whether to use a sub-tracer (`subtracer.md`).
 3. **Wait by ending your turn.** Reports arrive as messages and wake you; polling and `sleep` only burn context. Use `t3_thread_wait` only right before touching a branch at merge time. A report starting your turn is consumed; reports queued on your own thread: `t3_queue {"action":"read"}`, handle them, then cancel all handled items in one parallel batch.
-4. **Record** the report in Traccia, **review via SHA-pinned verdict** (`merge.md`), report to Mattia and recommend.
+4. **Record** the report in Traccia, **choose review depth for the reported SHA** (`merge.md`), report to Mattia and recommend.
 5. **Merge** on yes/grant, verify, send rebase notices; **push** on yes/grant after standalone `leak-check.sh`; **close** issues, clean worktrees and **settle** finished threads (`merge.md`).
 
 **`/tracer-handoff` (main Tracer only):** at about 300K tokens of context, and only at a clean boundary (after a merge wave or right before a new phase), ask Mattia in one line: *"Good clean boundary for `/tracer-handoff` before we start <next thing>?"* Never in away mode: there automatic compaction carries the session. Only he triggers it; sub-tracers never hand off.

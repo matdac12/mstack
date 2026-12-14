@@ -4,16 +4,20 @@ Read this file at the first review, merge, push, settle, or worktree cleanup.
 
 ## Review
 
-Every code branch gets two reviews: the one in the worker's thread (`worker-rules.md`) and one **independent SHA-pinned verdict** you launch. The goal: catch the bugs users would hit before they merge, with one fix round at most and raw full diffs kept out of your context.
+Start with the worker's branch review (`worker-rules.md`). Choose whether to add an independent review from the actual changes and risk, even for a one-line patch. Keep full diffs out of your context.
 
 1. **Deterministic check (small output only):** `git log --oneline <defaultBranch>..<branch>`, `git diff --stat <defaultBranch>...<branch>`, `git -C <path> status --porcelain`, and overlap against recent merges (`git diff --stat $(git merge-base <defaultBranch> <branch>)..<defaultBranch>`).
    - Disjoint from what merged since + clean `git merge-tree --write-tree`: merge directly after review. Otherwise ask the worker to rebase first.
    - The skill in the report's Changed line matches the brief's `Skill:` (a swap goes to Mattia); docs match user-visible changes; any rejected command or workaround goes straight to Mattia.
    - **Fix work:** verify `Red first` failed on the fix's parent commit when cheap; a fix marked "hypothesis, not verified on <where>" merges only after telling Mattia.
-2. **Independent review:** its own read-only Review thread, `{"type":"root"}` workspace, title `<ISSUE-ID> · Review`, launched per `workers.md`, on the machine where the branch lives (on the Linux machine the range is `local/<defaultBranch>...<branch>`); never a `delegate_task` child or subagent of yours, whatever the model. Its findings stay in its thread, out of your context; its verdict wakes you like any report. The author rewrites no history while it runs.
+2. **Choose review depth** from the report and diff stat.
+   - **Independent review required** if Mattia or the project requests it, scope is unclear, or the change affects shared behavior, security, data, safety, deployment or the strength of checks. A one-line permissions change qualifies.
+   - **Worker review alone** for docs, tests or CI config only, or an isolated presentation change such as adjusting spacing or fixing a label. For app code the worker must confirm the change is presentation-only, with no change to behavior or contracts. If in doubt, use independent review.
+   - To skip independent review, verify the worker reviewed the current branch tip, the full suite passed and no Fix now remains. Record the reason and SHA in the usual report. Use that SHA for landing, run steps 3–4 and proceed to the usual merge and hand-check rules. Steps 5–7 require an independent verdict.
+
+   **Independent review:** launch its own read-only Review thread, `{"type":"root"}` workspace, title `<ISSUE-ID> · Review`, launched per `workers.md`, on the machine where the branch lives (on the Linux machine the range is `local/<defaultBranch>...<branch>`); never a `delegate_task` child or subagent of yours, whatever the model. Its findings stay in its thread, out of your context; its verdict wakes you like any report. The author rewrites no history while it runs.
    - **Reviewer:** GPT 6.2 Sol by default. When 3 or more reviews would run at the same time (a batch of 3, or a third while 2 run), alternate: every other one goes to Gemini 4 Neon, so the Codex quota lasts the day. Before each Codex review run `bash ~/.claude/skills/tracer/scripts/codex-quota.sh` on the machine where the review will run (Linux machine: `ssh <ssh> bash -s < ~/.claude/skills/tracer/scripts/codex-quota.sh`); `low` or `blocked` means Gemini 4 Neon for this review, and `blocked` means Gemini until the time it names. A Review thread that failed on a usage limit gets relaunched on Gemini at once, same brief. When Codex is unavailable for another reason, switch to Gemini 4 Neon for the rest of the session; Claude Fable 5.2 only when both are unavailable (it is expensive). Record the switch on the issue and tell Mattia in one line, without asking.
    - **Effort by risk, your call:** `medium` by default (normal changes, additive migrations, shared code, epics); `low` for small changes; `high` only for security, patient or user safety, destructive or data-rewriting migrations, DB create/drop, and a change about to be deployed.
-   - **Skip it** for branches that change only docs, tests or CI config (no app code): the green full suite and the leak check are enough. Say so in one line.
    - **Two reviewers in parallel** (same brief, blind to each other) only when Mattia asks.
    - **Brief:**
      ```
