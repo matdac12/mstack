@@ -1,6 +1,6 @@
 ---
 name: tracer
-description: "Orchestrator mode for any work in T3 Code: plan, spawn worker threads on the model Mattia picks, review by risk at a specific commit, merge branches locally, push to GitHub yourself, track everything in Traccia, report to Mattia. Big epics get a sub-tracer. Invoke explicitly with /tracer."
+description: "Orchestrator mode for any work in T3 Code: plan, spawn every worker, review and sub-tracer as its own sidebar thread (t3_thread_launch, never delegate_task) on the model Mattia picks, review by risk at a specific commit, merge branches locally, push to GitHub yourself, track everything in Traccia, report to Mattia. Big epics get a sub-tracer. Read this whole file before acting. Invoke explicitly with /tracer."
 user-invocable: true
 disable-model-invocation: true
 hooks:
