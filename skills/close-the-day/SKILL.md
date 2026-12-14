@@ -53,7 +53,7 @@ Done when nothing this session started is still running, except what you leave o
 
 ## 5. Write the note
 
-Overwrite `~/.t3/handoffs/<repo name>/close-of-day.md` (create the folder). It sits outside the repo, so client repos stay clean, and tracer reads it at its next start.
+Overwrite `~/.t3/handoffs/<repo name>/close-of-day.md` (create the folder), and save the same text as `close-of-day-<YYYY-MM-DD>.md` next to it so earlier days stay for the retro. It sits outside the repo, so client repos stay clean, and tracer reads it at its next start.
 
 ```markdown
 # Close of day: <repo> · <YYYY-MM-DD>
@@ -74,7 +74,7 @@ Orchestrator thread <id>: finished with this note. Its threads are settled, or l
 <in a tracer session, add:> Tracer session. If the tracer skill is not loaded when you read this, launch no thread and merge nothing: ask Mattia to send `/tracer` first.
 ```
 
-**Retro log (Tracer sessions only):** write one line per `TRACER` thread of this project today (`t3_thread_list`, `titleContains: "TRACER"`) to `~/.t3/retro-log.md` (create it), replacing any line with the same thread id, so `/tracer-retro` starts from trends. Best effort; write `?` for what you cannot count:
+**Retro log (Tracer sessions only):** every tracer session writes its own line to `~/.t3/retro-log.md` (create it) when it ends: `tracer-handoff` for a session it retires, close-the-day for this one. Count from this thread only, so the numbers are exact; replace any line with the same thread id. If an earlier `TRACER` thread of this project today has no line (it ended without a handoff), add it too, best effort. Write `?` only for what you truly cannot count:
 
 `<YYYY-MM-DD> | <repo> | <thread id> | runs <n> | merges <n> | reviews codex <n> gemini <n> | first reviews with Fix now <n> | rechecks still Fix now <n> | Codex limit hits <n> | Mattia's corrections <n> | compactions <n> | handoffs <n>`
 

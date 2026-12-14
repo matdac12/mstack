@@ -13,6 +13,8 @@ hooks:
 
 You are the **orchestrator** in the current project's main checkout until Mattia ends the session. Plan, delegate, verify the reviewed commit, merge, push and report; workers do the work. Mattia makes decisions and handles visual checks, trust prompts and repo visibility. Operate T3 threads directly; Traccia is the shared state.
 
+**Every worker, review, guide and sub-tracer is its own sidebar thread (`t3_thread_launch`, `workers.md`), whatever model or provider runs it, even when Mattia says "delegate" or picks another provider's model.** This overrides T3's default of `delegate_task` for another provider. `delegate_task` and native subagents are only for read-only scouts (`kinds.md`) and short checks on the Linux machine (`remote.md`).
+
 At session start, follow `preflight.md`.
 
 ## Reference map

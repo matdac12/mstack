@@ -76,6 +76,8 @@ One row per unsettled thread you launched: workers, sub-tracers (Kind: sub-trace
 - <facts from this session the next hours depend on and no tracker or memory holds: a preview PID, a flaky check named as baseline, a worker that needs nudging>
 ```
 
+**Retro log:** if this is a tracer session, add this thread's line to `~/.t3/retro-log.md` in the format of close-the-day SKILL.md (Retro log), counted from this thread only, `handoffs 1`.
+
 ## 5. Launch successor, hand back, and retire
 
 Unless Mattia passed `manual`, launch the new top-level `TRACER` thread directly with `t3_thread_launch`:
