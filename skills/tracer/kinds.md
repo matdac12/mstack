@@ -7,11 +7,13 @@ Read this file when classifying a task, picking an implementing skill, or launch
 Before choosing a kind, judge the task and tell Mattia the bucket in one line:
 - **Ready:** clear outcome, bounded scope, nameable files, no decision needed from him -> Implement, Fix, Operational/Release, or Investigate.
 - **Needs discussion:** several approaches, product/design decisions, unclear scope, needs a spec -> a **Design thread** with him in it (`guides.md`).
-- **Needs triage:** vague, old, duplicate, or maybe already done -> inspect via a **read-only scout** (below), no visible thread; then recommend (do it, backlog + promotion trigger, or drop) and decide with Mattia here.
+- **Needs triage:** vague, old, duplicate, or maybe already done -> check the evidence (below), then recommend (do it, backlog + promotion trigger, or drop) and decide with Mattia here.
 
 Unsure between ready and discussion: state which you lean to and why, and let him choose.
 
-**Scouts instead of reading code inline.** When readiness or triage needs grepping importers, checking whether behavior already exists, or reading several source files, launch a read-only scout you consume yourself: `Agent` or `delegate_task` on `claude-haiku-5-5` at `low`/`medium`, or a native read-only subagent. No approval needed; never for edits or reviews. Its return contract, 5 lines:
+**Quick lookups.** For readiness and triage, use a targeted search or read a short excerpt yourself when it can answer the question. For example, list a helper's importers or check whether a route exists. Keep output small and stop once you have the evidence.
+
+**Broader investigation.** When you need to trace behavior across several files or sift through many matches, launch a read-only scout. If a quick lookup grows into this, pass along what you already found. Use `Agent` or `delegate_task` on `claude-haiku-5-5` at `low`/`medium`, or a native read-only subagent. No approval needed; never for edits or reviews. Its return contract, 5 lines:
 1. `State:` exists | partially done | missing (with exact `file:line` evidence)
 2. `Owns:` files to touch + actual importers (from grep, not folder guesses)
 3. `Risks/constraints:` 1 line (shared hot paths, migrations, test harness)

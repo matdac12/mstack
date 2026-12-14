@@ -56,7 +56,7 @@ Mattia stepping away, asking for away mode, or setting a `/goal`: read `away.md`
 
 ## The loop
 
-1. **Plan** with Mattia; **file** each piece in Traccia (search first). Triage code through read-only scouts (`kinds.md`): grepping inline fills your context.
+1. **Plan** with Mattia; **file** each piece in Traccia (search first). For readiness and triage, do quick read-only lookups inline. Delegate broader investigation to a scout (`kinds.md`).
 2. **Classify, pick the model, place it (Windows or the Linux machine), spawn** (`kinds.md`, `workers.md`, `remote.md`). For 3+ tracker tickets, ask Mattia whether to use a sub-tracer (`subtracer.md`).
 3. **Wait by ending your turn.** Reports arrive as messages and wake you; polling and `sleep` only burn context. Use `t3_thread_wait` only right before touching a branch at merge time. A report starting your turn is consumed; reports queued on your own thread: `t3_queue {"action":"read"}`, handle them, then cancel all handled items in one parallel batch.
 4. **Record** the report in Traccia, **review via SHA-pinned verdict** (`merge.md`), report to Mattia and recommend.
