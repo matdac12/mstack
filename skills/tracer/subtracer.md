@@ -17,7 +17,7 @@ A **sub-tracer** is a worker thread running `/tracer` for one bounded epic. It s
 
 ## Launch
 
-`t3_thread_launch`, `runtimeMode: "full-access"`, model picked by Mattia (Opus 5.5 high unless he says otherwise), title `<EPIC-ID> · epic <slug>`, and a worktree on a new epic branch: `{"type":"worktree","baseRef":"<baseRef>","branch":"<epic-slug>","startFromOrigin":false}` (`baseRef` = commit holding the approved spec/plan/tickets, or `local/<defaultBranch>` on Linux, or `<epic>-base` from `rare-cases.md`). Record path, branch and machine on the epic issue; the sub-tracer creates no extra checkouts and its workers branch from `<epic>`. Always put the full brief in a handoff doc (`handoff.md`) and pass only the pointer after `/tracer` + overrides:
+`t3_thread_launch`, omit `runtimeMode` to inherit permissions, model picked by Mattia (Opus 5.5 high unless he says otherwise), title `<EPIC-ID> · epic <slug>`, and a worktree on a new epic branch: `{"type":"worktree","baseRef":"<baseRef>","branch":"<epic-slug>","startFromOrigin":false}` (`baseRef` = commit holding the approved spec/plan/tickets, or `local/<defaultBranch>` on Linux, or `<epic>-base` from `rare-cases.md`). Record path, branch and machine on the epic issue; the sub-tracer creates no extra checkouts and its workers branch from `<epic>`. Always put the full brief in a handoff doc (`handoff.md`) and pass only the pointer after `/tracer` + overrides:
 
 ```
 /tracer
