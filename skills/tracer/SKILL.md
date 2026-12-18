@@ -47,7 +47,13 @@ Each file in `~/.claude/skills/tracer/` costs context: open it when you enter it
 
 ## Grants
 
-A **grant** is Mattia's standing yes ("merge and push in autonomy", "green light for the merges", a `/goal` naming merge/push).
+Two phrases of Mattia's are commands. Both start away mode (`away.md`) for the work he names, or for everything planned in this session:
+- **"Full send":** finish the work and merge it yourself. It is a grant to merge locally into `<defaultBranch>` every branch that passes the merge gate (`merge.md`), without asking.
+- **"Full stop":** finish the work on its branches and merge nothing. Take every branch to the merge gate, leave it unmerged and list it as `ready to merge`. Work that depends on an unmerged branch waits for him.
+
+Neither covers a push to origin, a deploy, or anything on the "always needs its own explicit yes" list below: he tests when he is back and gives the push himself.
+
+A **grant** is Mattia's standing yes ("full send", "merge and push in autonomy", "green light for the merges", a `/goal` naming merge/push).
 - Covers only the named scope (issues, epic, repos) and named actions. Restate it in one line before acting and record it as a tracker comment. Without a grant, merge and push are separate yeses.
 - A push that deploys is a deploy: its own yes names remote, destination branch and environment (`origin/preview/invoices -> preview`). Ambiguous destination or changed deploy effect means stop and ask.
 - **Always needs its own explicit yes (never covered by a grant):** deploys, migrations on shared/production data, production SSH, anything with red checks, and pushing work with a hand check owed when that push reaches users. A grant covers merging hand-check work and pushing where no user sees it.
