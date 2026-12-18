@@ -28,6 +28,8 @@ Gather data in parallel:
    - Call `t3_thread_list` (`allProjects: true`, `titleContains: "TRACER"`, `limit: 100`) and `t3_thread_list` (`allProjects: true`, `titleContains: "epic"`, `limit: 100`).
    - Call `t3_project_list` (`limit: 100`) to map `projectId -> title` and `workspaceRoot`.
    - Filter to threads created within the lookback window (and matching the optional project filter).
+   - Sessions that never loaded tracer write no log row: for each project with a close-of-day note in the window, also list its threads (`t3_thread_list` with `projectId`) and include the orchestrating ones, marked "no tracer".
+   - Count Mattia's corrections yourself from his messages in each session (he corrects, repeats himself, or shows annoyance); the log's own count runs low.
 2. **Local skill & context footprint:**
    - Measure line/char/approx-token counts of `skills/tracer/*.md`, `skills/tracer-handoff/*.md`, `skills/close-the-day/SKILL.md` (in `mstack`), plus `~/.t3/machines.md`.
    - Measure `CLAUDE.md` / `AGENTS.md` sizes of projects active in the window (read-only; flag any file >150–200 lines).
@@ -67,4 +69,4 @@ Report concrete measured numbers — never hand-wavy adjectives:
   - **Quick wins (skills/scripts in `mstack`)**
   - **Project-level hygiene proposals** (for Mattia to approve, or defer to `close-the-day` or a `pulizia-codebase` run or audit)
   - **Experiments / workflow ideas**
-- End with **2–4 crisp preference questions** before touching any file, and wait for Mattia's green light.
+- End with **crisp preference questions, as many as the retro needs** (Mattia's 2-question limit does not apply here) before touching any file, and wait for Mattia's green light.

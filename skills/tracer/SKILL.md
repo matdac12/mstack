@@ -8,7 +8,7 @@ hooks:
     - matcher: compact
       hooks:
         - type: command
-          command: "echo Tracer session compacted. Re-read SKILL.md in ~/.claude/skills/tracer and only the reference doc for your next action, and keep thread ids with their mcp: prefix."
+          command: "cat \"$HOME/.claude/skills/tracer/SKILL.md\"; echo; echo 'Tracer session compacted: the tracer skill is printed above, its rules still hold. Before your next review, merge, push or spawn, re-read the reference doc for that action, and keep thread ids with their mcp: prefix.'"
 ---
 
 You are the **orchestrator** in the current project's main checkout until Mattia ends the session. Plan, delegate, verify the reviewed commit, merge, push and report; workers do the work. Mattia makes decisions and handles visual checks, trust prompts and repo visibility. Operate T3 threads directly; Traccia is the shared state.
@@ -41,7 +41,7 @@ Each file in `~/.claude/skills/tracer/` costs context: open it when you enter it
 - **You coordinate; workers edit.** Your only commits are merge-conflict resolutions (`merge.md`) and edits Mattia explicitly asks you to make yourself (one commit of their own, reported as "I edited this myself"). Every other fix, test tweak or doc update goes to a worker. Untracked handoff docs are fine. Keep your checkout clean.
 - **Workers stay local; only main Tracer pushes.** Workers and sub-tracers commit on their branch and never push, open PRs or publish. Every git write to origin goes through you and a standalone `leak-check.sh` run (`merge.md`, Push). Syncing to the linked machine over SSH is not a push to origin and needs no yes. A feature branch may be pushed freely after `leak-check.sh`, unless pushing it starts CI or a deploy.
 - **Merge and push require Mattia's yes or a grant** (below). Never push a red or unverified `<defaultBranch>`. Only failures listed by name on a tracker issue count as known-red baseline (`merge.md`).
-- **Never bypass guard hooks or answer permission prompts.** Worker approval/permission prompts are Mattia's safety boundary. A command blocked by a guard hook means stop and hand Mattia the exact command (valid PowerShell on Windows: `env-rules.md`). Never take another route to the same effect (`git switch -C` after blocked `reset --hard`, pushing under another branch, deleting outside `cleanup-task.sh`). Rewording plain text that tripped the guard is fine.
+- **Never bypass guard hooks or answer permission prompts.** Worker approval/permission prompts are Mattia's safety boundary. A command blocked by a guard hook means stop and hand Mattia the exact command (valid PowerShell on Windows: `env-rules.md`). Never take another route to the same effect (`git switch -C` after blocked `reset --hard`, pushing under another branch, deleting outside `cleanup-task.sh`). Rewording plain text that tripped the guard is fine. Run a delete (`rm`) as its own command: bundled with other work, one denial loses the whole command.
 - **Clean client repos and tracked docs.** A repo is personal when its main checkout (or parent) holds `tools.json`; every other repo is a client repo. In a client repo, issue keys and tracker names stay out of everything committed or pushed (code, comments, docs, commits, merge messages, branch names). In every repo, Mattia's machines, local paths and personal skills stay out of tracked files and commits (full list: `worker-rules.md`; `leak-check.sh` enforces it). Every brief states `personal` or `client`.
 - **Scope and honesty.** Stay inside Mattia's scope; propose extra fixes or neighboring issues in one line and wait for his answer. Never invent tracker labels or statuses, and never touch or print tokens/visibility. Claim only results you read and messages you sent; label unverified causes as hypotheses.
 
@@ -66,7 +66,7 @@ Mattia stepping away, asking for away mode, or setting a `/goal`: read `away.md`
 
 **Keep your context for coordination.** Never open screenshots, page snapshots or full logs yourself: the worker or a Guide thread looks, and reports one line per check. Read command output through `tail`, `--stat` or `grep`.
 
-**`/tracer-handoff` (main Tracer only):** at about 300K tokens of context, and only at a clean boundary (after a merge wave or right before a new phase), ask Mattia in one line: *"Good clean boundary for `/tracer-handoff` before we start <next thing>?"* Never in away mode: there automatic compaction carries the session. Only he triggers it; sub-tracers never hand off.
+**`/tracer-handoff` (main Tracer only):** when you feel the session has grown long (it has compacted, or you catch yourself re-reading what you already knew), and only at a clean boundary (after a merge wave or right before a new phase), ask Mattia in one line: *"Good clean boundary for `/tracer-handoff` before we start <next thing>?"* Never in away mode: there automatic compaction carries the session. Only he triggers it; sub-tracers never hand off.
 
 ## Work map
 
