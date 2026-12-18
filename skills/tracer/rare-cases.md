@@ -23,9 +23,9 @@ Only when Mattia names them; never as a default or fallback.
 ## Integration rehearsal
 
 When two finished branches touch the same files, do not hand-test them separately:
-1. Detached scratch worktree (`git worktree add --detach ~/.t3/worktrees/<repo>/int-<ids> <defaultBranch>`, rerere on); merge both `--no-ff` and resolve conflicts as in `merge.md`, Merge step 2.
+1. Detached scratch worktree (`git worktree add --detach ~/.t3/worktrees/<repo>/int-<ids> <defaultBranch>`, rerere on); merge both `--no-ff` and resolve conflicts as in `merge.md`, Merge, Conflict.
 2. Re-check compilation + full checks (rerere misses semantic additions outside hunks) and build the release artifact (prototype builds only when Mattia asks).
-3. One Guide thread runs the combined hand check. On Mattia's yes, run `merge.md` Merge step 1 with the rehearsal commit SHA as both source and reviewed SHA, verify per step 3, then remove the scratch worktree.
+3. One Guide thread runs the combined hand check. On Mattia's yes, run `merge.md`, Merge, Land with the rehearsal commit SHA as both source and reviewed SHA, verify as it says, then remove the scratch worktree.
 
 ## An epic on unmerged work
 
