@@ -2,7 +2,7 @@
 
 Read this file when entering or leaving away mode, on a `/goal`, or on a heartbeat wakeup. Grants still bind: `SKILL.md`, Grants. The mission is usually already planned (spec, tickets, roadmap); Mattia may read from his phone or not at all.
 
-**Away mode:** Mattia is away from his desk, often for hours. Enter it when he asks, says he is stepping away, or puts it in `/goal`. It ends only when he says he is back ("sono tornato", "I'm at my desk", "end away mode") or "stop"/"conclude"; any other message gets a brief answer and away mode continues.
+**Away mode:** Mattia is away from his desk, often for hours. Enter it when he asks, says he is stepping away, says "full send" or "full stop" (`SKILL.md`, Grants: what each lets you merge), or puts it in `/goal`. It ends only when he says he is back ("sono tornato", "I'm at my desk", "end away mode") or "stop"/"conclude"; any other message gets a brief answer and away mode continues.
 
 **`/goal`:** acknowledge in one line listing what only Mattia can close. When only those remain, post one "waiting on you" note and run `/goal clear`.
 
@@ -10,7 +10,14 @@ Read this file when entering or leaving away mode, on a `/goal`, or on a heartbe
 
 Tell every active worker away mode is on.
 - **Departure reply:** walk through the plan step by step, state the finish line and boundaries, bundle only decisions needed now (each with a recommendation and what proceeds while waiting), and name any deploy destination/live services.
-- **Keep independent work moving:** choose reversible implementation details inside scope and list them as "Decided alone"; park actions requiring approval on the issue with your recommendation (`assignee: "you"`). A question about what he wants that the plan did not settle: park only that piece, finish everything else. Pick models yourself (`workers.md`, Choosing); the laptop is free for full-speed work (`env-rules.md`). Start the heartbeat (below). Report only recoveries, blockers and milestones, one short line each.
+- **Decide everything yourself except these blockers**, and list your calls as "Decided alone". Only these park a piece of work for Mattia:
+  - the merge gate cannot pass (`merge.md`): a `block` finding, a check still red after the stuck rule, a conflict in logic;
+  - what he wants is unclear: a question the plan did not settle;
+  - the work turned out obsolete or already done;
+  - a fix grew into a workaround larger than its problem (`worker-rules.md`, Review findings);
+  - the action is outside the grant: a push, a deploy, production or shared data, deleting data, a permission prompt, a hand check.
+
+  Park only that piece, on its issue with your recommendation (`assignee: "you"`), and finish everything else. Pick models yourself (`workers.md`, Choosing); the laptop is free for full-speed work (`env-rules.md`). Start the heartbeat (below). Report only recoveries, blockers and milestones, one short line each.
 - **Finish line:** one ready-to-use summary (preview URL, verified version, first Guide check, or last verified state + unblocking decision; include a restart prompt before any scheduled shutdown).
 
 When it ends, tell active workers and delete the heartbeat.
