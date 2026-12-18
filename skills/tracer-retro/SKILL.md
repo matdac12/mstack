@@ -23,6 +23,8 @@ Parse optional arguments: lookback window (default **14 days**) and optional pro
 
 First read `~/.t3/retro-log.md` (one line per tracer session, written by `tracer-handoff` and `close-the-day`; on the Linux machine too when reachable), plus the dated `close-of-day-<YYYY-MM-DD>.md` notes in `~/.t3/handoffs/<repo>/`: its rows in the window give the trend lines, and the steps below explain them.
 
+Then read `~/.t3/retro-next.md` if it exists: the list the last retro left, with the checks to measure and the proposals Mattia parked. Answer every line of it in the scorecard, with a number or "not measured, because".
+
 Gather data in parallel:
 1. **T3 Code threads:**
    - Call `t3_thread_list` (`allProjects: true`, `titleContains: "TRACER"`, `limit: 100`) and `t3_thread_list` (`allProjects: true`, `titleContains: "epic"`, `limit: 100`).
@@ -71,3 +73,4 @@ Report concrete measured numbers — never hand-wavy adjectives:
   - **Project-level hygiene proposals** (for Mattia to approve, or defer to `close-the-day` or a `pulizia-codebase` run or audit)
   - **Experiments / workflow ideas**
 - End with **crisp preference questions, as many as the retro needs** (Mattia's 2-question limit does not apply here) before touching any file, and wait for Mattia's green light.
+- Once he has answered, rewrite `~/.t3/retro-next.md` for the next retro: one line per check that should show whether this retro's changes worked (what to count, and the number today), and one line per proposal he parked, with the date. Drop the lines this retro answered.
