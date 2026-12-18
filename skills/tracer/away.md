@@ -25,7 +25,7 @@ When it ends, tell active workers and delete the heartbeat.
 ## Heartbeat
 
 Workers always report, and at his desk Mattia sees the threads himself, so a heartbeat runs **only in away mode while a worker or sub-tracer needs watching**: until its report, or its wait for Mattia, is recorded in the work map. It catches the rare worker that stops without reporting while nobody is watching.
-- **Start** when away mode begins (or at the first launch during it). Reuse a heartbeat bound to this thread if `list_scheduled_tasks` shows one (after a compaction you may not remember its id); otherwise one `schedule_task` bound to this thread, `schedule {"type":"interval","everyMs":1800000}` (30 min), prompt `"Tracer heartbeat: check unreported workers (away.md)"`.
+- **Start** when away mode begins (or at the first launch during it). Reuse a heartbeat bound to this thread if `list_scheduled_tasks` shows one (after a compaction you may not remember its id); otherwise one `schedule_task` bound to this thread, `schedule {"type":"interval","everyMs":3600000}` (60 min), prompt `"Tracer heartbeat: check unreported workers (away.md)"`.
 - **Sub-tracers run no heartbeat of their own:** yours watches each one like a worker. One past 2× its estimate, or idle without a report, gets `t3_thread_send` (`mode: "auto"`): `"Heartbeat from the parent: check your unreported workers once (away.md, Each heartbeat run), then carry on."`
 - **Delete** (`delete_scheduled_task`) when away mode ends or no worker needs watching. Heartbeats bound to another orchestrator's thread are not yours; a `sleep` timer is not a heartbeat.
 
@@ -40,5 +40,5 @@ How to tell:
 - One `t3_thread_list` (`settled:false`, `titleContains` for this project's issue keys, `limit: 10`) shows who runs and who is idle; read a worker's last messages with `runLimit: 1`, `limit: 2`.
 - A worker running past 2× its estimate and quiet may still be moving: `git -C <worktree> log -1 --format=%cr` and `git -C <worktree> status --porcelain` tell (over SSH on the Linux machine). Still quiet: the stuck rule (`merge.md`, Stuck rule).
 - An idle worker whose last message has the report fields has reported: record it. Idle without a report, not ending on a question for Mattia, and with no subagent running (`includeSubagents`): ask once for the report (`t3_thread_send`, `mode: "auto"`).
-- `t3_pending_request {"action":"list"}` shows workers waiting on a request, but omits permission prompts: a running worker with no new activity for 30 min gets its `activity` view checked.
+- `t3_pending_request {"action":"list"}` shows workers waiting on a request, but omits permission prompts: a running worker with no new activity for 60 min gets its `activity` view checked.
 - Dead or failed: `rare-cases.md`, Failed or dead workers. Review threads count too: one failed on a Codex usage limit is relaunched on Gemini at once (`merge.md`, Reviewer).

@@ -19,9 +19,8 @@ Only these for visible worker and review threads; another model only when Mattia
 Option ids: check them in the preflight capabilities output (`jq '.providers[]|select(.providerInstanceId=="<id>")|.models[]|select(.id=="<model>")|.options'`). Claude models take only `effort`.
 
 **Choosing:**
-- **At his desk:** before spawning a worker, design, guide or sub-tracer thread, propose a model matched to difficulty/risk with a one-line reason and wait for his pick. A model he names for a kind of task ("Opus for migrations") holds for the session: record it as a tracker comment and do not re-ask for that kind. Reviews follow `merge.md` without asking.
-- **Away mode:** you choose (Sonnet/Opus by difficulty, unless he already named session models).
-- **Design or Guide** threads are his: always ask. Never switch a running thread's model unless he asks.
+- **Ask once per session.** Before the first spawn, ask Mattia which model runs the workers today (and design, guide and sub-tracer threads, if he wants another), with your pick and a one-line reason. Record his answer as a tracker comment; it holds for the whole session, compactions and handoffs included. Never ask again unless he changes it. Reviews follow `merge.md` without asking.
+- **Away mode with no model named:** you choose, Sonnet or Opus by difficulty. Never switch a running thread's model unless he asks.
 
 `Co-Authored-By` trailer matches the model (`Claude Sonnet 5.5 <noreply@anthropic.com>`, or the model name).
 
