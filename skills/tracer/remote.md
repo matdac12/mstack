@@ -2,7 +2,7 @@
 
 Read this file + `~/.t3/machines.md` the first time you place work on the linked Linux machine, sync to it, or start a preview there (not during preflight).
 
-The Linux machine is much faster for builds, test suites, Docker and databases; Windows has the MCP connectors, client data and Windows apps. Machine labels, hostnames, `local/<defaultBranch>`, the local setup and personal skills stay out of all tracked files, commit messages and tracker text (`leak-check.sh` catches hostnames).
+The Linux machine is much faster for builds, test suites, Docker and databases; Windows has the MCP connectors, client data and Windows apps.
 
 ## Where work runs (your call, no per-session question)
 
@@ -31,7 +31,6 @@ Code moves over SSH, never through origin. Any failure: stop and tell Mattia.
 
 ## Bringing work back & cleanup
 
-- Workers and sub-tracers there never push to origin.
 - Merge with `land.sh merge ... <ssh> <root> <label>` (`merge.md`, Merge). For inspection before merge: `git fetch <ssh>:<root> +<branch>:refs/remotes/<label>/<branch>`.
 - **Cleanup** (after `merge.md`, Clean up steps 1-2): sync first (`land.sh sync`, so `local/<defaultBranch>` holds the merge), then remove a merged worker worktree with `ssh <ssh> bash -s -- <root> <path> <branch> local/<defaultBranch> < ~/.claude/skills/tracer/scripts/remove-worktree.sh`. A task whose worker used `remote-run.sh` also gets `bash ~/.claude/skills/tracer/scripts/remote-run.sh clean <ssh> <remote root> <branch>`. Remove merged `local/<epic>` helper refs with `land.sh drop-remote-ref <repo root> <ssh> <root> local/<branch> local/<defaultBranch>`.
 - Leave no background server or watcher running there unless Mattia asked or a preview awaits his look. Always name the machine and the output path/branch/URL when reporting.

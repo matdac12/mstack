@@ -17,14 +17,12 @@ The worker runs `seed-worktree.sh` first (`worker-rules.md`; its header says wha
 - **Commands handed to Mattia on Windows:** his terminal is PowerShell, not Git Bash. Write valid PowerShell: `$HOME` instead of unquoted `~` (`& "$env:ProgramFiles\Git\bin\bash.exe" "$HOME/.claude/skills/tracer/scripts/cleanup-task.sh" ...`), `taskkill /T /F /PID <pid>` with single slashes (never `//T //F`), and `$root = "..."` instead of `ROOT="..."`.
 - **Wildcards:** `settings.json.*` also matches `settings.json` (trailing `.*` matches empty extension). Always list exact matches before deleting, or name each file.
 - **Running app locks its exe:** release builds into the same target fail at final copy (`Access denied, os error 5`), which `| tail` can hide. Stop the app, build, restart, check exe timestamp.
-- Denied `rm` or blocked command: never retry the same thing; ask Mattia.
 
 ## Shared machine
 
 Workers share Mattia's laptop, often while he is using it.
 - **One machine lock, only when two or more threads would run heavy or timed work on the same machine** (a thread alone on a machine needs none, and you put none in its brief). Granted by you to one worker at a time: timed runs, anything stopping/swapping/driving his apps, GUI tests. Grant by message (`steer`); workers wait instead of polling. While a timed run holds it, run no other builds. `AGENTS.md` may name a lock file.
 - Stop only processes you started, by PID or process tree (`taskkill /T /PID <pid>`); never by image name (`node`, `cargo`).
-- Throwaway test containers (e.g., Postgres) and test servers must bind a unique or ephemeral loopback port (`127.0.0.1:0`) and unique container name, and be removed when finished.
 - Synthetic keystrokes/clicks go only to the test app's own window, never whatever has focus.
 - With peer workers active, throttle test runners (`--maxWorkers=4` for vitest/jest).
 - Swapping his running app: verify which exe runs first, back up settings and restore byte-identical, restart his normal app from its shortcut, report final machine state truthfully.

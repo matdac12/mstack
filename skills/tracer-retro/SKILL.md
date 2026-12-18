@@ -36,6 +36,7 @@ Gather data in parallel:
    - List recent handoff notes under `~/.t3/handoffs/` created in the window (read the 2–3 newest to spot recurring gotchas or rule drift).
 3. **Sample recent thread activity (3–5 representative threads):**
    - Pick the heaviest/newest main TRACER threads (and 1–2 sub-tracers if present) and read sampled slices via `t3_thread_read` (`view: "activity"`, `maxCharsPerItem: 250`, small targeted ranges — start, mid, end) to see *what actually consumed turns and context* rather than guessing.
+   - Hand each session's reading to a subagent on Sonnet (`model: "sonnet"`) with the questions to answer: the transcripts stay out of your context and off the most expensive model.
    - Where useful, inspect 2–4 recent Review or Worker threads to check reviewer signal-to-noise and worker fix-round counts.
 4. **Optional external check:** only if Mattia asks (or mentions an article/paper/model update), run targeted web research or delegate a read-only research task to Codex (`gpt-6.2-sol`, `reasoningEffort: "high"`).
 
