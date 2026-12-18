@@ -22,7 +22,7 @@ The worker runs `seed-worktree.sh` first (`worker-rules.md`; its header says wha
 ## Shared machine
 
 Workers share Mattia's laptop, often while he is using it.
-- **One machine lock**, granted by you to one worker at a time: timed runs, anything stopping/swapping/driving his apps, GUI tests. Grant by message (`steer`); workers wait instead of polling. While a timed run holds it, run no other builds. `AGENTS.md` may name a lock file.
+- **One machine lock, only when two or more threads would run heavy or timed work on the same machine** (a thread alone on a machine needs none, and you put none in its brief). Granted by you to one worker at a time: timed runs, anything stopping/swapping/driving his apps, GUI tests. Grant by message (`steer`); workers wait instead of polling. While a timed run holds it, run no other builds. `AGENTS.md` may name a lock file.
 - Stop only processes you started, by PID or process tree (`taskkill /T /PID <pid>`); never by image name (`node`, `cargo`).
 - Throwaway test containers (e.g., Postgres) and test servers must bind a unique or ephemeral loopback port (`127.0.0.1:0`) and unique container name, and be removed when finished.
 - Synthetic keystrokes/clicks go only to the test app's own window, never whatever has focus.
