@@ -29,9 +29,9 @@ It **applies** only small, proven fixes:
 - dead code, with proof that nothing uses it (below);
 - wrappers with one caller, adapters with no second implementation, pass-through methods: inline them;
 - comments outside the keep list in [comments.md](comments.md), as one comment-only commit;
-- a small lint or CI check whose error names what to use instead, for a mistake class: a rule in the project's existing linter, or one short script wired into the test suite or CI. A new tool or a check that needs its own framework is a proposal.
+- a small lint or CI check whose error names what to use instead, for a mistake class or for comments (comments.md, Keep them from coming back): a rule in the project's existing linter, or one short script wired into the test suite or CI. A new tool or a check that needs its own framework is a proposal.
 
-Everything structural goes to `proposals`, one line each with the evidence: migrations of callers, branded or new types, parsing at a boundary, state machines, redesigns, splitting modules. Each becomes separate work only on Mattia's yes.
+Everything structural goes to `proposals`, one line each with the evidence and the risk (low, medium or high, and what could break): the code fix behind a comment, migrations of callers, branded or new types, parsing at a boundary, state machines, redesigns, splitting modules. Each becomes separate work only on Mattia's yes.
 
 ## The pass
 
