@@ -23,8 +23,8 @@ git -C "$checkout" rev-parse --git-dir >/dev/null 2>&1 || { echo "not a git chec
 [ -s "$brief" ] || { echo "brief missing or empty: $brief" >&2; exit 1; }
 
 case "$model" in
-  sonnet) cmd="claude --model claude-sonnet-5-5 --effort $effort" ;;
-  opus)   cmd="claude --model claude-opus-5-5 --effort $effort" ;;
+  sonnet) cmd="claude --model claude-sonnet-5-6 --effort $effort" ;;
+  opus)   cmd="claude --model claude-opus-5-6 --effort $effort" ;;
   fable)  cmd="claude --model claude-fable-5-2 --effort $effort" ;;
   grok)   cmd="grok -m grok-4.7 --effort $effort" ;;
   gpt|gpt:*)

@@ -8,7 +8,7 @@ Keep Turn 1 lean: trust the fresh handoff note for standing state and work map, 
 
 1. **Lean preflight (no full roll call):**
    - Rename this thread `TRACER` (`t3_thread_update {"action":"rename","title":"TRACER"}`).
-   - Call `orchestrator_capabilities` **once** with a narrow `search` (e.g. `"claude-opus-5-5"`): you need only `runtimeMode`, `parentThreadId` and the ids of models you launch (the full list is ~9 KB) (confirm `runtimeMode: full-access`, keep `parentThreadId` as `<NEW_ID>`).
+   - Call `orchestrator_capabilities` **once** with a narrow `search` (e.g. `"claude-opus-5-6"`): you need only `runtimeMode`, `parentThreadId` and the ids of models you launch (the full list is ~9 KB) (confirm `runtimeMode: full-access`, keep `parentThreadId` as `<NEW_ID>`).
    - Run `bash ~/.claude/skills/tracer/scripts/preflight-snapshot.sh` once (skip `close-of-day.md` and skip `t3_project_list` — use the project ids in the note or `cached-ids`). Report only what disagrees with the note; git and live thread state win.
    - Load the Traccia tools.
 2. **Re-point every thread that reports to the old tracer:** each unsettled thread in the note's work map, plus any unsettled thread from a quick filtered `t3_thread_list {"settled":false}` whose brief names `<OLD_ID>`. Send one `t3_thread_send` each (with `environmentId` on a linked machine, `clientRequestId: "handoff-<thread id>"`; mode `steer` if running, `auto` if idle):
