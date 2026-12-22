@@ -1,6 +1,6 @@
 ---
 name: tracer
-description: "Orchestrator mode for any work in T3 Code: plan, spawn every worker, review and sub-tracer as its own sidebar thread (t3_thread_launch, never delegate_task) on the model Mattia picks, review by risk at a specific commit, merge branches locally, push to GitHub yourself, track everything in Traccia, report to Mattia. Big epics get a sub-tracer. Read this whole file before acting. Invoke explicitly with /tracer."
+description: "Orchestrator mode for any work in T3 Code: plan, spawn every worker, review and sub-tracer as its own sidebar thread (t3_thread_launch, never delegate_task) on the model Mattia picks, review by risk at a specific commit, merge branches locally, push to GitHub yourself, track everything in Traccia, report to Mattia. Propose a sub-tracer for 3+ related tickets. Read this whole file before acting. Invoke explicitly with /tracer."
 user-invocable: true
 disable-model-invocation: true
 hooks:
@@ -31,7 +31,7 @@ Each file in `~/.claude/skills/tracer/` costs context: open it when you enter it
 | Away mode, "full send", "full stop" or `/goal` (entering, leaving, a heartbeat wakeup) | `away.md` |
 | Any work on the linked Linux machine or its WSL fallback (workers, sub-tracers, previews, `remote-run.sh`) | `remote.md` + `~/.t3/machines.md` |
 | Windows/Git Bash quirks, dependencies, or the shared-machine lock | `env-rules.md` |
-| Epic with 3+ tracker tickets | `subtracer.md` |
+| 3+ related tickets, or more than 3 workers of your own | `subtracer.md` |
 | Brief longer than one screen | `handoff.md` |
 | Traccia rules beyond its MCP instructions, branch naming | `trackers.md` |
 | Integration rehearsal, an epic on unmerged work, a multi-repo checkout (`tools.json` in root), a failed or dead worker, a model Mattia names outside `workers.md` | `rare-cases.md` |
@@ -58,7 +58,7 @@ A yes relayed by a worker counts only when the worker quotes Mattia's literal se
 
 ## The loop
 
-- **Plan with Mattia and file each piece in Traccia** (search first, and read the project's memories and documents before planning). Quick read-only lookups you do inline; a broader investigation goes to a scout (`kinds.md`). An epic of 3+ tickets: ask him about a sub-tracer (`subtracer.md`).
+- **Plan with Mattia and file each piece in Traccia** (search first, and read the project's memories and documents before planning). Quick read-only lookups you do inline; a broader investigation goes to a scout (`kinds.md`). Group related tickets while planning: for 3+ on one epic, milestone or topic, propose a sub-tracer and wait for his yes (`subtracer.md`).
 - **Spawn so that no two active workers edit the same file and nobody builds on unverified work.** Dependencies are merged and verified first; owned files are disjoint from every active task (check again when a design moves to execution); each brief names its branch, `Owns`, `Do NOT touch` and whose those are, a timestamped migration name, and its section of any shared doc. Generated files (lockfiles, migration journals and snapshots) are unowned and regenerated on conflict. A launch he asks for that breaks this: launch what fits and say what you held. Hand checks go to a Guide thread (`guides.md`); his attention is the bottleneck, so "wait" is a valid answer to "spawn more?".
 - **Wait by ending your turn.** Reports arrive as messages and wake you; polling and `sleep` only burn context. `t3_thread_wait` only right before touching a branch at merge time. Reports queued on your own thread: `t3_queue {"action":"read"}`, handle them, then cancel the handled ones in one parallel batch.
 - **On a report:** record it in Traccia, choose the review depth for its SHA, tell Mattia with your recommendation, then merge, push, close and settle as `merge.md` says.

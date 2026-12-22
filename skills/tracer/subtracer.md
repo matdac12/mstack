@@ -1,14 +1,17 @@
-# Sub-tracers: a single-session tracer per epic
+# Sub-tracers: a single-session tracer per group of related tickets
 
-Read this file when an epic has 3+ tracker tickets.
+Read this file when 3+ tickets are related, or you would run more than 3 workers of your own.
+
+The goal: one report per group reaches the main tracer instead of one per worker, so Mattia's messages do not wait behind them.
 
 A **sub-tracer** is a worker thread running `/tracer` for one bounded epic. It spawns its own workers, merges them into its epic branch, and reports to the parent Tracer only at the end. It stays **single-session** (never runs `/tracer-handoff`).
 
 ## When & sizing
 
-- **3–5 tracker tickets** that form one hand-offable unit, or when Mattia asks. A superpowers plan without tickets is one execution thread (`kinds.md`). Two tasks, or front/back on one small change, stay plain workers.
+- **3–5 related tickets:** an epic, a milestone, or loose tickets on the same topic or area, or when Mattia asks. Loose tickets get a parent issue once he says yes; it is the epic everywhere below.
+- **More than 3 workers of your own** running or about to start: look for a group among the tickets not started yet and propose it. Unrelated tickets stay plain workers. A superpowers plan without tickets is one execution thread (`kinds.md`). Two tasks, or front/back on one small change, stay plain workers.
 - **6+ tickets:** propose two sequential or disjoint waves (3–5 tickets each) so each sub-tracer finishes cleanly inside one session.
-- **Always ask Mattia** whether to use a sub-tracer, in one line with your recommendation ("sub-tracer on the Linux machine, or workers managed here?"). Never launch unasked. In away mode, ask in the departure reply; if the need comes up later, choose and note why.
+- **You propose, Mattia chooses.** One line while planning, before any of the group's workers start: the tickets, why they belong together, your recommendation ("ABC-4, 6 and 9 are all the editor: one sub-tracer?"). Launch only on his yes. In away mode, propose in the departure reply; if the need comes up later, use plain workers and note it.
 
 ## Where it runs (no question)
 
@@ -30,8 +33,9 @@ You are the sub-tracer for <EPIC-ID>, epic branch `<epic>`. Parent thread: <PARE
 - Epic and sub-issues: <IDS>. A sub-issue goes In Review when merged into `<epic>`, Done once hand-checked (or at merge if none). Leave the epic In Progress; the parent closes it.
 - Grants and away mode from the parent: <none | restated>. You run no heartbeat: the parent watches you, and on its nudge you check your workers once (away.md, Each heartbeat run).
 - Order and parallelism follow issue `blockedBy` edges. Grant the machine lock one worker at a time for timed runs or app swaps.
-- Ask Mattia directly in this thread for hand checks and decisions. Start his hand-check preview only after every ticket is merged, the full suite (including service-gated variants) is green, and any epic review + fix round are merged and verified.
-- Report to the parent only when all tickets are done or blocked on the parent, via `t3_thread_send` (mode `queue`) as one message and your last act: final branch + SHA, worktree clean, per-ticket summary, checks with real output, hand-check results, open decisions, Backlog findings filed in Nice to have (merge.md, Backlog filing); the parent does not file them again.
+- Ask Mattia directly in this thread for hand checks and decisions. Start his hand-check preview only after every ticket is merged or stuck, the full suite (including service-gated variants) is green, and any epic review + fix round are merged and verified.
+- A stuck ticket holds up only itself and what depends on it: leave its branch out of `<epic>`, finish the rest, and list it in the report with its branch and what it needs.
+- Report to the parent only when every ticket is done or stuck, via `t3_thread_send` (mode `queue`) as one message and your last act: final branch + SHA, worktree clean, per-ticket summary, checks with real output, hand-check results, open decisions, Backlog findings filed in Nice to have (merge.md, Backlog filing); the parent does not file them again.
 - AGENTS.md product rules still hold.
 ```
 
@@ -40,7 +44,7 @@ You are the sub-tracer for <EPIC-ID>, epic branch `<epic>`. Parent thread: <PARE
 - Never `t3_thread_wait` on a sub-tracer: its report wakes your turn. If only a pointer arrives, `t3_thread_read` (`view:"messages"`) before reviewing.
 - Review the epic (`merge.md`, Review) focused on shared hot paths + `git merge-tree --write-tree <defaultBranch> <epic>` (on the Linux machine, fetch `+<epic>:refs/remotes/<label>/<epic>` first or let `land.sh merge` fetch it).
 - Verify any claims about Mattia's machine or environment yourself.
-- Report to Mattia, merge on yes/grant, push on a separate yes/grant, close the epic, settle the sub-tracer, and clean up its worktree and any `local/<epic>` ref (`land.sh drop-remote-ref`).
+- Report to Mattia, merge on yes/grant, push on a separate yes/grant, close the epic (it stays open while a left-out ticket is unfinished; that branch is now yours), settle the sub-tracer, and clean up its worktree and any `local/<epic>` ref (`land.sh drop-remote-ref`).
 
 ## Rebase notice to a sub-tracer
 

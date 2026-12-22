@@ -11,7 +11,7 @@ Mattia's thread; do not steer it, wait for its report. Ask him the model and the
 
 Design brief: goal, issue, method, spec/plan paths (project convention, else `docs/superpowers/specs/` and `plans/`), owned files, the `worker-rules.md` line, commit docs only (unless gitignored by the project), implement nothing, report only after Mattia approves the plan. Route execution by output:
 - **Superpowers plan, no tickets:** one execution thread; always ask native vs subagent-driven (never pick for him).
-- **3+ tracker tickets:** ask about a sub-tracer in the same message (`subtracer.md`).
+- **3+ tracker tickets:** propose a sub-tracer in the same message (`subtracer.md`).
 - **Away mode:** never start a design thread; park it.
 
 ## Hand-check guide
