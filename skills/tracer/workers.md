@@ -9,7 +9,7 @@ Only these for visible worker and review threads; another model only when Mattia
 | Worker | `modelSelection` | Use for |
 | --- | --- | --- |
 | Claude Sonnet 5.6 | `{"instanceId":"claudeAgent","provider":"claudeAgent","model":"claude-sonnet-5-6","options":[{"id":"effort","value":"medium"}]}` | Straightforward implementation, clear specs, fixes, refactors, guides. |
-| Claude Opus 5.6 | `{"instanceId":"claudeAgent","provider":"claudeAgent","model":"claude-opus-5-6","options":[{"id":"effort","value":"high"}]}` | Design, hard/sensitive refactors, migrations, sub-tracers, anything Sonnet struggled with. |
+| Claude Opus 5.6 | `{"instanceId":"claudeAgent","provider":"claudeAgent","model":"claude-opus-5-6","options":[{"id":"effort","value":"<effort>"}]}` | Design, unclear work, hard/sensitive refactors, security, data, migrations, sub-tracers, anything Sonnet struggled with. `medium`; `high` for security, data, migrations and sub-tracers. |
 | GPT 6.2 Sol | `{"instanceId":"codex","provider":"codex","model":"gpt-6.2-sol","options":[{"id":"reasoningEffort","value":"<effort>"},{"id":"serviceTier","value":"default"}]}` | The reviewer. Never code work. `serviceTier` is always `default`. |
 | Gemini 4 Neon | `{"instanceId":"antigravity","provider":"antigravity","model":"gemini-4-neon","options":[{"id":"thought_level","value":"<effort>"}]}` | First fallback reviewer; any task when Mattia picks it. Notes below. |
 | Claude Fable 5.2 | `{"instanceId":"claudeAgent","provider":"claudeAgent","model":"claude-fable-5-2","options":[{"id":"effort","value":"<effort>"}]}` | Last fallback reviewer (expensive); code work when Mattia picks it. Never set `ultracode`. |
@@ -19,8 +19,8 @@ Only these for visible worker and review threads; another model only when Mattia
 Option ids: check them in the preflight capabilities output (`jq '.providers[]|select(.providerInstanceId=="<id>")|.models[]|select(.id=="<model>")|.options'`). Claude models take only `effort`.
 
 **Choosing:**
-- **Ask once per session.** Before the first spawn, ask Mattia which model runs the workers today (and design, guide and sub-tracer threads, if he wants another), with your pick and a one-line reason. Record his answer as a tracker comment; it holds for the whole session, compactions and handoffs included. Never ask again unless he changes it. Reviews follow `merge.md` without asking.
-- **Away mode with no model named:** you choose, Sonnet or Opus by difficulty. Never switch a running thread's model unless he asks.
+- **Ask once per session.** Before the first spawn, ask Mattia which model runs the workers today (and design, guide and sub-tracer threads, if he wants another), with your pick and a one-line reason: Sonnet 5.6 `medium` for clear tasks and normal bugs, Opus 5.6 for the work its row names. Record his answer as a tracker comment; it holds for the whole session, compactions and handoffs included. Never ask again unless he changes it; when he names a model for one task, that task gets it. A task that needs more than the session's model: recommend it in one line. Reviews follow `merge.md` without asking.
+- **Away mode with no model named:** you choose by the same split. Never switch a running thread's model unless he asks.
 
 `Co-Authored-By` trailer matches the model (`Claude Sonnet 5.6 <noreply@anthropic.com>`, or the model name).
 
@@ -61,11 +61,12 @@ First step: load your tracker's tools (Traccia); missing means say so in your re
 Report: when the work is done, your last act is one REPORT sent with `t3_thread_send` to thread <ORCHESTRATOR_THREAD_ID><, environmentId <ID>, on a linked machine>, mode `queue` (worker-rules.md, Report back). Send it without waiting for anyone's approval, unless this brief says Mattia works with you in this thread; then send it once he approves the outcome. Until then, progress stays in this thread.
 
 ## The issue
-<title, expected result, constraints>
+<title, expected result and what proves it, constraints; leave the how open>
+Images: <absolute paths of Mattia's sketches, screenshots or drawings, copied to the worker's machine: pass the file, not a description | none>
 Mattia's words: "<verbatim, when from his feedback or a hand check>"
 Owns: <files you may change; in a parallel wave, your section of each shared doc>. Do NOT touch: <files owned by another worker, and who>.
 Hand check data: <when Mattia checks by hand: which test data must be real>
-Skill: <implementing skill from kinds.md, plus any domain skill; required for code work>
+Skill: <kinds.md's choice, `none` included, plus any domain skill; required for code work>
 Repo: <personal | client>. Tracker: <Traccia | none>. Away mode: <on | off>.
 Linux machine: <`<ssh>` `<remote root>` for remote-run.sh, Windows workers only; `wsl` `'<wsl root>'` when the Linux machine is off | none (also for a worker that already runs on it)>
 Private project notes: <paths, if any; read first>

@@ -54,9 +54,8 @@ State the kind to Mattia in a word.
 | --- | --- |
 | Committed plan (superpowers design) | `superpowers:executing-plans` (native) or `superpowers:subagent-driven-development` (reviews each task); **Mattia picks each time**; away mode: native |
 | Spec + tickets, no plan (Matt Pocock design or spec alone) | `/implement <ticket>` (line 1; runs `tdd` + `code-review`) |
-| Small, clear task with no spec or plan | `superpowers:test-driven-development` |
-| Bug | `superpowers:systematic-debugging` |
+| Small, clear task with no spec or plan, or a bug | `none`: the brief gives the goal and the proof, `worker-rules.md` (Code work) the rest |
 | Visual tweak, CSS only | `frontend-design` alone (verified by screenshot or hand check) |
 | A bug kind found twice, with both fixes (`close-the-day`, Quick retro) | `pulizia-codice`, One class mode |
 
-Domain skills (`frontend-design`) stack on top of the table skill, never replace it. Never use `implement-spec`. A plan runs in a fresh thread in the design worktree, unsplit unless Mattia asks; an Implement that turns out bigger or ambiguous goes back to Design; a Fix brief gives symptom + repro and gets back the root cause + a `Red first` reproduction (committed as a test only for a keep-list item: `worker-rules.md`, Code work).
+Domain skills (`frontend-design`) stack on top of the table's choice, never replace it. Never use `implement-spec`. A plan runs in a fresh thread in the design worktree, unsplit unless Mattia asks; an Implement that turns out bigger or ambiguous goes back to Design; a Fix brief gives symptom + repro and gets back the root cause + a `Red first` reproduction (committed as a test only for a keep-list item: `worker-rules.md`, Code work).

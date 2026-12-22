@@ -16,7 +16,7 @@ First step: load your tracker's tools, or say in the report they are missing. Th
 ## Context you need
 Why, and background not obvious from the code.
 ## Read first
-- `path` or URL: what to look for
+- `path` or URL: what to look for (Mattia's sketches and screenshots as files, not described)
 ## Ownership
 Owns: <files; in a parallel wave, its own section of each shared doc>. Do NOT touch: <files, and who owns them>.
 ## Constraints
@@ -26,7 +26,7 @@ Checklist with the commands to verify, ending with the in-thread review pass (wo
 ## Reporting
 <the line: read ~/.claude/skills/tracer/worker-rules.md first and follow it; then the report line from workers.md (Brief), word for word, with thread <ORCHESTRATOR_THREAD_ID> (and its environmentId on a linked machine)>
 ## Skill
-<the implementing skill from kinds.md, plus any domain skill; required when the task writes code>
+<kinds.md's choice, `none` included, plus any domain skill; required when the task writes code>
 ```
 
 For continuing work already started, use instead: Goal, Where we are (say if tests failed or a step was skipped), Key decisions (and what was rejected), Open questions, Next steps, Files that matter.

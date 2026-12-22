@@ -7,7 +7,7 @@
 | Key | Command `spawn-worker.sh` runs | Use for |
 | --- | --- | --- |
 | `sonnet` | `claude --model claude-sonnet-5-6 --effort <e>` | Implementation, execute-a-plan, fixes, refactors. The default, at `medium`. |
-| `opus` | `claude --model claude-opus-5-6 --effort <e>` | Design, hard refactors, anything Sonnet struggled with, at `high`. |
+| `opus` | `claude --model claude-opus-5-6 --effort <e>` | Design, hard refactors, anything Sonnet struggled with, at `medium`; `high` for security, data and migrations. |
 | `fable` | `claude --model claude-fable-5-2 --effort <e>` | **A review model**: second-model reviews (tracer merge.md, Review), read-only, effort by risk there. Code work only when Mattia picks it. Never its `ultracode` option. |
 | `gpt` or `gpt:<model>` | `codex --no-daemon --sandbox danger-full-access -m <model> -c model_reasoning_effort=<e>` (default model `gpt-6.2-sol`) | **A review model, and nothing else**, as in tracer: Mattia's OpenAI plan is small. Another GPT model (`gpt:gpt-6-luna`) only when he names it. |
 | `grok` | `grok -m grok-4.7 --effort <e>` | Any task, only when Mattia picks it; ask the effort (`low`, `medium`, `high`, `xhigh`) unless he gave one. |
