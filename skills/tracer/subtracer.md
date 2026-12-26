@@ -4,7 +4,7 @@ Read this file when 3+ tickets are related, or you would run more than 3 workers
 
 The goal: one report per group reaches the main tracer instead of one per worker, so Mattia's messages do not wait behind them.
 
-A **sub-tracer** is a worker thread running `/tracer` for one bounded epic. It spawns its own workers, merges them into its epic branch, and reports to the parent Tracer only at the end. It stays **single-session** (never runs `/tracer-handoff`).
+A **sub-tracer** is a worker thread running `/tracer` for one bounded epic. It spawns its own workers, merges them into its epic branch, and reports to the parent Tracer only at the end.
 
 ## When & sizing
 
@@ -27,7 +27,7 @@ A **sub-tracer** is a worker thread running `/tracer` for one bounded epic. It s
 
 You are the sub-tracer for <EPIC-ID>, epic branch `<epic>`. Parent thread: <PARENT_THREAD_ID><, environmentId <WINDOWS_ENV_ID> if on the Linux machine>. These overrides win over the skill:
 - Your worktree is your "main checkout" and `<epic>` is your `<defaultBranch>`; preflight accepts that. First seed it: `bash ~/.claude/skills/tracer/scripts/seed-worktree.sh <your worktree>`. Your workers branch from `<epic>`; you merge them into it following merge.md (review, full checks, rebase notices), running `land.sh` as `TRACER_DEFAULT=<epic> bash ~/.claude/skills/tracer/scripts/land.sh merge ...`.
-- You never push to origin, open PRs, merge into `<realDefaultBranch>`, or run `/tracer-handoff`. merge.md's Push section does not apply.
+- You never push to origin, open PRs, or merge into `<realDefaultBranch>`. merge.md's Push section does not apply.
 - Machine: <you run on the Linux machine: spawn your workers here | you run on Windows with the Linux machine <label> at <ssh> <remote root>: sync `<epic>` with `TRACER_DEFAULT=<epic> bash ~/.claude/skills/tracer/scripts/land.sh sync ...`, branch workers there from `local/<epic>`, pass `local/<epic>` to `remove-worktree.sh`, never fast-forward its main checkout onto `<epic>` | Windows only>.
 - Model and skills are decided: workers run <model> and use <skill from kinds.md, e.g. /implement on line 1>. Do not ask again.
 - Epic and sub-issues: <IDS>. A sub-issue goes In Review when merged into `<epic>`, Done once hand-checked (or at merge if none). Leave the epic In Progress; the parent closes it.

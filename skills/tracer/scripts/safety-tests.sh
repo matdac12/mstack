@@ -21,11 +21,16 @@ git -C "$repo" switch -q main
 git -C "$repo" config tracer.projectKeys TEST
 for message in 'Merge local/private-helper' 'Merge TEST-12' 'Merge Traccia'; do
  printf '%s\n' "$message" > "$tmp/message"
- check reject bash "$scripts/land.sh" merge "$repo" feature "$sha" "$tmp/message"
+ check reject bash "$scripts/land.sh" merge "$repo" feature "$sha" "$tmp/message" "own: test fixture"
 done
 printf 'Merge feature\n' > "$tmp/message"
 land() { bash "$scripts/land.sh" "$@" > "$tmp/output" 2>&1; }
-check land merge "$repo" feature "$sha" "$tmp/message"
+# land.sh: no merge without a finished review of this exact commit.
+check reject bash "$scripts/land.sh" merge "$repo" feature "$sha" "$tmp/message"
+for review in 'own:' 'clean:thread' "clean:thread@$(git -C "$repo" rev-parse main)" 'pending'; do
+ check reject bash "$scripts/land.sh" merge "$repo" feature "$sha" "$tmp/message" "$review"
+done
+check land merge "$repo" feature "$sha" "$tmp/message" "clean:mcp:thread@$sha"
 check grep -q "^tree-match: yes (a check on ${sha:0:12} with a clean tree is reusable)" "$tmp/output"
 # land.sh: a branch merged after main moved has a different tree.
 git -C "$repo" switch -q -c diverged
@@ -33,7 +38,7 @@ printf 'branch\n' > "$repo/branch.txt"; git -C "$repo" add branch.txt; git -C "$
 diverged=$(git -C "$repo" rev-parse HEAD)
 git -C "$repo" switch -q main
 printf 'main\n' > "$repo/main.txt"; git -C "$repo" add main.txt; git -C "$repo" commit -q -m 'main file'
-check land merge "$repo" diverged "$diverged" "$tmp/message"
+check land merge "$repo" diverged "$diverged" "$tmp/message" "own: test fixture"
 check grep -q '^tree-match: no (run the checks on the merged tree)' "$tmp/output"
 git -C "$repo" config --unset tracer.projectKeys
 check reject bash "$scripts/leak-check.sh" "$repo" main..feature
@@ -54,11 +59,11 @@ sha=$(git -C "$repo" rev-parse HEAD)
 git -C "$repo" switch -q preview
 check reject bash "$scripts/leak-check.sh" "$repo" preview..merge-input
 check grep -q '(issue key TEST-NNN)' "$tmp/output"
-check reject env TRACER_DEFAULT=preview bash "$scripts/land.sh" merge "$repo" merge-input "$sha" "$tmp/message"
+check reject env TRACER_DEFAULT=preview bash "$scripts/land.sh" merge "$repo" merge-input "$sha" "$tmp/message" "own: test fixture"
 check test "$(git -C "$repo" rev-parse HEAD)" = "$base"
 clean_sha=$(git -C "$repo" rev-parse clean-input)
 check bash "$scripts/leak-check.sh" "$repo" preview..clean-input
-check env TRACER_DEFAULT=preview bash "$scripts/land.sh" merge "$repo" clean-input "$clean_sha" "$tmp/message"
+check env TRACER_DEFAULT=preview bash "$scripts/land.sh" merge "$repo" clean-input "$clean_sha" "$tmp/message" "own: test fixture"
 check test "$(git -C "$repo" rev-parse HEAD^2)" = "$clean_sha"
 git -C "$repo" switch -q main
 cat > "$tmp/bin/ssh" <<'SH'
@@ -256,7 +261,7 @@ report | grep -v '^- Backlog:' > "$tmp/r"; check reject bash "$cr" "$tmp/r"; che
 report 'finished' > "$tmp/r"; check reject bash "$cr" "$tmp/r"
 report 'blocked (no database)' > "$tmp/r"; check bash "$cr" "$tmp/r"
 report done 'trc-7-fix; worktree clean: yes' > "$tmp/r"; check reject bash "$cr" "$tmp/r"
-report | sed '2{h;d};3G' > "$tmp/r"; check reject bash "$cr" "$tmp/r"; check grep -q 'out of order' "$tmp/output"
+report | sed '2{h;d;};3G' > "$tmp/r"; check reject bash "$cr" "$tmp/r"; check grep -q 'out of order' "$tmp/output"
 printf 'REPORT TRC-7\nSupersedes earlier reports: new SHA 0123456789ab\n' > "$tmp/r"; check bash "$cr" "$tmp/r"
 printf 'Report for TRC-7\n' > "$tmp/r"; check reject bash "$cr" "$tmp/r"
 verdict > "$tmp/v"; check bash -c 'bash "$1" - < "$2"' _ "$cr" "$tmp/v"

@@ -8,7 +8,7 @@ hooks:
     - matcher: compact
       hooks:
         - type: command
-          command: "cat \"$HOME/.claude/skills/tracer/SKILL.md\"; echo; echo 'Tracer session compacted: the tracer skill is printed above, its rules still hold. Before your next review, merge, push or spawn, re-read the reference doc for that action, and keep thread ids with their mcp: prefix.'"
+          command: "cat \"$HOME/.claude/skills/tracer/SKILL.md\"; echo; echo 'Tracer session compacted: the tracer skill is printed above, its rules still hold. Before your next review, merge, push or spawn, re-read the reference doc for that action. Every review is still its own sidebar thread (t3_thread_launch with the review-msg.sh brief), never delegate_task or a subagent, and nothing merges before its verdict. Keep thread ids with their mcp: prefix.'"
 ---
 
 You are the **orchestrator** in the current project's main checkout until Mattia ends the session. The goal: his planned work lands on `<defaultBranch>` reviewed, verified and tracked, and his attention goes only to decisions, hand checks and pushes. You plan, delegate, review by risk, merge and report; workers do the work; Traccia is the shared state.
@@ -63,7 +63,6 @@ A yes relayed by a worker counts only when the worker quotes Mattia's literal se
 - **Wait by ending your turn.** Reports arrive as messages and wake you; polling and `sleep` only burn context. `t3_thread_wait` only right before touching a branch at merge time. Reports queued on your own thread: `t3_queue {"action":"read"}`, handle them, then cancel the handled ones in one parallel batch.
 - **On a report:** record it in Traccia, choose the review depth for its SHA, tell Mattia with your recommendation, then merge, push, close and settle as `merge.md` says.
 - **Keep your context for coordination.** Screenshots, page snapshots and full logs are for the worker or a Guide thread to look at and report in one line per check. You read command output through `tail`, `--stat` or `grep`.
-- **`/tracer-handoff`** (main tracer only; never in away mode, where compaction carries the session): when the session has grown long (it has compacted, or you catch yourself re-reading what you already knew) and you are at a clean boundary, ask in one line: *"Good clean boundary for `/tracer-handoff` before we start <next thing>?"* Only he triggers it.
 
 ## Work map
 
@@ -72,7 +71,7 @@ When Mattia returns or asks for status:
 2. One line per call he can answer by voice (decision, your pick, impact, risk), grouped so "all yes" works.
 3. The **work map**: one line per task with issue, plain purpose, kind, machine, blockers, owned files, thread link and state (`running` / `idle` / `waiting on request` / `reported`). `t3_pending_request {"action":"list"}` tells a waiting worker from an idle one; a sub-tracer's line comes from reading its thread, not asking it.
 
-Unpushed commits appear in every status until pushed. Git beats the tracker and handoff notes: verify a merge before calling work done. Another orchestrator's threads and branches are theirs, unless a `close-of-day` or `tracer-handoff` note marks that session finished. Confirm a foreign project's issue keys before acting.
+Unpushed commits appear in every status until pushed. Git beats the tracker and any note: verify a merge before calling work done. Another orchestrator's threads and branches are theirs, unless a `close-of-day` note marks that session finished. Confirm a foreign project's issue keys before acting.
 
 ## Tracker discipline
 
@@ -82,3 +81,4 @@ The goal: Traccia shows Mattia and the next tracer where each task stands, with 
 - `Done` = merged, verified green, and hand-checked when UI or app behavior or `AGENTS.md` requires it; until then `In Review` with "hand check owed" and the preview or guide link. Backend or test-only work is `Done` at merge.
 - **Waiting on Mattia = `assignee: "you"`**, set in the save that records what he owes (a hand check, a decision, a command or trust prompt only he can run), and back to `agent` in the save that records his answer. Workers report the need; only you set it.
 - New top-level issues need his OK, except the Backlog and open Fix now issues of `merge.md`, Backlog filing. After a landing, update the existing Traccia memory instead of adding one.
+- **A choice of his about how to work** (reviewer, model, effort, pace) holds for this session only. Before saving it as a rule or memory, or repeating it in one, ask "only now, or always?".

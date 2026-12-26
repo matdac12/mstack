@@ -2,7 +2,7 @@
 
 Read this file once, at session start. The goal: know the checkout, default branch, repo type, machines, tracker and project scale at the lowest context cost, then show Mattia what is open.
 
-Launched as a sub-tracer? The overrides in your first message replace steps 1–2. Started from a tracer-handoff note (`~/.t3/handoffs/<repo>/tracer-handoff-*.md`)? Follow `~/.claude/skills/tracer-handoff/pickup.md` instead of steps 4–5 and the opening move.
+Launched as a sub-tracer? The overrides in your first message replace steps 1–2.
 
 Use Git Bash (Gemini Neon as Tracer on Windows: `workers.md`, Models) and load needed MCP tools via ToolSearch (`mcp__t3-code__*`, Traccia).
 

@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # The mechanical part of landing a reviewed branch (merge.md, Merge).
-#   land.sh merge <repo-root> <branch> <reviewed-sha> <message-file> [<ssh> <remote-root> <label>]
+#   land.sh merge <repo-root> <branch> <reviewed-sha> <message-file> <review> [<ssh> <remote-root> <label>]
+#     <review> says why this SHA may merge; without it nothing merges:
+#       clean:<review thread id>@<SHA>  the last verdict there is clean
+#       filed:<review thread id>@<SHA>  no block open; open Fix now findings filed as issues
+#       own:<reason>                    no independent review needed, in words
 #     Checks the main checkout is on its default branch, clean, with no merge
 #     or rebase in progress; with the remote arguments fetches the branch from
 #     the linked machine into refs/remotes/<label>/<branch>; checks it is the
@@ -19,7 +23,7 @@
 set -u
 
 stop() { echo "stopped: $*"; exit 1; }
-usage() { sed -n '2,18p' "$0"; exit 2; }
+usage() { sed -n '2,22p' "$0"; exit 2; }
 
 cmd=${1:-}; repo=${2:-}
 [ -n "$cmd" ] && [ -n "$repo" ] || usage
@@ -28,8 +32,8 @@ default=${default#origin/}; default=${default:-main}
 
 case "$cmd" in
 merge)
-  [ $# -eq 5 ] || [ $# -eq 8 ] || usage
-  branch=$3; sha=$4; msg=$5
+  [ $# -eq 6 ] || [ $# -eq 9 ] || usage
+  branch=$3; sha=$4; msg=$5; review=$6
   [ -s "$msg" ] || stop "message file $msg is empty or missing"
   [ "$(git -C "$repo" symbolic-ref --short HEAD 2>/dev/null)" = "$default" ] || stop "main checkout is not on $default"
   gd=$(git -C "$repo" rev-parse --git-dir)
@@ -37,13 +41,20 @@ merge)
   [ -e "$gd/MERGE_HEAD" ] || [ -d "$gd/rebase-merge" ] || [ -d "$gd/rebase-apply" ] && stop "a merge or rebase is in progress"
   [ -z "$(git -C "$repo" status --porcelain --untracked-files=no)" ] || stop "tracked changes in the main checkout: commit or stash first (ask Mattia)"
   ref=$branch
-  if [ $# -eq 8 ]; then
-    ssh=$6; root=$7; label=$8; ref="refs/remotes/$label/$branch"
+  if [ $# -eq 9 ]; then
+    ssh=$7; root=$8; label=$9; ref="refs/remotes/$label/$branch"
     git -C "$repo" fetch -q "$ssh:$root" "+$branch:$ref" || stop "fetch from $ssh failed"
   fi
   want=$(git -C "$repo" rev-parse -q --verify "$sha^{commit}") || stop "unknown commit $sha"
   have=$(git -C "$repo" rev-parse -q --verify "$ref^{commit}") || stop "no branch $ref"
   [ "$have" = "$want" ] || stop "$ref is at ${have:0:12}, you reviewed ${want:0:12}: review the new commits first"
+  case "$review" in
+    clean:?*@?*|filed:?*@?*)
+      seen=$(git -C "$repo" rev-parse -q --verify "${review##*@}^{commit}") || stop "unknown reviewed commit in '$review'"
+      [ "$seen" = "$want" ] || stop "the verdict is for ${seen:0:12}, not ${want:0:12}: get a recheck, or own:<reason> when only the base moved" ;;
+    own:*[[:alpha:]]*' '*[[:alpha:]]*) ;;
+    *) stop "no finished review for ${want:0:12}: give clean:<thread>@<SHA>, filed:<thread>@<SHA> or own:<reason in words>" ;;
+  esac
   before=$(git -C "$repo" rev-parse --verify HEAD) || stop "cannot resolve the target commit"
   bash "$(dirname "$0")/leak-check.sh" "$repo" --message-file "$msg" "$before..$want" \
     || stop "leak check failed on $branch; rewrite the branch before merging"
@@ -59,6 +70,7 @@ merge)
   else
     echo "tree-match: no (run the checks on the merged tree)"
   fi
+  echo "review: $review"
   echo "now verify; red means: git revert -m 1 --no-edit HEAD"
   if [ "$ref" != "$branch" ]; then
     if git -C "$repo" update-ref -d "$ref" "$want"; then
