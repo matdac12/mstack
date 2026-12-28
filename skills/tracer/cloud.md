@@ -17,7 +17,7 @@ Read this file when a task goes to the cloud. A cloud worker is a Claude Code se
 ## Launch
 
 1. Create the branch from `<defaultBranch>` without checking it out, run `leak-check.sh <repo root> origin/<defaultBranch>..<branch>`, then push it. It carries every unpushed local commit, so `SKILL.md`'s rule for pushing a feature branch applies.
-2. Update the task: `name` `<ISSUE-ID> · <2-3 words>`, the model (`workers.md`, Choosing), the repo with `"revision":"refs/heads/<branch>"`, and the brief below. Then `run` it and record the returned session on the issue. Launch one at a time: they share the task.
+2. Update the task: `name` `<ISSUE-ID> · <2-3 words>`; in `session_context` the `model` and `effort_level` (`low` to `max`), chosen as for any worker (`workers.md`, Choosing), never left at the previous run's; the repo with `"revision":"refs/heads/<branch>"`, and the brief below. Then `run` it and record the returned session on the issue. Launch one at a time: they share the task.
 3. One `schedule_task` of type `once`, an hour ahead, covers every running cloud worker: `list_runs`, then `get_run_log` for a silent one. Delete it when all have reported.
 
 The worker cannot read these files or Mattia's skills, so the brief holds everything:
