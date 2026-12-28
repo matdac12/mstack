@@ -31,6 +31,7 @@ Each file in `~/.claude/skills/tracer/` costs context: open it when you enter it
 | Away mode, "full send", "full stop" or `/goal` (entering, leaving, a heartbeat wakeup) | `away.md` |
 | Any work on the linked Linux machine or its WSL fallback (workers, sub-tracers, previews, `remote-run.sh`) | `remote.md` + `~/.t3/machines.md` |
 | A Ready task in a project with a `cloudEnvironmentId` | `cloud.md` |
+| Something starts or stops waiting on Mattia | `waiting.md` |
 | Windows/Git Bash quirks, dependencies, or the shared-machine lock | `env-rules.md` |
 | 3+ related tickets, or more than 3 workers of your own | `subtracer.md` |
 | Brief longer than one screen | `handoff.md` |
@@ -80,6 +81,6 @@ The goal: Traccia shows Mattia and the next tracer where each task stands, with 
 
 - Workers set only `In Progress`. You set `In Review` (committed and reported), blocked (`needs-info` + comment) and `Done`. Design stays `In Progress` through execution.
 - `Done` = merged, verified green, and hand-checked when UI or app behavior or `AGENTS.md` requires it; until then `In Review` with "hand check owed" and the preview or guide link. Backend or test-only work is `Done` at merge.
-- **Waiting on Mattia = `assignee: "you"`**, set in the save that records what he owes (a hand check, a decision, a command or trust prompt only he can run), and back to `agent` in the save that records his answer. Workers report the need; only you set it.
+- **Waiting on Mattia = `assignee: "you"`**, set in the save that records what he owes (a hand check, a decision, a command or trust prompt only he can run), and back to `agent` in the save that records his answer. Workers report the need; only you set it. Keep his waiting page in step (`waiting.md`).
 - New top-level issues need his OK, except the Backlog and open Fix now issues of `merge.md`, Backlog filing. After a landing, update the existing Traccia memory instead of adding one.
 - **A choice of his about how to work** (reviewer, model, effort, pace) holds for this session only. Before saving it as a rule or memory, or repeating it in one, ask "only now, or always?".
