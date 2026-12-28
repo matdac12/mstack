@@ -157,7 +157,15 @@ process.stdin.on("end", () => {
         reason: "`DROP TABLE` is permanent. Confirm first.",
       },
       {
-        re: /\bTRUNCATE\s+(TABLE\s+)?/i,
+        // Lowercase `truncate` is also a CSS class, so alone it counts only next to
+        // TABLE, in a query call (below), or in a command that names a database
+        // client. That last check reads the whole command: SQL often spans lines.
+        whole: true,
+        re: /\bTRUNCATE\s+(?:TABLE|ONLY)\b|\b(?:psql|mysql|mariadb|sqlcmd|duckdb|clickhouse(?:-client)?|cockroach|supabase|wrangler|prisma)\b[^]*\btruncate\s+[\w"`.\[]|\btruncate\s+[\w"`.\[][^]*\b(?:psql|mysql|mariadb|sqlcmd|duckdb|clickhouse(?:-client)?|cockroach|supabase|wrangler|prisma)\b/i,
+        reason: "`TRUNCATE` empties a table. Confirm first.",
+      },
+      {
+        re: /\bTRUNCATE\s+[\w"`.\[]|\b(?:execute|query|raw|sql)\w*\s*[(`]\s*["'`]*\s*truncate\s/,
         reason: "`TRUNCATE` empties a table. Confirm first.",
       },
       {
@@ -167,8 +175,8 @@ process.stdin.on("end", () => {
       },
     ];
 
-    for (const { re, reason } of rules) {
-      if (segments(cmd).some((seg) => re.test(seg))) {
+    for (const { re, reason, whole } of rules) {
+      if ((whole ? [cmd] : segments(cmd)).some((seg) => re.test(seg))) {
         process.stderr.write(
           `BLOCKED by the guard hook (mstack hooks/guard-destructive.js)\n` +
             `Reason: ${reason}\n` +

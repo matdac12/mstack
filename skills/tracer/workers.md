@@ -65,6 +65,7 @@ Report: when the work is done, your last act is one REPORT sent with `t3_thread_
 Images: <absolute paths of Mattia's sketches, screenshots or drawings, copied to the worker's machine: pass the file, not a description | none>
 Mattia's words: "<verbatim, when from his feedback or a hand check>"
 Owns: <files you may change; in a parallel wave, your section of each shared doc>. Do NOT touch: <files owned by another worker, and who>.
+Checks: <the smallest set that proves this change, and where it runs. A fork or a thin layer on someone else's code: only our own tests and one build, never their suite. Linux when a Linux machine is on, not Windows>
 Hand check data: <when Mattia checks by hand: which test data must be real>
 Skill: <kinds.md's choice, `none` included, plus any domain skill; required for code work>
 Repo: <personal | client>. Tracker: <Traccia | none>. Away mode: <on | off>.
