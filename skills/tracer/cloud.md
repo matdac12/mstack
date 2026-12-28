@@ -18,7 +18,8 @@ Read this file when a task goes to the cloud. A cloud worker is a Claude Code se
 
 1. Create the branch from `<defaultBranch>` without checking it out, run `leak-check.sh <repo root> origin/<defaultBranch>..<branch>`, then push it. It carries every unpushed local commit, so `SKILL.md`'s rule for pushing a feature branch applies.
 2. Update the task: `name` `<ISSUE-ID> · <2-3 words>`; in `session_context` the `model` and `effort_level` (`low` to `max`), chosen as for any worker (`workers.md`, Choosing), never left at the previous run's; the repo with `"revision":"refs/heads/<branch>"`, and the brief below. Then `run` it and record the returned session on the issue. Launch one at a time: they share the task.
-3. One `schedule_task` of type `once`, an hour ahead, covers every running cloud worker: `list_runs`, then `get_run_log` for a silent one. Delete it when all have reported.
+3. Write the worker into `~/.t3/cloud-workers/<T3 project id>.json` on this machine, the project your thread is in: Mattia's sidebar lists it under you. `{"version":1,"updatedAt":ISO,"tracer":"<your thread id>","workers":[{"id":"<session id>","title":"<ISSUE-ID> <2-3 words>","status":"running|done|blocked","summary":"<one plain line: the goal, later the result>","url":"<its claude.ai link, from `list_runs`>","startedAt":ISO,"updatedAt":ISO}]}`. Update its row when it reports, and remove it once its branch is merged or dropped.
+4. One `schedule_task` of type `once`, an hour ahead, covers every running cloud worker: `list_runs`, then `get_run_log` for a silent one. Delete it when all have reported.
 
 The worker cannot read these files or Mattia's skills, so the brief holds everything:
 
@@ -35,7 +36,7 @@ Owns: <files>. Do NOT touch: <files, and whose>. <constraints>
 
 ## On a wake-up
 
-- `git fetch origin <branch>:<branch>`, then review and merge as `merge.md` says. The report is the comment; read the log only when something looks wrong.
+- Update its row in the sidebar file (Launch step 3). `git fetch origin <branch>:<branch>`, then review and merge as `merge.md` says. The report is the comment; read the log only when something looks wrong.
 - **Fixes and answers go to the same session:** `claude -p "<message>" --cloud <session id> --output-format json`. It cannot read T3 threads, so put the Fix now findings on the issue, and end the message with "then steps 3 to 6 again". Archived session: launch a new one on the same branch.
 - Merged, and the merge is on GitHub: delete the branch you made, there and locally, without asking. Never one with commits outside the merge.
 - Conflict: attach a worktree to the branch and resolve it as `merge.md` says. No rebase notices: the worker sees only GitHub.
