@@ -41,6 +41,12 @@
       "repo": "https://github.com/matdac12/scrivi",
       "summary": "A minimal Notepad replacement: tabs, plain text everywhere, light markdown styling and a rendered view.",
       "stack": "Rust (Win32)"
+    },
+    {
+      "name": "m3-code",
+      "repo": "https://github.com/matdac12/m3-code",
+      "summary": "My interface for the T3 Code desktop app, based on refurnish by Maria.",
+      "stack": "TypeScript (React)"
     }
   ]
 }

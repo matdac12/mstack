@@ -47,7 +47,7 @@ foreach ($tool in $tools) {
   }
   else {
     Write-Host ("  {0,-10} cloning  {1}" -f $tool.name, $tool.repo)
-    git clone --quiet "$($tool.repo).git" $dir
+    git clone --quiet -c core.longpaths=true "$($tool.repo).git" $dir
     if ($LASTEXITCODE -ne 0) { throw "git clone failed for $($tool.name)" }
   }
 }
