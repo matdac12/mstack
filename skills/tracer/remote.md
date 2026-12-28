@@ -6,6 +6,8 @@ The Linux machine is much faster for builds, test suites, Docker and databases; 
 
 ## Where work runs (your call, no per-session question)
 
+Tests and builds run in the fastest place that can do them: the Linux machine, else a cloud worker (`cloud.md`) when the project has an environment, else WSL, and Windows last. A preference, not a ban: Windows apps, client VPNs and local client data stay on Windows, and a project's private notes can be stricter.
+
 When `t3_environment_links` shows it reachable and `~/.t3/machines.md` lists it:
 - **On the Linux machine:** code workers, sub-tracers for epics with no Windows-only needs (`subtracer.md`), builds, full suites, Docker/DB tests, E2E, and the review of a branch that lives there.
 - **On Windows:** the Tracer, merges, pushes, Windows apps and their final checks, and anything needing a client VPN, client data, production credentials or MCP connectors that only Windows has (private notes say which). A Windows worker still sends its heavy commands to the Linux machine with `remote-run.sh`: put the `Linux machine:` line in its brief (`workers.md`, Brief).
