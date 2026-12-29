@@ -19,11 +19,9 @@ const read = () => (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : 
 read();
 
 const ask = (prompt) =>
-  execFileSync(
+  execFileSync( // one tool call needs no settings, hooks, MCP servers, skills or other tools
     "claude",
-    // One tool call needs no settings, hooks, MCP servers, skills or other tools: each of these flags keeps the call small.
-    ["-p", prompt, "--model", "claude-haiku-5-5", "--effort", "low", "--system-prompt", "Make the one tool call you are asked for and reply exactly as asked.",
-      "--tools", "RemoteTrigger", "--allowedTools", "RemoteTrigger", "--setting-sources", "", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"],
+    ["-p", prompt, "--model", "claude-haiku-5-5", "--effort", "low", "--system-prompt", "Make the one tool call you are asked for and reply exactly as asked.", "--tools", "RemoteTrigger", "--allowedTools", "RemoteTrigger", "--setting-sources", "", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"],
     { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], timeout: 120_000 },
   );
 const write = (list) => {
