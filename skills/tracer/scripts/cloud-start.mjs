@@ -48,15 +48,14 @@ console.log(`Running, and in your sidebar: ${url}`);
 console.log("Watching it: the row turns to done when it stops, if you leave this terminal open.");
 
 // Minutes between checks, each one a small Haiku call: about three hours in all.
+const isRunning = (worker) => worker.id === row.id && worker.status === "running";
 let idle = 0;
 for (const minutes of [1, 2, ...Array(36).fill(5)]) {
   await new Promise((resolve) => setTimeout(resolve, minutes * 60_000));
   try {
-    const isRunning = (worker) => worker.id === row.id && worker.status === "running";
     if (!read().workers.some(isRunning)) process.exit(0); // the tracer has dealt with it
     const state = ask(`Call RemoteTrigger with action list_runs and trigger_id ${task}. Reply with one word and nothing else: the worker_status of the session with id ${row.id}, or unknown if the call failed or that session is not listed.`).trim();
-    if (!/^\w+$/.test(state) || state === "unknown") continue;
-    // Twice in a row: a session that has only just started may not be busy yet.
+    // Twice in a row: a session that has only just started may not be busy yet. Anything else starts over.
     idle = state === "idle" ? idle + 1 : 0;
     if (idle < 2) continue;
     const latest = read(); // again: the check took a while
