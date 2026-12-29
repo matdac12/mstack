@@ -18,13 +18,19 @@ const file = join(folder, `${encodeURIComponent(project)}.json`);
 const read = () => (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : { version: 1, tracer, workers: [] });
 read();
 
+const ask = (prompt) =>
+  execFileSync(
+    "claude",
+    ["-p", prompt, "--model", "claude-haiku-5-5", "--allowedTools", "RemoteTrigger,ToolSearch", "--no-session-persistence"],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], timeout: 120_000 },
+  );
+const write = (list) => {
+  writeFileSync(`${file}.tmp`, JSON.stringify(list, null, 2));
+  renameSync(`${file}.tmp`, file);
+};
+
 console.log(`Starting "${title}" in the cloud...`);
-const answer = execFileSync(
-  "claude",
-  ["-p", `Call RemoteTrigger with action run and trigger_id ${task}, exactly once, never again even if it fails. Reply only with the session_id it returned, or with the error.`,
-    "--model", "claude-haiku-5-5", "--allowedTools", "RemoteTrigger,ToolSearch", "--no-session-persistence"],
-  { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], timeout: 120_000 },
-);
+const answer = ask(`Call RemoteTrigger with action run and trigger_id ${task}, exactly once, never again even if it fails. Reply only with the session_id it returned, or with the error.`);
 const session = answer.match(/\b(?:cse|session)_(0\w{15,})/)?.[1];
 if (!session) {
   console.error(`No session came back, so no sidebar row was added. Check https://claude.ai/code before starting it again.\n${answer}`);
@@ -37,6 +43,32 @@ const list = read();
 const others = list.workers.filter((worker) => worker.id !== `cse_${session}`);
 const row = { id: `cse_${session}`, title, status: "running", summary, url, startedAt: now, updatedAt: now };
 mkdirSync(folder, { recursive: true });
-writeFileSync(`${file}.tmp`, JSON.stringify({ version: 1, updatedAt: now, tracer: others.length ? list.tracer : tracer, workers: [...others, row] }, null, 2));
-renameSync(`${file}.tmp`, file);
+write({ version: 1, updatedAt: now, tracer: others.length ? list.tracer : tracer, workers: [...others, row] });
 console.log(`Running, and in your sidebar: ${url}`);
+console.log("Watching it: the row turns to done when it stops, if you leave this terminal open.");
+
+// Minutes between checks, each one a small Haiku call: about three hours in all.
+let idle = 0;
+for (const minutes of [1, 2, ...Array(36).fill(5)]) {
+  await new Promise((resolve) => setTimeout(resolve, minutes * 60_000));
+  try {
+    const isRunning = (worker) => worker.id === row.id && worker.status === "running";
+    if (!read().workers.some(isRunning)) process.exit(0); // the tracer has dealt with it
+    const state = ask(`Call RemoteTrigger with action list_runs and trigger_id ${task}. Reply with one word and nothing else: the worker_status of the session with id ${row.id}, or unknown if the call failed or that session is not listed.`).trim();
+    if (!/^\w+$/.test(state) || state === "unknown") continue;
+    // Twice in a row: a session that has only just started may not be busy yet.
+    idle = state === "idle" ? idle + 1 : 0;
+    if (idle < 2) continue;
+    const latest = read(); // again: the check took a while
+    const worker = latest.workers.find(isRunning);
+    if (!worker) process.exit(0);
+    const updatedAt = new Date().toISOString();
+    Object.assign(worker, { status: "done", summary: `Stopped, open it for the result. Goal: ${summary}`, updatedAt });
+    write({ ...latest, updatedAt });
+    console.log(`Stopped, and marked done in your sidebar. Open it for the result: ${url}`);
+    process.exit(0);
+  } catch {
+    console.error("Check failed, trying again later.");
+  }
+}
+console.log(`Still not stopped after three hours, so I stop watching. The row stays running: ${url}`);
