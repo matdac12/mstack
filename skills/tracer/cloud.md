@@ -21,6 +21,9 @@ Read this file when a task goes to the cloud. A cloud worker is a Claude Code se
 3. Write the worker into `~/.t3/cloud-workers/<T3 project id>.json` on this machine, for the project of the repo it works on (yours or another): Mattia's sidebar lists it in that project. `{"version":1,"updatedAt":ISO,"tracer":"<your thread id>","workers":[{"id":"<session id>","title":"<ISSUE-ID> <2-3 words>","status":"running|done|blocked","summary":"<one plain line: the goal, later the result>","url":"<its claude.ai link, from `list_runs`>","startedAt":ISO,"updatedAt":ISO}]}`. Update its row when it reports, and remove it once its branch is merged or dropped.
 4. One `schedule_task` of type `once`, an hour ahead, covers every running cloud worker: `list_runs`, then `get_run_log` for a silent one. Delete it when all have reported.
 
+**A play button instead of `run`:** when Mattia wants to start it himself, or the launch needs his OK, do steps 1 and 2 without `run`, then give him this in a `powershell` block. T3 Code shows a play button on it; it starts the task and writes the row of step 3. One button at a time, and leave the task alone until he has clicked: the row in the file tells you.
+`node "$HOME/.claude/skills/tracer/scripts/cloud-start.mjs" <cloudTaskId> <T3 project id> <your thread id> "<ISSUE-ID> <2-3 words>" "<one plain line: the goal>"`
+
 The worker cannot read these files or Mattia's skills, so the brief holds everything:
 
 ```
