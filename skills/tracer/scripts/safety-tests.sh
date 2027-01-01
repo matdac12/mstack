@@ -63,6 +63,13 @@ check reject env TRACER_DEFAULT=preview bash "$scripts/land.sh" merge "$repo" me
 check test "$(git -C "$repo" rev-parse HEAD)" = "$base"
 clean_sha=$(git -C "$repo" rev-parse clean-input)
 check bash "$scripts/leak-check.sh" "$repo" preview..clean-input
+mkdir -p "$HOME/.t3"
+for line in '- Private names: `clean input`' '- **Private names:** `clean input`'; do
+  printf '%s\n' "$line" > "$HOME/.t3/machines.md"
+  check reject bash "$scripts/leak-check.sh" "$repo" preview..clean-input
+  check grep -q '(machine name)' "$tmp/output"
+done
+rm "$HOME/.t3/machines.md"
 check env TRACER_DEFAULT=preview bash "$scripts/land.sh" merge "$repo" clean-input "$clean_sha" "$tmp/message" "own: test fixture"
 check test "$(git -C "$repo" rev-parse HEAD^2)" = "$clean_sha"
 git -C "$repo" switch -q main

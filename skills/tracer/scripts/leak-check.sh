@@ -56,7 +56,7 @@ if [ -f "$m" ]; then
   { grep -oE '`[^`@ ]+@[^` ]+`' "$m" | tr -d '`' | sed 's/.*@//'
     grep -ioE 'tailscale name: `[^`]+`' "$m" | sed -E 's/.*`([^`]+)`/\1/'
     grep -E '^## ' "$m" | sed 's/^## //'
-    grep -iE '^- private names:' "$m" | grep -oE '`[^`]+`' | tr -d '`'
+    grep -iE '^- (\*\*)?private names:' "$m" | grep -oE '`[^`]+`' | tr -d '`'
   } | tr -d '\r' | sort -u | while IFS= read -r h; do
     [ ${#h} -ge 4 ] && ! allowed "$h" && printf 'machine name\t%s\n' "$h"
   done >> "$pat"
