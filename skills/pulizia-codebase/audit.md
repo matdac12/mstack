@@ -9,11 +9,11 @@ It runs on a project's first pulizia run, or when Mattia asks (`/pulizia-codebas
 Finish each step before the next.
 
 1. **Scope and scale.** The repo, its Traccia project, its real scale (users, data volume) and stage (before production, or production with real data), from the project's private notes; ask Mattia in one line what they do not say. Done when each has one line.
-2. **Stack and tools.** From manifests, lockfiles, CI config and scripts: the languages, then for each the type checker, linter, formatter, dead-code or unused-export tool, test runner, coverage tool, and the one command that runs the whole fast check, if there is one. Before running anything, confirm from the env files and config that no check can reach a live service (mail, paid APIs, a production database); a check that could, or that needs secrets, is recorded as "not run: needs <what>". Run each other check once, offline, and record its time and exit code; a variant worth knowing (without the database, in parallel) gets its own row. Stop every process you start. Build output in ignored folders is fine. Done when this table is complete:
+2. **Stack and tools.** From manifests, lockfiles, CI config and scripts: the languages, then for each the type checker, linter, formatter, dead-code or unused-export tool, test runner, coverage tool, and the one command that runs the whole fast check, if there is one. Before running anything, confirm from the env files and config that no check can reach a live service (mail, paid APIs, a production database); a check that could, or that needs secrets, is recorded as "not run: needs <what>". Run the others once, offline, with `bash ~/.claude/skills/pulizia-codebase/audit-data.sh checks <repo> "<name>=<command>"...`: it prints the time and exit code of each; a variant worth knowing (without the database, in parallel) gets its own row. Stop every process you start. Build output in ignored folders is fine. Done when this table is complete:
 
    | Tool or variant | Exists | Runs locally (time, exit) | Runs in CI on the default branch |
 
-3. **Failure history.** Tracker first: bug, fix and follow-up issues of the last three months in the repo's Traccia project (the whole history when shorter). Then git: reverts, review-fix commits and the commits that closed those issues; commit wording varies by repo and language, so a keyword search alone misses most. Then the repo's pulizia history: its `Aperti` and `Registro` rows. Git and tracker only, never agent threads. One occurrence is one fix: a tracker issue, a finding inside a bug-hunt issue, or a fix commit with no issue. Group them into classes; a class counts once it happened twice. Also read what Mattia decided not to do (parked or canceled issues, `Decisioni` rows): those are not recommended again unless the evidence changed. Done when every class has its count and its evidence (SHAs, issue keys).
+3. **Failure history.** Tracker first: bug, fix and follow-up issues of the last three months in the repo's Traccia project (the whole history when shorter). Then git: `audit-data.sh history <repo> [<since>]` lists the reverts, the fix commits and the files they touch most; add the commits that closed those issues, since wording varies by repo and language and a keyword search alone misses most. Then the repo's pulizia history: its `Aperti` and `Registro` rows. Git and tracker only, never agent threads. One occurrence is one fix: a tracker issue, a finding inside a bug-hunt issue, or a fix commit with no issue. Group them into classes; a class counts once it happened twice. Also read what Mattia decided not to do (parked or canceled issues, `Decisioni` rows): those are not recommended again unless the evidence changed. Note who saw each failure: a person using the product (it cost something), or a review or check before landing. Done when every class has its count, its evidence (SHAs, issue keys) and who saw it.
 4. **The seven points.** Judge each at the scale from step 1: recommend only what pays off for this project. Findings carry `file:line` evidence.
    1. **Architecture:** two ways to do one task, state with more than one owner, unclear module boundaries, legacy code an agent would copy as the right pattern.
    2. **Static analysis:** a missing type checker, linter or formatter, or one that runs nowhere; import or dependency rules worth enforcing; dead code and unused exports.
@@ -37,7 +37,10 @@ Scale: <one line>   Stage: <one line>   HEAD: <sha>
 <the table from step 2>
 
 ## Errori passati
-| Classe | Volte | Evidenza | L'avrebbe fermato |
+| Classe | Volte | Chi l'ha visto | Evidenza | L'avrebbe fermato |
+
+## Rischi aperti
+<serious risks that never happened yet, such as a server call open to anyone: what, `file:line`, what it would cost, the recommendation that closes it | none>
 
 ## Già a posto
 <one line per point with no recommendation, and why>
@@ -51,7 +54,7 @@ Scale: <one line>   Stage: <one line>   HEAD: <sha>
 - Verifica: <an observable result: the new check goes red on a named past mistake and green on the fix, a time drops below a number>
 
 ## Roadmap
-<recommendations ranked by the failures they stop (count and cost), then by effort; one line each>
+<recommendations ranked by the failures they stop (count and cost), then by effort; one line each. A serious open risk goes on top even with no failure yet>
 
 ## Come migliorare questo report
 <1 to 3 suggestions>
