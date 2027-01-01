@@ -1,6 +1,6 @@
-# The Linux machine
+# The Linux machine and the spare laptop
 
-Read this file + `~/.t3/machines.md` the first time you place work on the linked Linux machine, sync to it, or start a preview there (not during preflight).
+Read this file + `~/.t3/machines.md` the first time you place work on a linked machine, sync to it, or start a preview there (not during preflight).
 
 The Linux machine is much faster for builds, test suites, Docker and databases; Windows has the MCP connectors, client data and Windows apps.
 
@@ -13,6 +13,16 @@ When `t3_environment_links` shows it reachable and `~/.t3/machines.md` lists it:
 - **On Windows:** the Tracer, merges, pushes, Windows apps and their final checks, and anything needing a client VPN, client data, production credentials or MCP connectors that only Windows has (private notes say which). A Windows worker still sends its heavy commands to the Linux machine with `remote-run.sh`: put the `Linux machine:` line in its brief (`workers.md`, Brief).
 - Unreachable, expired or not in `machines.md`: workers stay on Windows, and heavy commands (full suites, builds, DB tests) go to WSL on this laptop instead: `remote-run.sh run wsl '<wsl root>' <command...>` (quote the root so Git Bash keeps the `~`; the WSL clone and its root are in `machines.md`, WSL section). Once per session, first update mstack there (command in `machines.md`). No WSL clone of the repo: run on Windows and propose one to Mattia. Say which machine once in the work map. Never work around it otherwise.
 - Note the machine for every task in the work map and on the issue.
+- **You run on the Linux machine yourself:** it is your local machine, so its work needs no sync. Windows gets only what needs Windows.
+
+### The spare laptop
+
+A small extra (`machines.md` says which machine is the spare laptop): a little help when it is reachable, and the plan must hold without it. Launch, sync and clean up as for the Linux machine.
+- **Good for:** small coding tasks, type checks, builds, small test files, long work in away mode. Up to 4 workers.
+- **Keep on a faster machine:** final checks before a merge, urgent or heavy work, and anything that needs client secrets or `.env` files (skip the `.env*` copy of Session setup).
+- **One full test suite at a time** there, under the machine lock (`env-rules.md`). A test that fails only on its time limit counts as a failure once it also fails on a faster machine.
+
+**Places that are off:** an unreachable spare laptop, or a project with no cloud environment, is not part of this session. Plan with the others and leave it out of what you tell Mattia.
 
 ## Session setup (once)
 

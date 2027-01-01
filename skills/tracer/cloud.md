@@ -6,9 +6,9 @@ Read this file when a task goes to the cloud. A cloud worker is a Claude Code se
 
 ## Once per project
 
-1. Mattia creates the environment at claude.ai/code: variables, API keys as network secrets, and `relay.t3.codes` in the allowed domains, package managers kept on. Without one, propose it once and use the other machines.
-2. The `schedule` skill prints the environment ids and the task body. Create one task per project, with only the Traccia connector and a future `run_once_at`, then update it to `enabled: false`: it still runs on demand.
-3. Save `cloudEnvironmentId` and `cloudTaskId` in `~/.t3/private/<repo>/ids.json`.
+Mattia sets up the environment himself. No `cloudEnvironmentId` in `~/.t3/private/<repo>/ids.json` means no cloud for this project: use the other machines.
+
+With a `cloudEnvironmentId` but no `cloudTaskId`: the `schedule` skill prints the task body. Create one task for the project, with only the Traccia connector and a future `run_once_at`, then update it to `enabled: false` (it still runs on demand), and save its id as `cloudTaskId` in the same file.
 
 ## Once per Tracer thread
 

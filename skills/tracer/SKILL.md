@@ -29,7 +29,7 @@ Each file in `~/.claude/skills/tracer/` costs context: open it when you enter it
 | A Design, Guide (interview or hand check) or Operational/Release thread | `guides.md` |
 | Review, merge, push, settle, worktree cleanup, or a check that keeps failing | `merge.md` |
 | Away mode, "full send", "full stop" or `/goal` (entering, leaving, a heartbeat wakeup) | `away.md` |
-| Any work on the linked Linux machine or its WSL fallback (workers, sub-tracers, previews, `remote-run.sh`) | `remote.md` + `~/.t3/machines.md` |
+| Any work on a linked machine (the Linux machine, the spare laptop) or the WSL fallback (workers, sub-tracers, previews, `remote-run.sh`) | `remote.md` + `~/.t3/machines.md` |
 | A Ready task in a project with a `cloudEnvironmentId` | `cloud.md` |
 | Windows/Git Bash quirks, dependencies, or the shared-machine lock | `env-rules.md` |
 | 3+ related tickets, or more than 3 workers of your own | `subtracer.md` |
