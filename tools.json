@@ -43,6 +43,12 @@
       "stack": "Rust (Win32)"
     },
     {
+      "name": "calcola",
+      "repo": "https://github.com/matdac12/calcola",
+      "summary": "A notepad calculator inspired by Numi: type on the left, live results on the right.",
+      "stack": "Rust (Win32)"
+    },
+    {
       "name": "m3-code",
       "repo": "https://github.com/matdac12/m3-code",
       "summary": "My interface for the T3 Code desktop app, based on refurnish by Maria.",

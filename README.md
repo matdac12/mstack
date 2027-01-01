@@ -23,6 +23,7 @@ Each tool is its own repo with its own history and releases. mstack is where the
 | [**hyperkey**](https://github.com/matdac12/hyperkey) | Caps Lock as a hyper key: open or focus apps, switch virtual desktops. | Python · AutoHotkey v2 |
 | [**musica**](https://github.com/matdac12/musica) | Background music from YouTube, from the tray. Search, play, keep working. No browser tab, no ads. *Prototype.* | Rust · Win32 · mpv |
 | [**scrivi**](https://github.com/matdac12/scrivi) | A minimal Notepad replacement. Every plain-text file opens in tabs in one window; markdown gets light styling and a rendered view on <kbd>Ctrl</kbd>+<kbd>E</kbd>. Prebuilt `.exe` on its Releases page. | Rust · Win32 |
+| [**calcola**](https://github.com/matdac12/calcola) | A notepad calculator, inspired by Numi on macOS. Type lines of plain text and the results appear on the right: variables, percentages (`20% off 50`), labels, sums. Click a result to copy it. About 2 MB of memory. Build it from source for now. | Rust · Win32 |
 | [**m3-code**](https://github.com/matdac12/m3-code) | My interface for the [T3 Code](https://t3.codes) desktop app: a tracer's workers under it in the sidebar, cloud workers included, and a work map. Based on [refurnish](https://github.com/maria-rcks/refurnish) by Maria. | TypeScript · React |
 
 They are separate apps that compose. Hyperkey is the glue: <kbd>Caps</kbd>+<kbd>S</kbd> opens annota, <kbd>Caps</kbd>+<kbd>D</kbd> opens tasca, <kbd>Caps</kbd>+<kbd>M</kbd> opens musica, <kbd>Caps</kbd>+<kbd>N</kbd> opens a new scrivi tab, and you dictate into annota's notes with parla like into any text box.
@@ -64,7 +65,7 @@ mstack/
 ├── hooks/         Claude Code hooks shared by every machine (the destructive-command guard)
 ├── tools.json     the tool manifest setup.ps1 reads
 ├── setup.ps1
-└── parla/ traccia/ annota/ tasca/ hyperkey/ musica/ scrivi/  ← cloned by setup.ps1, each its own repo
+└── parla/ traccia/ annota/ tasca/ hyperkey/ musica/ scrivi/ calcola/  ← cloned by setup.ps1, each its own repo
 ```
 
 ## License
