@@ -9,7 +9,8 @@
 # `git config tracer.projectKeys`. Strings in ~/.t3/leak-allow.txt are never
 # patterns. Reads added diff lines and commit messages. Prints where a hit
 # is, never the value.
-# Exit 0 clean, 1 hits, 2 usage error. Run it as its own command, never
+# Exit 0 clean, 1 hits, 2 usage error or no private names loaded (neither
+# machines.md nor leak-patterns.txt gave one: it would pass blind). Run it as its own command, never
 # chained with the push.
 set -uo pipefail
 
@@ -96,7 +97,8 @@ fi
 git -C "$repo" rev-list "$@" >/dev/null || exit 2
 
 n=$(wc -l < "$pat")
-[ "$n" -gt 0 ] || echo "warning: no patterns found (no .env values, machines.md or leak-patterns.txt)"
+grep -qE $'^(machine name|pattern)\t' "$pat" || {
+  echo "no private names loaded: add ~/.t3/machines.md (a \"- Private names:\" line) or ~/.t3/leak-patterns.txt on this machine; nothing was verified"; exit 2; }
 
 hits=$(
   { git -C "$repo" log -p --diff-merges=first-parent --no-color --no-ext-diff --format='commit %H' "$@" || exit 2

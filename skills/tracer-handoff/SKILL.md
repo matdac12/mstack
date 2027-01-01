@@ -55,7 +55,7 @@ Read ~/.claude/skills/tracer-handoff/pickup.md and follow it before anything els
 - Away mode: <on, with its finish line | off> · `/goal`: <text | none>
 - Models: <Mattia's picks per kind of task, as recorded>
 - Linux machine: <label, environmentId, remote projectId, remote root, ssh> | unreachable
-- Reviewer: <GPT 6.2 Sol | fallback in use since <when>, and why>.
+- Reviewer: <Astra for risky work, Sol for the rest | fallback in use since <when>, and why>.
 - Machine lock: <held by which thread, for what | free>
 - Away heartbeat: <deleted | none existed>
 

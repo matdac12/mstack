@@ -10,7 +10,8 @@ Only these for visible worker and review threads; another model only when Mattia
 | --- | --- | --- |
 | Claude Sonnet 5.6 | `{"instanceId":"claudeAgent","provider":"claudeAgent","model":"claude-sonnet-5-6","options":[{"id":"effort","value":"medium"}]}` | Straightforward implementation, clear specs, fixes, refactors, guides. |
 | Claude Opus 5.6 | `{"instanceId":"claudeAgent","provider":"claudeAgent","model":"claude-opus-5-6","options":[{"id":"effort","value":"<effort>"}]}` | Design, unclear work, hard/sensitive refactors, security, data, migrations, sub-tracers, anything Sonnet struggled with. `medium`; `high` for security, data, migrations and sub-tracers. |
-| GPT 6.2 Sol | `{"instanceId":"codex","provider":"codex","model":"gpt-6.2-sol","options":[{"id":"reasoningEffort","value":"<effort>"},{"id":"serviceTier","value":"default"}]}` | The reviewer. Never code work. `serviceTier` is always `default`. |
+| GPT 6.3 Astra | Sol's row with `"model":"gpt-6.3-astra"` | The reviewer for risky work (`merge.md`, Reviewer). Never code work. |
+| GPT 6.2 Sol | `{"instanceId":"codex","provider":"codex","model":"gpt-6.2-sol","options":[{"id":"reasoningEffort","value":"<effort>"},{"id":"serviceTier","value":"default"}]}` | The reviewer for the rest. Never code work. `serviceTier` is always `default`. |
 | Gemini 4 Neon | `{"instanceId":"antigravity","provider":"antigravity","model":"gemini-4-neon","options":[{"id":"thought_level","value":"<effort>"}]}` | First fallback reviewer; any task when Mattia picks it. Notes below. |
 | Claude Fable 5.2 | `{"instanceId":"claudeAgent","provider":"claudeAgent","model":"claude-fable-5-2","options":[{"id":"effort","value":"<effort>"}]}` | Last fallback reviewer (expensive); code work when Mattia picks it. Never set `ultracode`. |
 

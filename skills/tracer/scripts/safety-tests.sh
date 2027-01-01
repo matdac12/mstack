@@ -8,6 +8,8 @@ export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.invalid GIT_COMMITTER_
 mkdir -p "$tmp/home" "$tmp/bin"
 export HOME="$tmp/home"
 failures=0
+mkdir -p "$HOME/.t3"; names="$HOME/.t3/machines.md"
+printf '%s\n' '- Private names: `fixture-host`' > "$names"
 check() { if "$@"; then echo "PASS: $*"; else echo "FAIL: $*"; failures=$((failures+1)); fi; }
 reject() { if "$@" >"$tmp/output" 2>&1; then return 1; fi; }
 git init -q -b main "$tmp/repo"
@@ -63,13 +65,24 @@ check reject env TRACER_DEFAULT=preview bash "$scripts/land.sh" merge "$repo" me
 check test "$(git -C "$repo" rev-parse HEAD)" = "$base"
 clean_sha=$(git -C "$repo" rev-parse clean-input)
 check bash "$scripts/leak-check.sh" "$repo" preview..clean-input
-mkdir -p "$HOME/.t3"
 for line in '- Private names: `clean input`' '- **Private names:** `clean input`'; do
-  printf '%s\n' "$line" > "$HOME/.t3/machines.md"
+  printf '%s\n' "$line" > "$names"
   check reject bash "$scripts/leak-check.sh" "$repo" preview..clean-input
   check grep -q '(machine name)' "$tmp/output"
 done
-rm "$HOME/.t3/machines.md"
+# leak-check.sh: no private names loaded is a failure, never a clean scan.
+rm "$names"
+check reject bash "$scripts/leak-check.sh" "$repo" preview..clean-input
+check grep -q '^no private names loaded' "$tmp/output"
+check reject env TRACER_DEFAULT=preview bash "$scripts/land.sh" merge "$repo" clean-input "$clean_sha" "$tmp/message" "own: test fixture"
+printf 'fixture-host\n' > "$HOME/.t3/leak-patterns.txt"
+check bash "$scripts/leak-check.sh" "$repo" preview..clean-input
+rm "$HOME/.t3/leak-patterns.txt"
+printf '%s\n' '- Private names: `fixture-host`' > "$names"
+# review-msg.sh: the fix pointer takes one decision line, not more.
+check test "$(bash "$scripts/review-msg.sh" fix mcp:t 'keep the old format' | tail -1)" = 'Decision: keep the old format'
+check test "$(bash "$scripts/review-msg.sh" fix mcp:t | wc -l)" -eq 1
+check reject bash "$scripts/review-msg.sh" fix mcp:t $'one\ntwo'
 check env TRACER_DEFAULT=preview bash "$scripts/land.sh" merge "$repo" clean-input "$clean_sha" "$tmp/message" "own: test fixture"
 check test "$(git -C "$repo" rev-parse HEAD^2)" = "$clean_sha"
 git -C "$repo" switch -q main

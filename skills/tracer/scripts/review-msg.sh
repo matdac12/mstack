@@ -3,7 +3,7 @@
 # to them from memory (merge.md, Review).
 # Usage:
 #   review-msg.sh brief                               the Review thread brief; fill every <...>
-#   review-msg.sh fix <review thread id>              pointer sent to the worker
+#   review-msg.sh fix <review thread id> [decision]   pointer sent to the worker, plus one line
 #   review-msg.sh recheck <old SHA> <new SHA> [rejected numbers and reasons]
 #   review-msg.sh milestone                           description of the Nice to have milestone
 # Send the fix and recheck output word for word. Exit 2 on usage.
@@ -29,8 +29,10 @@ Stage: <before production, test data only | production with real data>
 EOF
     ;;
   fix)
-    [ $# -eq 2 ] || usage
+    [ $# -eq 2 ] || [ $# -eq 3 ] || usage
+    case "${3:-}" in *$'\n'*) echo "the decision must be one line" >&2; exit 2 ;; esac
     printf '%s\n' "Read review thread $2 (t3_thread_read, view messages): fix its Fix now findings test-first, push back with evidence on any you think wrong, then report with the new SHA (worker-rules.md, Review findings)."
+    [ -z "${3:-}" ] || printf 'Decision: %s\n' "$3"
     ;;
   recheck)
     [ $# -ge 3 ] || usage

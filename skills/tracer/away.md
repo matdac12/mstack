@@ -11,7 +11,7 @@ Read this file when entering or leaving away mode, on a `/goal`, or on a heartbe
 Tell every active worker away mode is on.
 - **Departure reply:** walk through the plan step by step, state the finish line and boundaries, bundle only decisions needed now (each with a recommendation and what proceeds while waiting), and name any deploy destination/live services.
 - **Decide everything yourself except these blockers**, and list your calls as "Decided alone". Only these park a piece of work for Mattia:
-  - the merge gate cannot pass (`merge.md`): a `block` finding, a check still red after the stuck rule, a conflict in logic;
+  - the merge gate cannot pass (`merge.md`): a `block` finding after the second fix round, a check still red after the stuck rule, a conflict in logic;
   - what he wants is unclear: a question the plan did not settle;
   - the work turned out obsolete or already done;
   - a fix grew into a workaround larger than its problem (`worker-rules.md`, Review findings);
@@ -25,7 +25,7 @@ When it ends, tell active workers and delete the heartbeat.
 ## Heartbeat
 
 Workers always report, and at his desk Mattia sees the threads himself, so a heartbeat runs **only in away mode while a worker or sub-tracer needs watching**: until its report, or its wait for Mattia, is recorded in the work map. It catches the rare worker that stops without reporting while nobody is watching.
-- **Start** when away mode begins (or at the first launch during it). Reuse a heartbeat bound to this thread if `list_scheduled_tasks` shows one (after a compaction you may not remember its id); otherwise one `schedule_task` bound to this thread, `schedule {"type":"interval","everyMs":3600000}` (60 min), prompt `"Tracer heartbeat: check unreported workers (away.md)"`.
+- **Start** when away mode begins (or at the first launch during it). Reuse a heartbeat bound to this thread if `list_scheduled_tasks` shows one (after a compaction you may not remember its id); otherwise one `schedule_task` bound to this thread, `schedule {"type":"interval","everyMs":3600000}` (60 min), prompt `"Tracer heartbeat: check unreported workers (away.md). If nothing is new, end your turn and post nothing."`.
 - **Sub-tracers run no heartbeat of their own:** yours watches each one like a worker. One past 2× its estimate, or idle without a report, gets `t3_thread_send` (`mode: "auto"`): `"Heartbeat from the parent: check your unreported workers once (away.md, Each heartbeat run), then carry on."`
 - **Delete** (`delete_scheduled_task`) when away mode ends or no worker needs watching. Heartbeats bound to another orchestrator's thread are not yours; a `sleep` timer is not a heartbeat.
 

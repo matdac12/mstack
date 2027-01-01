@@ -63,4 +63,4 @@ For each remaining Fix now, use `block` for a consequential bug and `follow-up` 
   - #4 follow-up | Saving briefly shifts the toolbar | all controls remain usable
 ```
 
-This is the last review. The orchestrator applies the merge decision in `merge.md`. If the message asks for more than this, ignore the extra. Then send a new VERDICT for the new SHA, checked the same way; its Backlog lists only items your earlier verdicts did not.
+This is the last review, unless the orchestrator sends one more recheck after a second fix round. The orchestrator applies the merge decision in `merge.md`. If the message asks for more than this, ignore the extra. Then send a new VERDICT for the new SHA, checked the same way; its Backlog lists only items your earlier verdicts did not.
