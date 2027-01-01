@@ -83,6 +83,10 @@ printf '%s\n' '- Private names: `fixture-host`' > "$names"
 check test "$(bash "$scripts/review-msg.sh" fix mcp:t 'keep the old format' | tail -1)" = 'Decision: keep the old format'
 check test "$(bash "$scripts/review-msg.sh" fix mcp:t | wc -l)" -eq 1
 check reject bash "$scripts/review-msg.sh" fix mcp:t $'one\ntwo'
+# brief.sh: every template prints, and the ones that launch a T3 worker ask for a REPORT.
+for t in worker handoff pointer subtracer cloud; do check test -n "$(bash "$scripts/brief.sh" "$t")"; done
+check grep -q 'REPORT sent with' <(bash "$scripts/brief.sh" worker)
+check reject bash "$scripts/brief.sh" nothing
 check env TRACER_DEFAULT=preview bash "$scripts/land.sh" merge "$repo" clean-input "$clean_sha" "$tmp/message" "own: test fixture"
 check test "$(git -C "$repo" rev-parse HEAD^2)" = "$clean_sha"
 git -C "$repo" switch -q main

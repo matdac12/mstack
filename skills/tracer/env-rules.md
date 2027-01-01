@@ -1,7 +1,5 @@
 # Environment rules: dependencies, Windows / Git Bash, shared machine
 
-Read this file when handling dependency installs, Windows/Git Bash commands, or shared-machine locks.
-
 ## Dependencies (first thread of a task)
 
 The worker runs `seed-worktree.sh` first (`worker-rules.md`; its header says what it installs or copies) and installs only what its `tracer-seed` note leaves to it:
@@ -15,7 +13,7 @@ The worker runs `seed-worktree.sh` first (`worker-rules.md`; its header says wha
 - `robocopy` from Git Bash: prefix `MSYS_NO_PATHCONV=1` and pass Windows paths (`$(cygpath -w <path>)`); `/c/...` paths fail with exit 16.
 - PowerShell from bash: wrap in single quotes so bash does not expand `$env:...`; build paths with `Join-Path $env:APPDATA ...`.
 - **Commands handed to Mattia on Windows:** his terminal is PowerShell, not Git Bash. Write valid PowerShell: `$HOME` instead of unquoted `~` (`& "$env:ProgramFiles\Git\bin\bash.exe" "$HOME/.claude/skills/tracer/scripts/cleanup-task.sh" ...`), `taskkill /T /F /PID <pid>` with single slashes (never `//T //F`), and `$root = "..."` instead of `ROOT="..."`.
-- **Wildcards:** `settings.json.*` also matches `settings.json` (trailing `.*` matches empty extension). Always list exact matches before deleting, or name each file.
+- **Wildcards:** `settings.json.*` also matches `settings.json` (trailing `.*` matches empty extension): list exact matches first.
 - **Running app locks its exe:** release builds into the same target fail at final copy (`Access denied, os error 5`), which `| tail` can hide. Stop the app, build, restart, check exe timestamp.
 
 ## Shared machine

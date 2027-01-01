@@ -1,6 +1,6 @@
 # Trackers
 
-Traccia is the only tracker. Its MCP instructions, loaded with its tools, cover the basics; this file holds only what they do not say.
+Traccia is the only tracker. This file holds only what its MCP instructions do not say.
 
 - Find the project key with `list_projects`; never assume one. The MCP URL takes `?profile=worker` (no deletes, no project, milestone or label writes) or `?profile=readonly` (the read tools).
 - Never predict an issue id: another thread may take it first.

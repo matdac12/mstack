@@ -62,7 +62,7 @@ merge)
     [ "$(git -C "$repo" rev-parse HEAD)" = "$before" ] || stop "target moved during the leak check; recheck before merging"
   if ! git -C "$repo" merge -q --no-ff -F "$msg" "$want"; then
     git -C "$repo" merge --abort
-    stop "conflicts merging $branch; main is back at ${before:0:12}. Resolve them in the worker's worktree (merge.md, step 3)"
+    stop "conflicts merging $branch; main is back at ${before:0:12}. Resolve them in the worker's worktree (merge.md, Conflict)"
   fi
   echo "merged $branch (${want:0:12}) into $default: ${before:0:12} -> $(git -C "$repo" rev-parse --short=12 HEAD)"
   if [ "$(git -C "$repo" rev-parse HEAD^{tree})" = "$(git -C "$repo" rev-parse "$want^{tree}")" ]; then

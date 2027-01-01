@@ -1,7 +1,5 @@
 # Readiness, worktrees, task kinds
 
-Read this file when classifying a task, picking an implementing skill, or launching a scout.
-
 ## 1. Readiness & read-only scouts
 
 Before choosing a kind, judge the task and tell Mattia the bucket in one line:
@@ -11,9 +9,9 @@ Before choosing a kind, judge the task and tell Mattia the bucket in one line:
 
 Unsure between ready and discussion: state which you lean to and why, and let him choose.
 
-**Quick lookups.** For readiness and triage, use a targeted search or read a short excerpt yourself when it can answer the question. For example, list a helper's importers or check whether a route exists. Keep output small and stop once you have the evidence.
+**Quick lookups.** For readiness and triage, use a targeted search or read a short excerpt yourself when it can answer the question.
 
-**Broader investigation.** When you need to trace behavior across several files or sift through many matches, launch a read-only scout. If a quick lookup grows into this, pass along what you already found. Use `Agent` or `delegate_task` on `claude-haiku-5-5` at `low`/`medium`, or a native read-only subagent. No approval needed; never for edits or reviews. Its return contract, 5 lines:
+**Broader investigation.** When you need to trace behavior across several files or sift through many matches, launch a read-only scout. Use `Agent` or `delegate_task` on `claude-haiku-5-5` at `low`/`medium`, or a native read-only subagent. No approval needed; never for edits or reviews. Its return contract, 5 lines:
 1. `State:` exists | partially done | missing (with exact `file:line` evidence)
 2. `Owns:` files to touch + actual importers (from grep, not folder guesses)
 3. `Risks/constraints:` 1 line (shared hot paths, migrations, test harness)
@@ -46,7 +44,7 @@ State the kind to Mattia in a word.
 | Operational / Release | worker + Mattia approval gates (`guides.md`) | executed runbook, verified checks, short summary |
 | Guide (interview or hand check) | Mattia, in the thread (`guides.md`) | decisions committed, or results by check and preview version |
 
-**User-only skills** (`disable-model-invocation: true`: `implement`, `grill-with-docs`, `grill-me`, `to-spec`, `to-tickets`, `wayfinder`) reject the `Skill` tool. Put the slash command on line 1 of the launch message (`/implement TRC-42`, `/grill-with-docs`), then the brief/pointer. If a thread needs one later or it failed to load, the worker asks Mattia to type `/<skill>` (or reports blocked if he is not in the thread); never approximate it by hand.
+**User-only skills** (`disable-model-invocation: true`: `implement`, `grill-with-docs`, `grill-me`, `to-spec`, `to-tickets`, `wayfinder`) reject the `Skill` tool. Put the slash command on line 1 of the launch message (`/implement TRC-42`, `/grill-with-docs`), then the brief/pointer. Needed later: `worker-rules.md`, Code work.
 
 **Which skill implements (required on `Skill:` for every code brief):**
 
@@ -58,4 +56,4 @@ State the kind to Mattia in a word.
 | Visual tweak, CSS only | `frontend-design` alone (verified by screenshot or hand check) |
 | A bug kind found twice, with both fixes (`close-the-day`, Quick retro) | `pulizia-codice`, One class mode |
 
-Domain skills (`frontend-design`) stack on top of the table's choice, never replace it. Never use `implement-spec`. A plan runs in a fresh thread in the design worktree, unsplit unless Mattia asks; an Implement that turns out bigger or ambiguous goes back to Design; a Fix brief gives symptom + repro and gets back the root cause + a `Red first` reproduction (committed as a test only for a keep-list item: `worker-rules.md`, Code work).
+Domain skills (`frontend-design`) stack on top of the table's choice, never replace it. Never use `implement-spec`. A plan runs in a fresh thread in the design worktree, unsplit unless Mattia asks; an Implement that turns out bigger or ambiguous goes back to Design; a Fix brief gives symptom + repro and gets back the root cause + a `Red first` reproduction.

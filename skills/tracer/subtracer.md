@@ -1,7 +1,5 @@
 # Sub-tracers: a single-session tracer per group of related tickets
 
-Read this file when 3+ tickets are related, or you would run more than 3 workers of your own.
-
 The goal: one report per group reaches the main tracer instead of one per worker, so Mattia's messages do not wait behind them.
 
 A **sub-tracer** is a worker thread running `/tracer` for one bounded epic. It spawns its own workers, merges them into its epic branch, and reports to the parent Tracer only at the end.
@@ -15,29 +13,12 @@ A **sub-tracer** is a worker thread running `/tracer` for one bounded epic. It s
 
 ## Where it runs (no question)
 
-- **The Linux machine** when the epic needs nothing Windows-only (`remote.md`, Where work runs): launch with `environmentId`, `projectId`, `baseRef: "local/<defaultBranch>"`. Its workers, merges and test runs stay there; you fetch the finished epic branch once at the end.
-- **Windows** when the epic needs a client VPN, client data, MCP connectors or Windows apps. Its workers still run on the Linux machine where they can, and send heavy commands there with `remote-run.sh`.
+- **The Linux machine** when the epic needs nothing Windows-only (`remote.md`, Where work runs): launch with `environmentId`, `projectId`, `baseRef: "local/<defaultBranch>"`.
+- **Windows** when the epic needs a client VPN, client data, MCP connectors or Windows apps.
 
 ## Launch
 
-`t3_thread_launch`, omit `runtimeMode` to inherit permissions, model picked by Mattia (Opus 5.6 high unless he says otherwise), title `<EPIC-ID> · epic <slug>`, and a worktree on a new epic branch: `{"type":"worktree","baseRef":"<baseRef>","branch":"<epic-slug>","startFromOrigin":false}` (`baseRef` = commit holding the approved spec/plan/tickets, or `local/<defaultBranch>` on Linux, or `<epic>-base` from `rare-cases.md`). Record path, branch and machine on the epic issue; the sub-tracer creates no extra checkouts and its workers branch from `<epic>`. Always put the full brief in a handoff doc (`handoff.md`) and pass only the pointer after `/tracer` + overrides:
-
-```
-/tracer
-
-You are the sub-tracer for <EPIC-ID>, epic branch `<epic>`. Parent thread: <PARENT_THREAD_ID><, environmentId <WINDOWS_ENV_ID> if on the Linux machine>. These overrides win over the skill:
-- Your worktree is your "main checkout" and `<epic>` is your `<defaultBranch>`; preflight accepts that. First seed it: `bash ~/.claude/skills/tracer/scripts/seed-worktree.sh <your worktree>`. Your workers branch from `<epic>`; you merge them into it following merge.md (review, full checks, rebase notices), running `land.sh` as `TRACER_DEFAULT=<epic> bash ~/.claude/skills/tracer/scripts/land.sh merge ...`.
-- You never push to origin, open PRs, or merge into `<realDefaultBranch>`. merge.md's Push section does not apply.
-- Machine: <you run on the Linux machine: spawn your workers here | you run on Windows with the Linux machine <label> at <ssh> <remote root>: sync `<epic>` with `TRACER_DEFAULT=<epic> bash ~/.claude/skills/tracer/scripts/land.sh sync ...`, branch workers there from `local/<epic>`, pass `local/<epic>` to `remove-worktree.sh`, never fast-forward its main checkout onto `<epic>` | Windows only>.
-- Model and skills are decided: workers run <model> and use <skill from kinds.md, e.g. /implement on line 1>. Do not ask again.
-- Epic and sub-issues: <IDS>. A sub-issue goes In Review when merged into `<epic>`, Done once hand-checked (or at merge if none). Leave the epic In Progress; the parent closes it.
-- Grants and away mode from the parent: <none | restated>. You run no heartbeat: the parent watches you, and on its nudge you check your workers once (away.md, Each heartbeat run).
-- Order and parallelism follow issue `blockedBy` edges. Grant the machine lock one worker at a time for timed runs or app swaps.
-- Ask Mattia directly in this thread for hand checks and decisions. Start his hand-check preview only after every ticket is merged or stuck, the full suite (including service-gated variants) is green, and any epic review + fix round are merged and verified.
-- A stuck ticket holds up only itself and what depends on it: leave its branch out of `<epic>`, finish the rest, and list it in the report with its branch and what it needs.
-- Report to the parent only when every ticket is done or stuck, via `t3_thread_send` (mode `queue`) as one message and your last act: final branch + SHA, worktree clean, per-ticket summary, checks with real output, hand-check results, open decisions, Backlog findings filed in Nice to have (merge.md, Backlog filing); the parent does not file them again.
-- AGENTS.md product rules still hold.
-```
+`t3_thread_launch`, omit `runtimeMode` to inherit permissions, model picked by Mattia (Opus 5.6 high unless he says otherwise), title `<EPIC-ID> · epic <slug>`, and a worktree on a new epic branch: `{"type":"worktree","baseRef":"<baseRef>","branch":"<epic-slug>","startFromOrigin":false}` (`baseRef` = commit holding the approved spec/plan/tickets, or `local/<defaultBranch>` on Linux, or `<epic>-base` from `rare-cases.md`). Record path, branch and machine on the epic issue; the sub-tracer creates no extra checkouts and its workers branch from `<epic>`. Always put the full brief in a handoff doc (`handoff.md`) and pass only the pointer after the message `bash ~/.claude/skills/tracer/scripts/brief.sh subtracer` prints (`/tracer` + overrides).
 
 ## Parent's job afterwards
 

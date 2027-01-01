@@ -1,6 +1,6 @@
 # Design, guide and release threads
 
-Read this file when launching a Design thread, a Guide thread (interview or hand check), or an Operational/Release worker. Every launch message still carries `workers.md`'s verbatim `Report:` paragraph.
+Every launch message here still carries the verbatim `Report:` paragraph of `brief.sh worker` (`workers.md`, Brief).
 
 ## Design
 
@@ -22,4 +22,4 @@ The guide confirms the serving version, then one step at a time: page link, one 
 
 ## Operational / Release worker
 
-Multi-step live deploys, server/VM runbooks and post-deploy monitoring run in a dedicated **Operational / Release worker** (`root`, read/write only on the approved target runbook) instead of pasting VM/SSH logs into your thread. Brief it with the runbook path, the exact approved scope/destination, per-step approval gates (any production write or migration still needs Mattia's explicit yes), and the verbatim `Report:` line. It sends one short final report (verified version, check counts, anomalies).
+Multi-step live deploys, server/VM runbooks and post-deploy monitoring run in a dedicated **Operational / Release worker** (`root`, read/write only on the approved target runbook). Brief it with the runbook path, the exact approved scope/destination, per-step approval gates (any production write or migration still needs Mattia's explicit yes), and the verbatim `Report:` line. It sends one short final report (verified version, check counts, anomalies).

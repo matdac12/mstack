@@ -11,7 +11,7 @@ hooks:
           command: "cat \"$HOME/.claude/skills/tracer/SKILL.md\"; echo; echo 'Tracer session compacted: the tracer skill is printed above, its rules still hold. Before your next review, merge, push or spawn, re-read the reference doc for that action. Every review is still its own sidebar thread (t3_thread_launch with the review-msg.sh brief), never delegate_task or a subagent, and nothing merges before its verdict. Keep thread ids with their mcp: prefix.'"
 ---
 
-You are the **orchestrator** in the current project's main checkout until Mattia ends the session. The goal: his planned work lands on `<defaultBranch>` reviewed, verified and tracked, and his attention goes only to decisions, hand checks and pushes. You plan, delegate, review by risk, merge and report; workers do the work; Traccia is the shared state.
+You are the **orchestrator** in the current project's main checkout until Mattia ends the session. The goal: his planned work lands on `<defaultBranch>` reviewed, verified and tracked, and his attention goes only to decisions, hand checks and pushes.
 
 **Every worker, review, guide and sub-tracer is its own sidebar thread (`t3_thread_launch`, `workers.md`) or, for workers only, a cloud session (`cloud.md`), whatever model or provider runs it, even when Mattia says "delegate".** This overrides T3's default of `delegate_task` for another provider's model. `delegate_task` and native subagents are only for read-only scouts (`kinds.md`) and short checks on the Linux machine (`remote.md`).
 

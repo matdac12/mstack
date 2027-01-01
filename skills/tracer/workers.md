@@ -1,7 +1,5 @@
 # Workers: models, briefs, messaging
 
-Read this file at the first worker spawn or when messaging a worker. Where a worker runs: `remote.md`. Reviewer choice: `merge.md`, Review.
-
 ## Models
 
 Only these for visible worker and review threads; another model only when Mattia names it (`rare-cases.md`, Other models):
@@ -44,34 +42,13 @@ A call interruption or "user doesn't want to take this action" arriving with a w
 
 ## Fresh worktrees
 
-The worker seeds its own worktree as its first step (`worker-rules.md`, Code work), on any machine. You run nothing after the launch and never install in a worker's worktree. Shortly after launch, check `t3_pending_request {"action":"list"}` (and `activity` if silent) to catch trust/MCP prompts for Mattia.
+The worker seeds its own worktree; never install in it yourself. Shortly after launch, check `t3_pending_request {"action":"list"}` (and `activity` if silent) to catch trust/MCP prompts for Mattia.
 
 ## Brief
 
 If a worker needs a remote host/DB/device, verify reachability first (per private notes); unreachable means tell Mattia instead of launching.
 
-Small, clear task: send this brief directly. Longer than one screen: write a handoff doc (`handoff.md`) and send only the short pointer. Never paste `worker-rules.md` or shell syntax (`$(...)`). User-only skills (`kinds.md`) go on line 1 before the brief/pointer.
+`bash ~/.claude/skills/tracer/scripts/brief.sh worker` prints the brief, also after a compaction: never write one from memory. Small, clear task: send it directly. Longer than one screen: write a handoff doc (`handoff.md`) and send only the short pointer. Never paste `worker-rules.md` or shell syntax (`$(...)`). User-only skills (`kinds.md`) go on line 1 before the brief/pointer.
 
 Paste the `Report:` paragraph **word for word** into every launch message except reviews (`merge.md` has theirs), including design, guide, hand-check and research threads, filling in your thread id. Add `"Mattia works with you in this thread."` only for threads where Mattia collaborates directly (never in away mode).
 
-```
-Do <ISSUE-ID> in the <project> repo (this worktree, branch `<branch>`, based on the local <defaultBranch>).
-
-First step: load your tracker's tools (Traccia); missing means say so in your report. Then read ~/.claude/skills/tracer/worker-rules.md and follow it (sections: Every worker, plus Code work or Design, prototype and docs).
-
-Report: when the work is done, your last act is one REPORT sent with `t3_thread_send` to thread <ORCHESTRATOR_THREAD_ID><, environmentId <ID>, on a linked machine>, mode `queue` (worker-rules.md, Report back). Send it without waiting for anyone's approval, unless this brief says Mattia works with you in this thread; then send it once he approves the outcome. Until then, progress stays in this thread.
-
-## The issue
-<title, expected result and what proves it, constraints; leave the how open>
-Images: <absolute paths of Mattia's sketches, screenshots or drawings, copied to the worker's machine: pass the file, not a description | none>
-Mattia's words: "<verbatim, when from his feedback or a hand check>"
-Owns: <files you may change; in a parallel wave, your section of each shared doc>. Do NOT touch: <files owned by another worker, and who>.
-Checks: <the smallest set that proves this change, and where it runs. A fork or a thin layer on someone else's code: only our own tests and one build, never their suite. Linux when a Linux machine is on, not Windows>
-Hand check data: <when Mattia checks by hand: which test data must be real>
-Skill: <kinds.md's choice, `none` included, plus any domain skill; required for code work>
-Repo: <personal | client>. Tracker: <Traccia | none>. Away mode: <on | off>.
-Linux machine: <`<ssh>` `<remote root>` for remote-run.sh, Windows workers only; `wsl` `'<wsl root>'` when the Linux machine is off | none (also for a worker that already runs on it)>
-Private project notes: <paths, if any; read first>
-Scale: <project scale from private notes; keep out of every committed file>
-Preview: <when running: URL and login (never commit)>
-```
